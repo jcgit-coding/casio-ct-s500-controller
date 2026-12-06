@@ -392,7 +392,12 @@ const RepertorioApp = {
             this._tocFsBound = true;
             document.addEventListener('fullscreenchange', () => {
                 const v = document.getElementById('lib-chords-view');
-                if (v && v.querySelector('span')) this._renderSectionTOC(v);
+                if (v && !document.fullscreenElement) v.classList.remove('fullscreen-song'); // salir con Esc
+                if (v && v.querySelector('span')) {
+                    this._renderSectionTOC(v);
+                    // el layout de pantalla completa se asienta después del evento
+                    setTimeout(() => this._tocPlace && this._tocPlace(), 150);
+                }
             });
         }
 
@@ -407,8 +412,19 @@ const RepertorioApp = {
                 window.removeEventListener('resize', place);
                 return;
             }
-            const r = viewer.getBoundingClientRect();
             const vh = window.innerHeight;
+            const fs = document.fullscreenElement === viewer || viewer.classList.contains('fullscreen-song');
+            if (fs) {
+                // Pantalla completa: el visor ocupa toda la pantalla; pegar el índice arriba a la derecha
+                toc.style.display = 'flex';
+                toc.style.zIndex = '10001';
+                toc.style.top = '12px';
+                toc.style.maxHeight = Math.max(60, vh - 24) + 'px';
+                toc.style.left = Math.max(8, window.innerWidth - toc.offsetWidth - 12) + 'px';
+                return;
+            }
+            toc.style.zIndex = '50';
+            const r = viewer.getBoundingClientRect();
             if (r.width === 0 || r.bottom < 60 || r.top > vh - 60) { toc.style.display = 'none'; return; }
             toc.style.display = 'flex';
             const top = Math.max(r.top + 6, 8);
