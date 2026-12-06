@@ -390,7 +390,7 @@ const RepertorioApp = {
         const toc = document.createElement('div');
         toc.id = '_section-toc';
         // Posición fija: sigue al hacer scroll y se alinea al borde derecho del visor (ver place() abajo)
-        toc.style.cssText = 'position:fixed;left:0;top:0;z-index:50;display:flex;flex-direction:column;gap:3px;padding:4px;border-radius:8px;background:rgba(0,0,0,0.45);backdrop-filter:blur(4px);overflow-y:auto;';
+        toc.style.cssText = 'position:fixed;left:0;top:0;z-index:50;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:12px;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);overflow-y:auto;';
 
         const seen = {};
         spans.forEach((span, i) => {
@@ -401,7 +401,7 @@ const RepertorioApp = {
             const btn = document.createElement('button');
             btn.textContent = label;
             btn.title = span.textContent.trim();
-            btn.style.cssText = 'font-size:9px;font-weight:800;padding:4px 7px;border-radius:5px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.08);color:var(--accent);cursor:pointer;letter-spacing:0.04em;white-space:nowrap;text-align:center;';
+            btn.style.cssText = 'font-size:15px;font-weight:800;padding:10px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.08);color:var(--accent);cursor:pointer;letter-spacing:0.04em;white-space:nowrap;text-align:center;';
             btn.onclick = () => span.scrollIntoView({ behavior: 'smooth', block: 'start' });
             toc.appendChild(btn);
         });
