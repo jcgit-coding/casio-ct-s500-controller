@@ -1,0 +1,14 @@
+{
+  "id": "varios_medley_gm_lista_17_oct",
+  "title": "Medley en Gm (Por siempre, El poderoso de Israel, Remolineando, Oh moradora de Sion, Cantaré al Señor)",
+  "artist": "Varios",
+  "genre": "Worship",
+  "original_key": "Gm",
+  "versions": [
+    {
+      "file": "chords_v1_lacuerda.txt",
+      "source": "Medley armado por código con las 5 canciones de la lista del 17 oct, transpuestas a Gm (0,+5,+7,+8,+3); texto de la base sin reescribir",
+      "lcd": 0
+    }
+  ]
+}

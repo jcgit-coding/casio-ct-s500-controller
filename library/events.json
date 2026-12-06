@@ -158,5 +158,27 @@
         "transpose": 0
       }
     ]
+  },
+  {
+    "id": "evt_domingo_20261206",
+    "name": "Domingo 6 dic",
+    "date": "2026-12-06",
+    "songs": [
+      {
+        "id": "bethel_music_la_bondad_de_dios",
+        "versionFile": "chords_v1_lacuerda.txt",
+        "transpose": -1
+      },
+      {
+        "id": "julio_melgar_ya_no_soy_esclavo",
+        "versionFile": "chords_v3_lacuerda.txt",
+        "transpose": -4
+      },
+      {
+        "id": "varios_medley_gm_lista_17_oct",
+        "versionFile": "chords_v1_lacuerda.txt",
+        "transpose": 0
+      }
+    ]
   }
 ]

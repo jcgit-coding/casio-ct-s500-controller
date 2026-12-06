@@ -1,33 +1,45 @@
 [
   {
-    "id": "marcos_brunet_yeshua_quiero_conocer_a_jesus",
-    "title": "Yeshua: quiero conocer a Jesús",
-    "key": "D",
+    "id": "julio_melgar_ya_no_soy_esclavo",
+    "title": "Ya no soy esclavo",
+    "key": "G",
     "mode": "R",
     "files": [
       {
         "file": "chords_v1_lacuerda.txt",
         "lacuerda_version": 1,
         "type": "R",
-        "chars": 699
+        "chars": 1948
       },
       {
         "file": "chords_v2_lacuerda.txt",
         "lacuerda_version": 2,
         "type": "R",
-        "chars": 887
+        "chars": 2933
       },
       {
         "file": "chords_v3_lacuerda.txt",
         "lacuerda_version": 3,
         "type": "R",
-        "chars": 1510
+        "chars": 2522
       },
       {
         "file": "chords_v4_lacuerda.txt",
         "lacuerda_version": 4,
         "type": "R",
-        "chars": 1165
+        "chars": 1855
+      },
+      {
+        "file": "chords_v5_lacuerda.txt",
+        "lacuerda_version": 5,
+        "type": "R",
+        "chars": 1887
+      },
+      {
+        "file": "chords_v6_lacuerda.txt",
+        "lacuerda_version": 6,
+        "type": "R",
+        "chars": 1443
       }
     ]
   }
