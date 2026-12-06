@@ -1035,7 +1035,12 @@ function getToneEnvPreset(tone, cat, env) {
 const MIX_PENALTY = { pad: 22, sustained: 12 };   // every other class = 0 (main voice)
 const MIX_SOLO_ROLES = new Set(['brass_solo', 'sax', 'reed', 'flute', 'strings_solo', 'ethnic_flute', 'ethnic_reed']);
 const MIX_NAME_OVERRIDE = { 'EDM PAD': 22, 'SYNTH-VOICE PAD': 22, 'ORGAN PAD': 22,
-    'DSP MODULATED VOICE 1': 12, 'DSP MODULATED VOICE 2': 12, 'DSP MODULATED VOICE 3': 12 };
+    'DSP MODULATED VOICE 1': 12, 'DSP MODULATED VOICE 2': 12, 'DSP MODULATED VOICE 3': 12,
+    // v333 line-by-line review of the 764 tones:
+    'GM TREMOLO STRINGS': 12,                                   // an ensemble, filed as a solo string
+    'VOICE PIANO': 0, 'CZ TRUMPET': 0,                           // a piano with voices / a trumpet lead
+    'THEATER ORGAN': 0, 'ORGAN FLUTE': 0, 'PUFF ORGAN': 0, 'REED ORGAN': 0,   // keyboard organs inside ELEC.ORGAN, like the other 33
+    'TANPURA 1': 12, 'TANPURA 2': 12 };                          // drone: it accompanies, never leads
 function partMixPenalty(part) {
     const tone = currentTone[part];
     const name = (tone && (tone.name || tone.text) || '').toUpperCase().trim();
