@@ -1038,7 +1038,11 @@ function partMixPenalty(part) {
     const name = (tone && (tone.name || tone.text) || '').toUpperCase().trim();
     const c = ((tone && tone.category) || activeCategories[part] || 'PIANO').toUpperCase().trim();
     const role = TONE_ROLE[name] || CAT_ROLE[c] || 'generic';
-    return MIX_PENALTY[ROLE_CLASS[role]] || 0;
+    const cls = ROLE_CLASS[role];
+    // A piano/guitar WITH a pad layer, a modulated lead or a solo violin can be the main voice: no penalty.
+    // (Audit of all 764 tones: 23 such tones were wrongly counted as supporting pads.)
+    if (cls === 'pad' && (role === 'piano_pad' || role === 'guitar_pad' || /PIANO|LEAD|VIOLIN|GUITAR/.test(name))) return 0;
+    return MIX_PENALTY[cls] || 0;
 }
 function mixVolume(part) {
     if (eqBypass) return 100;
