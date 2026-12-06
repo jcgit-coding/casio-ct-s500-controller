@@ -224,6 +224,9 @@ const RepertorioApp = {
         // captura el label limpio en el grupo 1.
         const SECTION_LABEL_RE = /^[<>[(\-=*~./+#:\s]*((?:\d+[º°]?[\s.:\-#]*)?(?:Coro|Estrofa|Verso|Puente|Intro|Outro|Bridge|Chorus|Verse|Pre\s?-?(?:[Cc]oro|[Cc]horus|Estribillo)|Vamp|Tag|Interludio|Instrumental|Solo|Final|Llave|Estribillo|Intermedio|Coda|Bajada|Refr[aá]n|Refrain)(?:[\s:.#\-–]*(?:\d+|I{1,3}|IV|V|VI{0,3}|IX|XI{0,3}))?)\s*(?:x\s*\d+|\(\s*x\s*\d+\s*\)|veces)?\s*(?:\([^)]*\))?[<\])>\-=*~./+#:\s]*$/i;
 
+        // Etiqueta corta al inicio ("Abajo:", "-Piano:"): hasta 3 palabras, para no tragarse frases con ":)"
+        const LABEL1_RE = /^[-*\s]*[A-Za-záéíóúüñÁÉÍÓÚÜÑ\d().]+(?:\s+[A-Za-záéíóúüñÁÉÍÓÚÜÑ\d().]+){0,2}\s*:\s*/;
+        const LABEL2_RE = /^(?:instrumental|intro|solo|puente|final|outro|interludio|acordes)\b[\s:]*/i;
         const isChordLine = (line) => {
             const trimmed = line.trim();
             if (!trimmed) return false;
@@ -239,13 +242,28 @@ const RepertorioApp = {
             if (SECTION_LABEL_RE.test(trimmed)) return false;
             // Strip etiqueta de sección al inicio ("Intro:", "-Piano:", "INSTRUMENTAL ", "acordes "), incluyendo repeticiones como (x3)
             const noLabel = trimmed
-                .replace(/^[-*\s]*[A-Za-záéíóúüñÁÉÍÓÚÜÑ\s\d().]+:\s*/, '')
-                .replace(/^(?:instrumental|intro|solo|puente|final|outro|interludio|acordes)\b[\s:]*/i, '')
+                .replace(LABEL1_RE, '')
+                .replace(LABEL2_RE, '')
                 .replace(/\(?\bx\s*\d+\)?/gi, '')  // "(x3)", "(x 2)", "x8"
                 .trim();
             if (!noLabel) return false;
             const leftover = noLabel.replace(CHORD_STRIP_RE, '').replace(/[\s\-–—|./\\()\[\]*,]+/gi, '').replace(/\d+/g, '').trim();
-            return leftover.length === 0;
+            if (leftover.length !== 0) return false;
+            // "A, A, A, A..." es letra, no acordes: con comas se exige algún acorde que no sea una letra suelta
+            if (noLabel.includes(',')) {
+                const ms = noLabel.match(CHORD_STRIP_RE) || [];
+                if (ms.every(m => m.length <= 1)) return false;
+            }
+            return true;
+        };
+        // Longitud del prefijo de etiqueta ("Abajo: ", "INSTRUMENTAL ") que no debe resaltarse como acorde
+        const labelLen = (s) => {
+            const t = s.replace(/^\s+/, '');
+            const lead = s.length - t.length;
+            const m1 = LABEL1_RE.exec(t);
+            const rest = m1 ? t.slice(m1[0].length) : t;
+            const m2 = LABEL2_RE.exec(rest);
+            return lead + (m1 ? m1[0].length : 0) + (m2 ? m2[0].length : 0);
         };
 
         // Español PRIMERO también en highlight
@@ -286,7 +304,8 @@ const RepertorioApp = {
             const safeLine = escHtml(line);
             let parsedLine = safeLine;
             if (isChordLine(line)) {
-                parsedLine = splitConcatChords(safeLine).replace(CHORD_RE, chord =>
+                const n = trimmed.startsWith('//') ? 0 : labelLen(safeLine);
+                parsedLine = safeLine.slice(0, n) + splitConcatChords(safeLine.slice(n)).replace(CHORD_RE, chord =>
                     `<span class='chord' style='color:var(--accent); font-weight:bold;'>${chord}</span>`
                 );
             }
@@ -311,7 +330,7 @@ const RepertorioApp = {
 
         const transposeRoot = (root) => {
             // Detectar si es solfège y convertir a inglés para transponer
-            let enRoot = root, isSpanish = false;
+            let enRoot = root.replace(/[#b]$/, ''), isSpanish = false;
             for (const [es, en] of Object.entries(ES_TO_EN)) {
                 if (root.toUpperCase().startsWith(es.toUpperCase()) &&
                     (root.length === es.length || '#b'.includes(root[es.length]))) {
@@ -322,6 +341,8 @@ const RepertorioApp = {
             }
             let idx = this.notes.indexOf(enRoot + (root.includes('#') ? '#' : ''));
             if (idx === -1) idx = this.notes.indexOf(enRoot);
+            // bemol (Bb, Eb, Ab, SIb...): un semitono menos que la nota natural
+            if (idx !== -1 && root.length > 1 && root.endsWith('b')) idx = (idx + 11) % 12;
             if (idx === -1) return root;
             let newIdx = ((idx + steps) % 12 + 12) % 12;
             const transposed = this.notes[newIdx];
