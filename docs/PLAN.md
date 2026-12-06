@@ -242,6 +242,21 @@ Fuentes: la guía en español y el MIDI Implementation 1.06 (ver rutas en la mem
 
 ## 2. Mixer / EQ (prioridad 2)
 
+### 2.0 ⭐ PRIORITARIO: mezcla de capas U1 / U2 / L (consulta del 6 dic)
+
+Síntoma: a veces U1, U2 y L «se pelean» en vez de superponerse y complementarse. Causa probable: cada parte se moldea por separado (`applySmartProfile`, `shapeProfile`), sin mirar las otras. **Revisar TODAS estas propuestas antes de tocar código:**
+
+| # | Propuesta | Detalle |
+|---|---|---|
+| C1 | **Jerarquía de volumen** | Hoy CC7 = 100 en las tres (eq.js ~1057-1059). El 100 de U2 (v322) fue para igualar, **no** una decisión sobre la mezcla (confirmado por JC el 6 dic), así que sigue abierto. Probar capa principal alta y apoyo más baja (ej. U1 100, U2 pad 70-80, L 80-90). Primero de oído con los sliders `mctrl-vol-*`, sin código. |
+| C2 | **Reparto de registro** | Pad/strings en otra octava que el piano; L en graves y medios, sin subir al registro de U1. |
+| C3 | **Ataque distinto** | U1 percusivo + pad de ataque lento (CC73), para que no se emborronen. |
+| C4 | **Reverb/chorus por combinación** | Pad/strings llegan a reverb 50 y se acumulan con U1. Reverb alto en una sola capa o corto en las de apoyo. |
+| C5 | **Cortar graves/agudos** | Bajar cutoff (CC74) del pad; que L no tape los graves de U1. |
+| C6 | **Perfil de mezcla por combinación** | Según la categoría de cada capa, ajustar CC7, reverb y corte de las secundarias; el override manual (`toneEQ`) va encima. |
+
+Pregunta abierta: ¿qué combinación suena peor (ej. Piano + Pad + String)? Base de comparación: `salvavidas-v325`.
+
 | ID | Tema | Evidencia / detalle |
 |---|---|---|
 | M1 | ✅ **CC77 `def` 0 → 64** (v301) | El fader nacía en −64 (vibrato depth negativo máximo). Corregido, y `loadAppState` migra a 64 los `eqState[*][77] === 0` guardados. |
@@ -471,6 +486,7 @@ Decisiones o pruebas que necesitan tu oído, tu teclado o tu criterio. No se hic
 | 18 | **U2 y L con la octava del resto** (§1.14, v325) | Hipótesis: el Casio resetea el pitch de cada parte al terminar de cargar su tono, y U2/L cargan después de U1. Ahora se reenvía 5 veces tras cada Program Change. Confirmar en el teclado; si sigue, probar si pasa también sin cambiar tonos (canales de recepción distintos del 1/2/3 por defecto, o partes inactivas). **v326: botón *Pitch check* en Settings (junto a PITCH): toca Do central en U1, U2, L y luego los tres juntos; deben sonar a la misma altura.** |
 | 19 | **Volumen de U2 = 100** (v322/v323) | Confirmar que U2 ya no suena más bajo que U1 y L. |
 | 20 | **Tonos: mapeo y familias** (§1.13, §1.14) | 764 tonos con rol propio; 8 corregidos. Oír tonos de cada familia con BYPASS EQ y avisar los que suenen mal para reasignarlos. |
+| 21 | ⭐ **Mezcla de capas U1/U2/L** (§2.0) | PRIORITARIO. Revisar las propuestas C1-C6, decidir cuáles probar e indicar qué combinación suena peor. |
 
 ## Anexo A — Prompt de recalibración de ROLES (§2 M2)
 

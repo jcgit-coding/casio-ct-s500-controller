@@ -1025,6 +1025,43 @@ function getToneEnvPreset(tone, cat, env) {
     return shapeProfile(role, ROLES[role] || ROLES.generic, env || 'Studio');
 }
 
+// ----------------------------------------------------------------------
+//  VOLUME HIERARCHY (v329): U1/U2/L no longer all sit at CC7 = 100.
+//  Each part's tone has a role class; supporting classes get a penalty and the
+//  mix is normalised so the LOUDEST role among the three parts stays at 100
+//  (three pads together, or a lone pad, remain at 100 -- no global level drop).
+//  Penalties are a starting point to be tuned by ear (docs/PLAN.md 2.0 C1).
+// ----------------------------------------------------------------------
+const MIX_PENALTY = { pad: 22, sustained: 12 };   // every other class = 0 (main voice)
+function partMixPenalty(part) {
+    const tone = currentTone[part];
+    const name = (tone && (tone.name || tone.text) || '').toUpperCase().trim();
+    const c = ((tone && tone.category) || activeCategories[part] || 'PIANO').toUpperCase().trim();
+    const role = TONE_ROLE[name] || CAT_ROLE[c] || 'generic';
+    return MIX_PENALTY[ROLE_CLASS[role]] || 0;
+}
+function mixVolume(part) {
+    if (eqBypass) return 100;
+    const pen = ['U1', 'U2', 'L'].map(partMixPenalty);
+    const min = Math.min(...pen);
+    return clampCC(100 - (partMixPenalty(part) - min), 0, 100);
+}
+// A tone change on one part moves the others' relative level: refresh their CC7 (only if it changed).
+function applyMixHierarchy(except) {
+    ['U1', 'U2', 'L'].forEach(p => {
+        if (p === except) return;
+        const v = mixVolume(p);
+        if (eqState[p][7] === v) return;
+        eqState[p][7] = v;
+        sendCC(p, 7, v);
+        if (_sentProfile[p]) _sentProfile[p][7] = v;
+        if (activePart === p) {
+            eqDom(7).faders.forEach(f => { f.value = v; });
+            eqDom(7).vals.forEach(el => { el.innerText = formatVal('Volume', v); });
+        }
+    });
+}
+
 function applySmartProfile(part, category, onlyChanged) {
     if (category) activeCategories[part] = category;
     const cat = activeCategories[part];
@@ -1054,9 +1091,8 @@ function applySmartProfile(part, category, onlyChanged) {
     }
 
     // 3. Part Mix Rules always applied -- CC7 is per-part balance, not per-tone character.
-    if (part === 'U1') eqState[part][7] = 100;
-    if (part === 'U2') eqState[part][7] = 100;
-    if (part === 'L')  eqState[part][7] = 100;
+    //    Volume hierarchy: supporting roles (pad, sustained) sit below the main voice (see mixVolume).
+    eqState[part][7] = mixVolume(part);
 
     // CC72 (Release) is never an EQ fader
     delete eqState[part][72]; delete eqState[part]['72'];
@@ -1085,6 +1121,7 @@ function applySmartProfile(part, category, onlyChanged) {
         }
     });
 
+    applyMixHierarchy(part);
 }
 
 // Per-CC DOM cache for the EQ widgets (M7): every profile change used to run ~40 document-wide
