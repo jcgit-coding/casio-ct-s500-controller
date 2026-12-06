@@ -149,6 +149,12 @@ Dropdown con 12 tonalidades en cifrado inglés: C, C#/Db, D, … B.
 ### Gestor de eventos / setlists
 Eventos guardados en `localStorage` como `casio_events`. Cada evento contiene `{id, title, songs:[{id, versionFile, transpose}]}`. Permite agregar canciones al evento activo con la versión y transposición actual.
 
+- Los eventos de `library/events.json` se fusionan con los de `localStorage`. Por defecto se listan todos (más recientes primero); la fecha es un filtro opcional (botón "Todos"). Formato: `{id, name, date, songs:[{id, versionFile, transpose}]}`; la transposición (semitonos) se aplica al abrir la canción.
+- Búsqueda: el filtro busca por título, artista y letra (`library/lyrics-index.json`, se regenera al agregar canciones).
+- Índice de secciones flotante (VER/COR/PUE…): sigue el scroll y en pantalla completa se ancla arriba a la derecha.
+- Detección de acordes: ignora etiquetas ("Abajo:", "INSTRUMENTAL"), frases con ":)" y letras tipo "A, A, A…"; entiende `//G C//`. La transposición maneja bemoles (Bb, Eb, SIb).
+- Medleys: se arman concatenando canciones reales de la biblioteca transpuestas al tono pedido; los acordes de capturas/WhatsApp son solo referencia de tono.
+
 ---
 
 ## 9. Herramientas de construcción de librería (`tools/`)
