@@ -921,7 +921,8 @@
                         <!-- SUB-PANEL: EVENTS -->
                         <div id="lib-subpanel-events" style="display:none; flex-direction:column; gap:12px; flex:1; min-height:0;">
                             <div style="display: flex; gap: 8px;">
-                                <input type="date" id="lib-date-picker" class="search-input" style="flex: 1;">
+                                <input type="date" id="lib-date-picker" class="search-input" style="flex: 1;" title="Filtrar por fecha (vacío = todos los eventos)">
+                                <button class="btn" id="lib-btn-clear-date" title="Mostrar todos los eventos" style="padding: 0 12px; font-size: 11px;">Todos</button>
                                 <button class="btn" id="lib-btn-add-event" style="padding: 0 14px;"><span class="material-symbols-outlined">add</span></button>
                             </div>
                             <div id="lib-event-list" class="song-list-scroll" style="overflow-y:auto; flex:1; min-height:0; max-height:calc(100vh - 290px); scrollbar-width:thin; scrollbar-color:var(--accent) rgba(255,255,255,0.06);">

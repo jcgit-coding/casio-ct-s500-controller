@@ -852,19 +852,21 @@ const EventsMgr = {
     init() {
         document.getElementById('lib-btn-add-event')?.addEventListener('click', () => this.promptCreate());
         document.getElementById('lib-date-picker')?.addEventListener('change', () => this.render());
-        // Set today's date as default
-        const dp = document.getElementById('lib-date-picker');
-        if (dp && !dp.value) {
-            const t = new Date();
-            dp.value = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
-        }
+        // Por defecto se muestran TODOS los eventos; la fecha es solo un filtro opcional
+        document.getElementById('lib-btn-clear-date')?.addEventListener('click', () => {
+            const dp = document.getElementById('lib-date-picker');
+            if (dp) dp.value = '';
+            this.render();
+        });
         this.loadFromCloud();
         this.render();
     },
 
     promptCreate() {
-        const date = document.getElementById('lib-date-picker')?.value;
-        if (!date) return alert('Selecciona una fecha primero.');
+        // Sin fecha elegida, el evento nuevo se crea con la fecha de hoy
+        const t = new Date();
+        const today = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+        const date = document.getElementById('lib-date-picker')?.value || today;
         const name = prompt(`Nombre del evento (${date}):`);
         if (!name || !name.trim()) return;
         const events = this.getAll();
@@ -879,12 +881,13 @@ const EventsMgr = {
         const dateFilter = document.getElementById('lib-date-picker')?.value;
         let events = this.getAll();
         if (dateFilter) events = events.filter(e => e.date === dateFilter);
-        events.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
+        // Todos: del más reciente al más antiguo; con fecha elegida: por nombre
+        events.sort((a, b) => (dateFilter ? 0 : b.date.localeCompare(a.date)) || a.name.localeCompare(b.name));
 
         if (!events.length) {
             list.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:12px;">
                 Sin eventos${dateFilter ? ' para esta fecha' : ''}.<br>
-                ${dateFilter ? 'Haz click en + para crear uno.' : 'Selecciona una fecha arriba.'}
+                Haz click en + para crear uno.
             </div>`;
             return;
         }
@@ -916,7 +919,7 @@ const EventsMgr = {
                      onclick="EventsMgr.toggleActive('${jsArg(evt.id)}')">
                     <div style="flex:1;">
                         <div style="font-weight:700;font-size:13px;color:${isActive ? 'var(--accent)' : 'var(--text)'};">${escHtml(evt.name)}</div>
-                        <div style="font-size:10px;color:var(--text-muted);">${escHtml(evt.date)} · ${evt.songs.length} canción${evt.songs.length !== 1 ? 'es' : ''}</div>
+                        <div style="font-size:10px;color:var(--text-muted);">${escHtml(evt.date)} · ${evt.songs.length} ${evt.songs.length !== 1 ? 'canciones' : 'canción'}</div>
                     </div>
                     <span style="font-size:10px;color:var(--text-muted);">${isActive ? '▲' : '▼'}</span>
                     <span style="cursor:pointer;padding:3px 7px;border-radius:5px;background:rgba(255,60,60,0.12);color:rgba(255,100,100,0.8);font-size:11px;font-weight:700;"
