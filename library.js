@@ -368,8 +368,8 @@ const RepertorioApp = {
 
         const toc = document.createElement('div');
         toc.id = '_section-toc';
-        // Dentro del visor (antes estaba fuera, a right:-36px, y se recortaba)
-        toc.style.cssText = 'position:absolute;right:6px;top:6px;z-index:5;display:flex;flex-direction:column;gap:3px;padding:4px;border-radius:8px;background:rgba(0,0,0,0.45);backdrop-filter:blur(4px);max-height:calc(100% - 12px);overflow-y:auto;';
+        // Posición fija: sigue al hacer scroll y se alinea al borde derecho del visor (ver place() abajo)
+        toc.style.cssText = 'position:fixed;left:0;top:0;z-index:50;display:flex;flex-direction:column;gap:3px;padding:4px;border-radius:8px;background:rgba(0,0,0,0.45);backdrop-filter:blur(4px);overflow-y:auto;';
 
         const seen = {};
         spans.forEach((span, i) => {
@@ -385,12 +385,41 @@ const RepertorioApp = {
             toc.appendChild(btn);
         });
 
-        const wrap = viewer.parentElement;
-        const prevPos = wrap.style.position;
-        wrap.style.position = 'relative';
-        wrap.appendChild(toc);
-        // restore if it wasn't set
-        if (!prevPos) wrap.style.position = 'relative';
+        // En modo normal va en <body> (un contenedor con efecto "cristal" rompía el position:fixed);
+        // en pantalla completa el elemento es el visor, así que debe ir dentro de él.
+        (document.fullscreenElement === viewer ? viewer : document.body).appendChild(toc);
+        if (!this._tocFsBound) {
+            this._tocFsBound = true;
+            document.addEventListener('fullscreenchange', () => {
+                const v = document.getElementById('lib-chords-view');
+                if (v && v.querySelector('span')) this._renderSectionTOC(v);
+            });
+        }
+
+        // Coloca el índice a la derecha del visor y a la altura visible; lo oculta si el visor sale de pantalla
+        if (this._tocPlace) {
+            window.removeEventListener('scroll', this._tocPlace, true);
+            window.removeEventListener('resize', this._tocPlace);
+        }
+        const place = () => {
+            if (!toc.isConnected) {
+                window.removeEventListener('scroll', place, true);
+                window.removeEventListener('resize', place);
+                return;
+            }
+            const r = viewer.getBoundingClientRect();
+            const vh = window.innerHeight;
+            if (r.width === 0 || r.bottom < 60 || r.top > vh - 60) { toc.style.display = 'none'; return; }
+            toc.style.display = 'flex';
+            const top = Math.max(r.top + 6, 8);
+            toc.style.top = top + 'px';
+            toc.style.maxHeight = Math.max(60, vh - top - 8) + 'px';
+            toc.style.left = Math.max(8, r.right - toc.offsetWidth - 8) + 'px';
+        };
+        this._tocPlace = place;
+        window.addEventListener('scroll', place, true);
+        window.addEventListener('resize', place);
+        place();
     },
 
     _navSong(dir) {
