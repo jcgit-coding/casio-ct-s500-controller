@@ -1033,15 +1033,29 @@ function getToneEnvPreset(tone, cat, env) {
 //  Penalties are a starting point to be tuned by ear (docs/PLAN.md 2.0 C1).
 // ----------------------------------------------------------------------
 const MIX_PENALTY = { pad: 22, sustained: 12 };   // every other class = 0 (main voice)
+const MIX_SOLO_ROLES = new Set(['brass_solo', 'sax', 'reed', 'flute', 'strings_solo', 'ethnic_flute', 'ethnic_reed']);
+const MIX_NAME_OVERRIDE = { 'EDM PAD': 22, 'SYNTH-VOICE PAD': 22, 'ORGAN PAD': 22,
+    'DSP MODULATED VOICE 1': 12, 'DSP MODULATED VOICE 2': 12, 'DSP MODULATED VOICE 3': 12 };
 function partMixPenalty(part) {
     const tone = currentTone[part];
     const name = (tone && (tone.name || tone.text) || '').toUpperCase().trim();
     const c = ((tone && tone.category) || activeCategories[part] || 'PIANO').toUpperCase().trim();
     const role = TONE_ROLE[name] || CAT_ROLE[c] || 'generic';
     const cls = ROLE_CLASS[role];
-    // A piano/guitar WITH a pad layer, a modulated lead or a solo violin can be the main voice: no penalty.
-    // (Audit of all 764 tones: 23 such tones were wrongly counted as supporting pads.)
-    if (cls === 'pad' && (role === 'piano_pad' || role === 'guitar_pad' || /PIANO|LEAD|VIOLIN|GUITAR/.test(name))) return 0;
+    // Detailed review of all 764 tones (v332):
+    // 1. Tones whose role does not say what they are (a pad that is filed as mallet/edm, a voice pad as piano_pad).
+    if (MIX_NAME_OVERRIDE[name] !== undefined) return MIX_NAME_OVERRIDE[name];
+    // 2. Anything called LEAD is a main voice, even when its role is "voice" or a pad family.
+    if (/LEAD/.test(name)) return 0;
+    // 3. A piano / guitar WITH a pad layer, or a solo violin, is the main instrument, not a supporting pad.
+    if (cls === 'pad') {
+        return (role === 'piano_pad' || role === 'guitar_pad' || /PIANO|VIOLIN|GUITAR/.test(name)) ? 0 : MIX_PENALTY.pad;
+    }
+    // 4. Solo winds / brass / violin family carry the melody; only ensembles and sections support.
+    if (cls === 'sustained') {
+        if (MIX_SOLO_ROLES.has(role) && !/SECTION|ENSEMBLE|QUARTET|SAXYS/.test(name)) return 0;
+        if (/HARMONICA|BANDONEON SOLO/.test(name)) return 0;
+    }
     return MIX_PENALTY[cls] || 0;
 }
 function mixVolume(part) {
