@@ -1519,6 +1519,7 @@ function initMidiController() {
                 const v = parseInt(volSlider.value);
                 if (volVal) volVal.innerText = v;
                 eqState[part][7] = v;
+                volManual[part] = true;
                 if (!mctrlEnabled) return;
                 if (midiOutput) midiOutput.send([0xB0 | CHANNEL[part], 7, v]);
                 if (window.pcSynth?.applyCC) window.pcSynth.applyCC(7, v, CHANNEL[part]);

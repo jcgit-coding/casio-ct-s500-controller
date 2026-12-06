@@ -255,6 +255,8 @@ Síntoma: a veces U1, U2 y L «se pelean» en vez de superponerse y complementar
 | C5 | **Cortar graves/agudos** | Bajar cutoff (CC74) del pad; que L no tape los graves de U1. |
 | C6 | **Perfil de mezcla por combinación** | Según la categoría de cada capa, ajustar CC7, reverb y corte de las secundarias; el override manual (`toneEQ`) va encima. |
 
+**Estado C1 (v334):** implementada en `eq.js` (`mixVolume`, penalizaciones pad −22 / conjunto −12, normalizado al más fuerte; BYPASS = 100). Lista por tono en `docs/JERARQUIA_TONOS.md`. Los sliders del mixer se sincronizan y un volumen movido a mano se respeta hasta que cambie el tono de esa parte. **Falta oírlo en el teclado**; decisiones abiertas: órgano de tubos, acordeón y DSP MODULATED SYNTH.
+
 Pregunta abierta: ¿qué combinación suena peor (ej. Piano + Pad + String)? Base de comparación: `salvavidas-v325`.
 
 | ID | Tema | Evidencia / detalle |

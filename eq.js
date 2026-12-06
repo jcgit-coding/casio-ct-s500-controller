@@ -1033,6 +1033,13 @@ function getToneEnvPreset(tone, cat, env) {
 //  Penalties are a starting point to be tuned by ear (docs/PLAN.md 2.0 C1).
 // ----------------------------------------------------------------------
 const MIX_PENALTY = { pad: 22, sustained: 12 };   // every other class = 0 (main voice)
+// A part whose volume the user moved by hand is left alone until ITS OWN tone changes again.
+const volManual = { U1: false, U2: false, L: false };
+function syncMixerVolume(part, v) {
+    const s = document.getElementById('mctrl-vol-' + part), t = document.getElementById('mctrl-vol-' + part + '-val');
+    if (s) s.value = v;
+    if (t) t.innerText = v;
+}
 const MIX_SOLO_ROLES = new Set(['brass_solo', 'sax', 'reed', 'flute', 'strings_solo', 'ethnic_flute', 'ethnic_reed']);
 const MIX_NAME_OVERRIDE = { 'EDM PAD': 22, 'SYNTH-VOICE PAD': 22, 'ORGAN PAD': 22,
     'DSP MODULATED VOICE 1': 12, 'DSP MODULATED VOICE 2': 12, 'DSP MODULATED VOICE 3': 12,
@@ -1072,12 +1079,13 @@ function mixVolume(part) {
 // A tone change on one part moves the others' relative level: refresh their CC7 (only if it changed).
 function applyMixHierarchy(except) {
     ['U1', 'U2', 'L'].forEach(p => {
-        if (p === except) return;
+        if (p === except || volManual[p]) return;
         const v = mixVolume(p);
         if (eqState[p][7] === v) return;
         eqState[p][7] = v;
         sendCC(p, 7, v);
         if (_sentProfile[p]) _sentProfile[p][7] = v;
+        syncMixerVolume(p, v);
         if (activePart === p) {
             eqDom(7).faders.forEach(f => { f.value = v; });
             eqDom(7).vals.forEach(el => { el.innerText = formatVal('Volume', v); });
@@ -1115,7 +1123,9 @@ function applySmartProfile(part, category, onlyChanged) {
 
     // 3. Part Mix Rules always applied -- CC7 is per-part balance, not per-tone character.
     //    Volume hierarchy: supporting roles (pad, sustained) sit below the main voice (see mixVolume).
+    volManual[part] = false;
     eqState[part][7] = mixVolume(part);
+    syncMixerVolume(part, eqState[part][7]);
 
     // CC72 (Release) is never an EQ fader
     delete eqState[part][72]; delete eqState[part]['72'];
@@ -1282,6 +1292,7 @@ function buildEQ() {
                     const cur = eqState[_faderPart][ctrl.cc];
                     if ((cur !== undefined ? cur : ctrl.def) === v) return;
                     eqState[_faderPart][ctrl.cc] = v;
+                    if (ctrl.cc === 7) volManual[_faderPart] = true;
                     sendCC(_faderPart, ctrl.cc, v);
                 });
                 fader.addEventListener('change', () => {
