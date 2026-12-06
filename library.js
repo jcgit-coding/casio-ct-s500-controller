@@ -215,6 +215,9 @@ const RepertorioApp = {
             `(?:${ES_ROOT}${ES_QUAL}${ES_BASS}|${EN_ROOT}${EN_QUAL}${EN_BASS})`, 'g'
         );
 
+        // Solo notación inglesa (para líneas "//G C//")
+        const EN_ONLY_RE = new RegExp(`${EN_ROOT}${EN_QUAL}${EN_BASS}`, 'g');
+
         // Etiquetas de sección conocidas (para styling y detección)
         // Tolera decoración de bordes ([Coro], -CORO-, ::Coro::, "-- Coro --", "+++Coro+++"),
         // número delante (2.Pre-Coro, 1ºVerso), número/romano/#1/x2/(x2)/veces después;
@@ -224,16 +227,24 @@ const RepertorioApp = {
         const isChordLine = (line) => {
             const trimmed = line.trim();
             if (!trimmed) return false;
-            if (trimmed.startsWith('//')) return false;
+            // Líneas entre barras de repetición ("//G   C//", "//Gm - F - Bb//"): son acordes solo si TODO
+            // es notación inglesa (así la letra "//Si//" o "//La//" no se confunde con acordes)
+            if (trimmed.startsWith('//')) {
+                const inner = trimmed.replace(/\/{2,}/g, ' ').replace(/\(x\s*\d+\)/gi, '').trim();
+                if (!inner) return false;
+                const enLeft = inner.replace(EN_ONLY_RE, '').replace(/[\s\-–—|./\\()\[\]*,]+/g, '').replace(/\d+/g, '').trim();
+                return enLeft.length === 0;
+            }
             // Etiquetas de sección puras → nunca son línea de acordes
             if (SECTION_LABEL_RE.test(trimmed)) return false;
-            // Strip etiqueta de sección al inicio, incluyendo repeticiones como (x3)
+            // Strip etiqueta de sección al inicio ("Intro:", "-Piano:", "INSTRUMENTAL ", "acordes "), incluyendo repeticiones como (x3)
             const noLabel = trimmed
-                .replace(/^[A-Za-záéíóúüñÁÉÍÓÚÜÑ\s\d().]+:\s*/, '')
-                .replace(/\(x\s*\d+\)/gi, '')  // "(x3)", "(x 2)"
+                .replace(/^[-*\s]*[A-Za-záéíóúüñÁÉÍÓÚÜÑ\s\d().]+:\s*/, '')
+                .replace(/^(?:instrumental|intro|solo|puente|final|outro|interludio|acordes)\b[\s:]*/i, '')
+                .replace(/\(?\bx\s*\d+\)?/gi, '')  // "(x3)", "(x 2)", "x8"
                 .trim();
             if (!noLabel) return false;
-            const leftover = noLabel.replace(CHORD_STRIP_RE, '').replace(/[\s\-–—|./\\()\[\]]+/gi, '').replace(/\d+/g, '').trim();
+            const leftover = noLabel.replace(CHORD_STRIP_RE, '').replace(/[\s\-–—|./\\()\[\]*,]+/gi, '').replace(/\d+/g, '').trim();
             return leftover.length === 0;
         };
 
@@ -357,14 +368,19 @@ const RepertorioApp = {
 
         const toc = document.createElement('div');
         toc.id = '_section-toc';
-        toc.style.cssText = 'position:absolute;right:-36px;top:0;display:flex;flex-direction:column;gap:3px;';
+        // Dentro del visor (antes estaba fuera, a right:-36px, y se recortaba)
+        toc.style.cssText = 'position:absolute;right:6px;top:6px;z-index:5;display:flex;flex-direction:column;gap:3px;padding:4px;border-radius:8px;background:rgba(0,0,0,0.45);backdrop-filter:blur(4px);max-height:calc(100% - 12px);overflow-y:auto;';
 
+        const seen = {};
         spans.forEach((span, i) => {
-            const label = span.textContent.trim().slice(0, 4);
+            const base = span.textContent.trim().slice(0, 3).toUpperCase();
+            seen[base] = (seen[base] || 0) + 1;
+            const total = spans.filter(s => s.textContent.trim().slice(0, 3).toUpperCase() === base).length;
+            const label = total > 1 ? `${base} ${seen[base]}` : base;
             const btn = document.createElement('button');
             btn.textContent = label;
             btn.title = span.textContent.trim();
-            btn.style.cssText = 'font-size:8px;font-weight:800;padding:3px 4px;border-radius:4px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.05);color:var(--accent);cursor:pointer;letter-spacing:0.04em;white-space:nowrap;';
+            btn.style.cssText = 'font-size:9px;font-weight:800;padding:4px 7px;border-radius:5px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.08);color:var(--accent);cursor:pointer;letter-spacing:0.04em;white-space:nowrap;text-align:center;';
             btn.onclick = () => span.scrollIntoView({ behavior: 'smooth', block: 'start' });
             toc.appendChild(btn);
         });
