@@ -1,7 +1,7 @@
 Tonalidad: F mayor
 
 [Intro]
-F   Bb   F   Bb
+F   Fsus4   F   Fsus4
 
 [Verso 1]
 F
@@ -18,9 +18,9 @@ Hasta el anochecer
 Yo cantaré de la bondad de Dios
 
 [Coro]
-Bb                  F     C   Dm   Bb
+Bb                  F
 En mi vida has sido bueno
-Bb                  F     C   Dm   Bb
+Bb                  F     C
 En mi vida has sido tan, tan fiel
 Bb                   F      C/E  Dm
 Con mi ser, con cada aliento
@@ -44,9 +44,9 @@ Y como amigo fiel
 Mi vida está en la bondad de Dios
 
 [Coro]
-Bb                  F     C   Dm   Bb
+Bb                  F
 En mi vida has sido bueno
-Bb                  F     C   Dm   Bb
+Bb                  F     C
 En mi vida has sido tan, tan fiel
 Bb                   F      C/E  Dm
 Con mi ser, con cada aliento
@@ -66,9 +66,9 @@ A Ti me rendiré
 Tu fidelidad sigue persiguiéndome //
 
 [Coro]
-Bb                  F     C   Dm   Bb
+Bb                  F
 En mi vida has sido bueno
-Bb                  F     C   Dm   Bb
+Bb                  F     C
 En mi vida has sido tan, tan fiel
 Bb                   F      C/E  Dm
 Con mi ser, con cada aliento
