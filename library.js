@@ -505,12 +505,10 @@ const RepertorioApp = {
         mixer.textContent = 'Mixer';
         mixer.title = 'Ir a Mixer';
         mixer.addEventListener('click', () => {
-            const viewer = document.getElementById('lib-chords-view');
-            if (viewer) {
-                viewer.classList.remove('fullscreen-song');
-                viewer.style.height = '';
-                viewer.style.padding = '';
-            }
+            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+            viewer.classList.remove('fullscreen-song');
+            viewer.style.height = '';
+            viewer.style.padding = '';
             document.querySelector('.nav-tab[data-target="view-mixer"]')?.click();
         });
 
@@ -536,7 +534,7 @@ const RepertorioApp = {
         const viewer = document.getElementById('lib-chords-view');
         if (!viewer) return;
         if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen().catch(err => {
+            viewer.requestFullscreen().catch(err => {
                 console.warn('Fullscreen error:', err.message);
             });
         }
@@ -548,13 +546,13 @@ const RepertorioApp = {
     toggleFullscreen() {
         const viewer = document.getElementById('lib-chords-view');
         if (!viewer) return;
-        if (!viewer.classList.contains('fullscreen-song')) {
+        if (!document.fullscreenElement) {
             this.openFullscreen();
         } else {
+            document.exitFullscreen().catch(() => {});
             viewer.classList.remove('fullscreen-song');
             viewer.style.height = '';
             viewer.style.padding = '';
-            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
         }
     }
 };
