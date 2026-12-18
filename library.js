@@ -1568,7 +1568,8 @@ const YouTubeSync = {
 
     onSongOpen(songId, meta) {
         this._currentSongId = songId;
-        this._currentMeta = meta || null;
+        this._currentMeta = meta ? { ...meta } : null;
+        this._renderTracks(meta);
         this.updateKeyStatus();
         const saved = this._getLinks()[songId] || this.parseId(meta?.youtube || meta?.youtubeId || '');
         const inp = document.getElementById('lib-yt-input');
@@ -1599,22 +1600,58 @@ const YouTubeSync = {
         document.head.appendChild(tag);
     },
 
-    loadVideo(videoId, autoplay) {
+    _renderTracks(meta) {
+        const wrap = document.getElementById('lib-yt-tracks');
+        if (!wrap) return;
+        const tracks = Array.isArray(meta?.youtube_tracks) ? meta.youtube_tracks : [];
+        if (!tracks.length) { wrap.style.display = 'none'; wrap.innerHTML = ''; return; }
+        wrap.style.display = 'flex';
+        wrap.innerHTML = tracks.map((t, i) => `
+            <button class="btn" data-yt-track="${i}" style="padding:4px 10px; font-size:11px; font-weight:700; ${i === 0 ? 'border-color:var(--accent); color:var(--accent);' : ''}">
+                ${escHtml(t.label || ('Parte ' + (i + 1)))}
+            </button>
+        `).join('');
+        wrap.querySelectorAll('button[data-yt-track]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.dataset.ytTrack, 10);
+                const tr = tracks[idx];
+                if (!tr) return;
+                wrap.querySelectorAll('button[data-yt-track]').forEach(b => {
+                    b.style.borderColor = '';
+                    b.style.color = '';
+                });
+                btn.style.borderColor = 'var(--accent)';
+                btn.style.color = 'var(--accent)';
+                const vid = this.parseId(tr.youtube || '');
+                if (!vid) return;
+                if (this._currentMeta && tr.key) this._currentMeta.youtube_key = tr.key;
+                this.updateKeyStatus();
+                const inp = document.getElementById('lib-yt-input');
+                if (inp) inp.value = `https://youtu.be/${vid}`;
+                this.loadVideo(vid, true, tr.start, tr.end);
+            });
+        });
+    },
+
+    loadVideo(videoId, autoplay, startSec, endSec) {
         this._ensureApi();
         if (!this._apiReady || typeof YT === 'undefined' || !YT.Player) {
-            this._pendingId = { id: videoId, autoplay };
+            this._pendingId = { id: videoId, autoplay, startSec, endSec };
             return;
         }
+        const opts = { videoId };
+        if (typeof startSec === 'number') opts.startSeconds = startSec;
+        if (typeof endSec === 'number') opts.endSeconds = endSec;
         if (this.player && typeof this.player.loadVideoById === 'function') {
-            if (autoplay) this.player.loadVideoById(videoId);
-            else this.player.cueVideoById(videoId);
+            if (autoplay) this.player.loadVideoById(opts);
+            else this.player.cueVideoById(opts);
             return;
         }
         this.player = new YT.Player('lib-yt-player', {
             width: '220',
             height: '124',
             videoId,
-            playerVars: { rel: 0, modestbranding: 1 },
+            playerVars: { rel: 0, modestbranding: 1, start: startSec || undefined, end: endSec || undefined },
             events: {
                 onReady: () => { if (autoplay) this.player.playVideo(); },
                 onStateChange: (e) => this._onState(e.data)

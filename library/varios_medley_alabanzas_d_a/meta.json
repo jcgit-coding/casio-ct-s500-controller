@@ -4,6 +4,25 @@
   "artist": "Varios",
   "genre": "Alabanza",
   "original_key": "D",
+  "youtube": "https://www.youtube.com/watch?v=IINMArD7k2Q",
+  "youtube_key": "A",
+  "youtube_tracks": [
+    {
+      "label": "Si el enemigo / Levanta la bandera",
+      "youtube": "https://www.youtube.com/watch?v=IINMArD7k2Q",
+      "key": "A"
+    },
+    {
+      "label": "Los muros caen (Marco Barrientos)",
+      "youtube": "https://www.youtube.com/watch?v=GuqpKVPkP0Q",
+      "key": "Em"
+    },
+    {
+      "label": "Rompe los cielos (Lléname)",
+      "youtube": "https://www.youtube.com/watch?v=doq3KfMVd7Q",
+      "key": "Bb"
+    }
+  ],
   "versions": [
     {
       "file": "chords_v1_lacuerda.txt",
