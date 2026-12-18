@@ -581,10 +581,12 @@ function initApp() {
     // View Navigation Logic
     const activateView = (targetId) => {
         if (!targetId) return;
-        const tab = document.querySelector(`.nav-tab[data-target="${targetId}"]`);
-        if (!tab) return;
+        const viewEl = document.getElementById(targetId);
+        if (!viewEl) return;
         document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
+        const tab = document.querySelector(`.nav-tab[data-target="${targetId}"]`)
+            || (targetId === 'view-library' ? document.getElementById('btnOpenLibrary') : null);
+        if (tab) tab.classList.add('active');
         document.querySelectorAll('.app-view').forEach(v => {
             v.classList.toggle('active', v.id === targetId);
         });
