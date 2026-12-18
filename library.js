@@ -1451,6 +1451,10 @@ const YouTubeSync = {
     _timer: null,
     _currentSongId: null,
     _currentMeta: null,
+    _scrollSpeed: 1.0,
+    _anchorTime: 0,
+    _anchorScroll: 0,
+    _lastAutoScroll: null,
 
     init() {
         document.getElementById('lib-btn-yt')?.addEventListener('click', () => {
@@ -1469,6 +1473,31 @@ const YouTubeSync = {
         });
         document.getElementById('lib-yt-play')?.addEventListener('click', () => this.togglePlay());
         document.getElementById('lib-yt-match-key')?.addEventListener('click', () => this.matchChartKeyToVideo());
+        document.getElementById('lib-yt-spd-down')?.addEventListener('click', () => this._stepSpeed(-0.25));
+        document.getElementById('lib-yt-spd-up')?.addEventListener('click', () => this._stepSpeed(+0.25));
+    },
+
+    _stepSpeed(delta) {
+        this._scrollSpeed = Math.min(2.5, Math.max(0.5, Math.round((this._scrollSpeed + delta) * 100) / 100));
+        const lbl = document.getElementById('lib-yt-spd-val');
+        if (lbl) lbl.textContent = this._scrollSpeed.toFixed(2).replace(/\.00$/, '.0') + 'x';
+        this._reanchor();
+    },
+
+    _getScrollPos() {
+        const viewer = document.getElementById('lib-chords-view');
+        if (!viewer) return 0;
+        return viewer.classList.contains('fullscreen-song') ? viewer.scrollTop : window.scrollY;
+    },
+
+    _reanchor() {
+        if (this.player && typeof this.player.getCurrentTime === 'function') {
+            this._anchorTime = this.player.getCurrentTime() || 0;
+        } else {
+            this._anchorTime = 0;
+        }
+        this._anchorScroll = this._getScrollPos();
+        this._lastAutoScroll = this._anchorScroll;
     },
 
     _keyIdx(k) {
@@ -1621,6 +1650,7 @@ const YouTubeSync = {
 
     _startSync() {
         this._stopSync();
+        this._reanchor();
         this._timer = setInterval(() => {
             if (!this.player || typeof this.player.getCurrentTime !== 'function') return;
             const cur = this.player.getCurrentTime() || 0;
@@ -1629,18 +1659,30 @@ const YouTubeSync = {
             if (timeEl) timeEl.textContent = `${this._fmt(cur)} / ${this._fmt(dur)}`;
             const syncOn = document.getElementById('lib-yt-sync')?.checked;
             if (!syncOn || dur <= 0) return;
-            const ratio = Math.max(0, Math.min(1, cur / dur));
+
             const viewer = document.getElementById('lib-chords-view');
             if (!viewer) return;
-            if (viewer.classList.contains('fullscreen-song')) {
-                const max = viewer.scrollHeight - viewer.clientHeight;
-                if (max > 0) viewer.scrollTop = ratio * max;
-            } else {
-                const rect = viewer.getBoundingClientRect();
-                const docTop = window.scrollY + rect.top;
-                const max = Math.max(0, viewer.scrollHeight - window.innerHeight + 120);
-                if (max > 0) window.scrollTo({ top: docTop + ratio * max, behavior: 'auto' });
+            const isFs = viewer.classList.contains('fullscreen-song');
+            const actual = isFs ? viewer.scrollTop : window.scrollY;
+
+            // Si el usuario movió el scroll manualmente o saltó de sección, re-anclar desde ahí
+            if (this._lastAutoScroll !== null && Math.abs(actual - this._lastAutoScroll) > 22) {
+                this._anchorTime = cur;
+                this._anchorScroll = actual;
+                this._lastAutoScroll = actual;
+                return;
             }
+
+            const maxScroll = isFs
+                ? Math.max(0, viewer.scrollHeight - viewer.clientHeight)
+                : Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            if (maxScroll <= 0) return;
+
+            const pxPerSec = (maxScroll / dur) * (this._scrollSpeed || 1.0);
+            const target = Math.max(0, Math.min(maxScroll, this._anchorScroll + (cur - this._anchorTime) * pxPerSec));
+            this._lastAutoScroll = target;
+            if (isFs) viewer.scrollTop = target;
+            else window.scrollTo({ top: target, behavior: 'auto' });
         }, 250);
     },
 
