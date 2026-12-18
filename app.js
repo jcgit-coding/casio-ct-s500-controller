@@ -590,6 +590,7 @@ function initApp() {
         document.querySelectorAll('.app-view').forEach(v => {
             v.classList.toggle('active', v.id === targetId);
         });
+        if (window.RepertorioApp?._tocPlace) window.RepertorioApp._tocPlace();
     };
 
     const urlView = new URLSearchParams(window.location.search).get('view');
