@@ -2040,6 +2040,7 @@ input[type="range"].rc-fader::-moz-range-thumb {
 .fs-nav-prev { left: 32px; }
 .fs-nav-mixer { left: 50%; transform: translateX(-50%); }
 .fs-nav-next { right: 32px; }
+.fs-nav-exit { top: 20px; right: 28px; bottom: auto; padding: 8px 16px; font-size: 13px; }
 .fullscreen-song .fs-nav-btn { display: block; }
 
 /* Permitir selección de texto en el lienzo de acordes */

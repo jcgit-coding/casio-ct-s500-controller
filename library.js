@@ -514,9 +514,22 @@ const RepertorioApp = {
             document.querySelector('.nav-tab[data-target="view-mixer"]')?.click();
         });
 
+        const exit = document.createElement('button');
+        exit.id = '_fs-exit';
+        exit.className = 'fs-nav-btn fs-nav-exit';
+        exit.textContent = '✕ Salir';
+        exit.title = 'Salir de pantalla completa';
+        exit.addEventListener('click', () => {
+            viewer.classList.remove('fullscreen-song');
+            viewer.style.height = '';
+            viewer.style.padding = '';
+            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        });
+
         viewer.appendChild(prev);
         viewer.appendChild(mixer);
         viewer.appendChild(next);
+        viewer.appendChild(exit);
     },
 
     openFullscreen() {
