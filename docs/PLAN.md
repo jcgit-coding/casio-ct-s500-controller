@@ -520,3 +520,14 @@ Documenta el delta (ej. piano CC74: 72→70) y el ambiente afectado.
 9. **§2 M1/M2/M6** con el teclado conectado (verificación en hardware, §6).
 10. **§3 S1** (SysEx master tuning) → decidir si sustituye el RPN.
 11. **§5 limpieza** (L1-L4, L11, L12) y **§4 T1/T2**.
+
+## Evento "Acción de Gracia LEC" (2026-12-18) — revisión de letra y acordes
+
+Continuado desde el hilo de Codex `01a28aed-d60e-7ff0-b845-cbc873b16bf8`; sus cambios (en el worktree de OpenCode) quedaron aplicados en v355.
+
+- [x] La bondad de Dios: se queda en **F** por la voz de las cantantes (JC).
+- [x] Santo de gloria: se canta la versión del chart (JC).
+- [x] "Siento que el Espíritu Santo me está tocando": el chart está correcto (grabación de Propósito).
+- [x] "Los muros se cayeron": solo el coro, **D–E–A en cada frase** (JC); quitados letra y enlace de Marco Barrientos.
+- [ ] "Rompe los cielos": JC debe decir si cantan "la unción que cambia todo" (actual) o "gozo que cambia todo".
+- [ ] "Rompe los cielos": el chart está en A y la ficha del video en B♭; falta confirmar el tono.

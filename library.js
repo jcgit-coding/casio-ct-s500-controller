@@ -187,9 +187,9 @@ const RepertorioApp = {
                 }
                 banner.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-radius:8px;background:rgba(var(--accent-rgb,0,255,204),0.1);border:1px solid var(--accent);margin-bottom:10px;gap:10px;';
                 const songId = this.currentSong?._id || '';
-                banner.innerHTML = `<span style="font-size:12px;font-weight:600;color:var(--accent);">Evento activo: ${escHtml(evt.name)}</span>
+                banner.innerHTML = `<span style="font-size:12px;font-weight:600;color:var(--accent);">Active event: ${escHtml(evt.name)}</span>
                     <button style="font-size:11px;font-weight:700;padding:4px 12px;border-radius:6px;background:var(--accent);color:#000;border:none;cursor:pointer;"
-                            onclick="EventsMgr.addSong(RepertorioApp.currentSong?._id)">+ Agregar</button>`;
+                            onclick="EventsMgr.addSong(RepertorioApp.currentSong?._id)">+ Add</button>`;
             }
         } else if (banner) {
             banner.style.display = 'none';
@@ -529,7 +529,7 @@ const RepertorioApp = {
         mixer.id = '_fs-mixer';
         mixer.className = 'fs-nav-btn fs-nav-mixer';
         mixer.textContent = 'Mixer';
-        mixer.title = 'Ir a Mixer';
+        mixer.title = 'Go to Mixer';
         mixer.addEventListener('click', () => {
             if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
             viewer.classList.remove('fullscreen-song');
@@ -542,7 +542,7 @@ const RepertorioApp = {
         exit.id = '_fs-exit';
         exit.className = 'fs-nav-btn fs-nav-exit';
         exit.textContent = 'Exit';
-        exit.title = 'Salir de pantalla completa';
+        exit.title = 'Exit fullscreen';
         exit.addEventListener('click', () => {
             viewer.classList.remove('fullscreen-song');
             viewer.style.height = '';
@@ -554,14 +554,14 @@ const RepertorioApp = {
         zoomOut.id = '_fs-zoom-out';
         zoomOut.className = 'fs-nav-btn fs-nav-zoom-out';
         zoomOut.textContent = 'A-';
-        zoomOut.title = 'Alejar zoom';
+        zoomOut.title = 'Zoom out';
         zoomOut.addEventListener('click', () => this._stepFsZoom(-2));
 
         const zoomIn = document.createElement('button');
         zoomIn.id = '_fs-zoom-in';
         zoomIn.className = 'fs-nav-btn fs-nav-zoom-in';
         zoomIn.textContent = 'A+';
-        zoomIn.title = 'Acercar zoom';
+        zoomIn.title = 'Zoom in';
         zoomIn.addEventListener('click', () => this._stepFsZoom(+2));
 
         const ytBtn = document.createElement('button');
@@ -627,11 +627,11 @@ function initCloudSync() {
 
         btnSaveKeys.addEventListener('click', () => {
             setGhPat(document.getElementById('api-key-github').value.trim());
-            btnSaveKeys.innerText = 'Guardado!';
+            btnSaveKeys.innerText = 'Saved!';
             btnSaveKeys.style.background = '#00ffcc';
             btnSaveKeys.style.color = '#000';
             setTimeout(() => {
-                btnSaveKeys.innerText = 'Guardar';
+                btnSaveKeys.innerText = 'Save';
                 btnSaveKeys.style.background = '';
                 btnSaveKeys.style.color = '';
             }, 2000);
@@ -722,7 +722,7 @@ const RepertoireSync = {
         this._clearAlphaIndex();
 
         if (!songs || songs.length === 0) {
-            wrap.innerHTML = "<div style='color:var(--text-muted);font-size:12px;padding:10px;'>Sin canciones en la biblioteca.</div>";
+            wrap.innerHTML = "<div style='color:var(--text-muted);font-size:12px;padding:10px;'>No songs in the library.</div>";
             wrap.style.paddingRight = '';
             return;
         }
@@ -751,7 +751,7 @@ const RepertoireSync = {
 
         const byArtist = {};
         songs.forEach(s => {
-            const a = s.artist || 'Sin artista';
+            const a = s.artist || 'Unknown artist';
             if (!byArtist[a]) byArtist[a] = [];
             byArtist[a].push(s);
         });
@@ -809,13 +809,13 @@ const RepertoireSync = {
                 <button onclick="RepertoireSync._backToArtists()"
                         style="display:flex;align-items:center;gap:4px;background:none;border:none;cursor:pointer;padding:4px 6px;border-radius:6px;color:var(--accent);font-size:12px;font-weight:700;letter-spacing:0.04em;"
                         onmouseover="this.style.background='rgba(255,255,255,0.07)'" onmouseout="this.style.background='none'">
-                    ‹ ARTISTAS
+                    ‹ ARTISTS
                 </button>
                 <span style="font-size:13px;font-weight:800;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(artist)}</span>
-                <span style="font-size:10px;color:var(--text-muted);">${songs.length} canciones</span>
+                <span style="font-size:10px;color:var(--text-muted);">${songs.length} songs</span>
             </div>
             ${songs.length === 0
-                ? "<div style='color:var(--text-muted);font-size:12px;padding:10px;'>Sin canciones.</div>"
+                ? "<div style='color:var(--text-muted);font-size:12px;padding:10px;'>No songs.</div>"
                 : songs.map(s => `
                     <div style="display:flex;align-items:center;gap:4px;margin-bottom:3px;">
                         <div style="flex:1;padding:8px 12px;border-radius:7px;background:rgba(255,255,255,0.03);
@@ -827,7 +827,7 @@ const RepertoireSync = {
                         </div>
                         ${hasActive ? `<div style="cursor:pointer;padding:6px 9px;border-radius:7px;background:rgba(255,255,255,0.05);
                                            border:1px solid rgba(255,255,255,0.1);font-size:13px;line-height:1;color:var(--accent);"
-                                      title="Agregar al evento" onclick="EventsMgr.addSong('${jsArg(s.id)}')">+</div>` : ''}
+                                      title="Add to event" onclick="EventsMgr.addSong('${jsArg(s.id)}')">+</div>` : ''}
                     </div>`).join('')}`;
     },
 
@@ -845,7 +845,7 @@ const RepertoireSync = {
         wrap.style.paddingRight = '';
 
         if (!songs.length) {
-            wrap.innerHTML = "<div style='color:var(--text-muted);font-size:12px;padding:10px;'>Sin resultados.</div>";
+            wrap.innerHTML = "<div style='color:var(--text-muted);font-size:12px;padding:10px;'>No results.</div>";
             return;
         }
 
@@ -857,7 +857,7 @@ const RepertoireSync = {
 
         const byArtist = {};
         songs.forEach(s => {
-            const a = s.artist || 'Sin artista';
+            const a = s.artist || 'Unknown artist';
             if (!byArtist[a]) byArtist[a] = [];
             byArtist[a].push(s);
         });
@@ -876,7 +876,7 @@ const RepertoireSync = {
                          onmouseout="this.style.background='rgba(255,255,255,0.03)'"
                          onclick="RepertoireSync.openSong('${jsArg(s.id)}')">
                         <span style="font-weight:600;font-size:13px;color:var(--text);">${hl(s.title)}</span>
-                        ${lyricIds && lyricIds.has(s.id) ? '<span style="font-size:10px;opacity:0.6;margin-left:6px;">· en la letra</span>' : ''}
+                        ${lyricIds && lyricIds.has(s.id) ? '<span style="font-size:10px;opacity:0.6;margin-left:6px;">· in lyrics</span>' : ''}
                     </div>`).join('')}
             </div>`).join('');
     },
@@ -972,13 +972,13 @@ const RepertoireSync = {
 
         const site = f => f.includes('cifraclub') ? 'Cifraclub' : f.includes('lacuerda') ? 'Lacuerda' : 'Manual';
         picker.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);';
-        picker.innerHTML = `<span style="font-size:10px;color:var(--text-muted);font-weight:700;margin-right:4px;">VERSIÓN:</span>` +
+        picker.innerHTML = `<span style="font-size:10px;color:var(--text-muted);font-weight:700;margin-right:4px;">VERSION:</span>` +
             versions.map((v, i) => {
                 const isActive = v.file === activeFile;
                 const ratingStr = (v.lcd != null && v.lcd > 0) ? ` · ${v.lcd}★` : '';
                 const linkHtml = v.source
                     ? ` <a href="${safeUrl(v.source)}" target="_blank" rel="noopener"
-                           title="Ver en lacuerda.net"
+                           title="View on lacuerda.net"
                            style="display:inline-flex;align-items:center;color:var(--text-muted);opacity:0.5;text-decoration:none;"
                            onclick="event.stopPropagation()"><span class="material-symbols-outlined" style="font-size:14px;">open_in_new</span></a>`
                     : '';
@@ -1061,7 +1061,7 @@ const EventsMgr = {
         const t = new Date();
         const today = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
         const date = document.getElementById('lib-date-picker')?.value || today;
-        const name = prompt(`Nombre del evento (${date}):`);
+        const name = prompt(`Event name (${date}):`);
         if (!name || !name.trim()) return;
         const events = this.getAll();
         events.push({ id: 'evt_' + Date.now(), name: name.trim(), date, songs: [] });
@@ -1080,8 +1080,8 @@ const EventsMgr = {
 
         if (!events.length) {
             list.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:12px;">
-                Sin eventos${dateFilter ? ' para esta fecha' : ''}.<br>
-                Haz click en + para crear uno.
+                No events${dateFilter ? ' for this date' : ''}.<br>
+                Click + to create one.
             </div>`;
             return;
         }
@@ -1104,24 +1104,24 @@ const EventsMgr = {
                         <div style="font-size:10px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(artist)}</div>
                     </div>
                     <span style="cursor:pointer;padding:2px 6px;border-radius:4px;color:rgba(255,100,100,0.8);font-size:12px;font-weight:700;flex-shrink:0;"
-                          onclick="EventsMgr.removeSong('${jsArg(evt.id)}','${jsArg(sid)}')" title="Quitar">✕</span>
+                          onclick="EventsMgr.removeSong('${jsArg(evt.id)}','${jsArg(sid)}')" title="Remove">✕</span>
                 </div>`;
-            }).join('') : `<div style="padding:8px;text-align:center;font-size:11px;color:var(--text-muted);">Sin canciones aún.</div>`) : '';
+            }).join('') : `<div style="padding:8px;text-align:center;font-size:11px;color:var(--text-muted);">No songs yet.</div>`) : '';
 
             return `<div style="border-radius:10px;border:1px solid ${isActive ? 'var(--accent)' : 'rgba(255,255,255,0.08)'};overflow:hidden;margin-bottom:6px;">
                 <div style="display:flex;align-items:center;padding:10px 12px;cursor:pointer;background:rgba(255,255,255,0.04);gap:8px;"
                      onclick="EventsMgr.toggleActive('${jsArg(evt.id)}')">
                     <div style="flex:1;">
                         <div style="font-weight:700;font-size:13px;color:${isActive ? 'var(--accent)' : 'var(--text)'};">${escHtml(evt.name)}</div>
-                        <div style="font-size:10px;color:var(--text-muted);">${escHtml(evt.date)} · ${evt.songs.length} ${evt.songs.length !== 1 ? 'canciones' : 'canción'}</div>
+                        <div style="font-size:10px;color:var(--text-muted);">${escHtml(evt.date)} · ${evt.songs.length} ${evt.songs.length !== 1 ? 'songs' : 'song'}</div>
                     </div>
                     <span style="font-size:10px;color:var(--text-muted);">${isActive ? '▲' : '▼'}</span>
                     <span style="cursor:pointer;padding:3px 7px;border-radius:5px;background:rgba(255,60,60,0.12);color:rgba(255,100,100,0.8);font-size:11px;font-weight:700;"
-                          onclick="event.stopPropagation();EventsMgr.deleteEvent('${jsArg(evt.id)}')" title="Eliminar evento">✕</span>
+                          onclick="event.stopPropagation();EventsMgr.deleteEvent('${jsArg(evt.id)}')" title="Delete event">✕</span>
                 </div>
                 ${isActive ? `<div style="padding:8px;">${songsHTML}
                     <div style="margin-top:6px;padding:6px;text-align:center;font-size:10px;color:var(--text-muted);border:1px dashed rgba(255,255,255,0.12);border-radius:6px;">
-                        Abre una canción en SONGS y toca <b style="color:var(--accent);">+</b> para agregarla aquí
+                        Open a song in SONGS and tap <b style="color:var(--accent);">+</b> to add it here
                     </div>
                 </div>` : ''}
             </div>`;
@@ -1143,14 +1143,14 @@ const EventsMgr = {
 
     addSong(songId, versionFile) {
         if (!songId) return;
-        if (!this.activeEventId) return alert('Selecciona un evento en la pestaña EVENTS primero.');
+        if (!this.activeEventId) return alert('Select an event in the EVENTS tab first.');
         const events = this.getAll();
         const evt = events.find(e => e.id === this.activeEventId);
         if (!evt) return;
         if (!evt.songs) evt.songs = [];
         // songs now stored as objects: {id, versionFile, transpose}
         const alreadyIn = evt.songs.find(s => (s.id || s) === songId);
-        if (alreadyIn) { alert('Esta canción ya está en el evento.'); return; }
+        if (alreadyIn) { alert('This song is already in the event.'); return; }
         const meta = RepertorioApp._songMeta;
         const file = versionFile || meta?.versions?.[0]?.file || null;
         evt.songs.push({ id: songId, versionFile: file, transpose: 0 });
@@ -1160,7 +1160,7 @@ const EventsMgr = {
         const banner = document.getElementById('_evt-add-banner');
         if (banner) {
             const btn = banner.querySelector('button');
-            if (btn) { const orig = btn.textContent; btn.textContent = '✓ Agregada'; setTimeout(() => btn.textContent = orig, 1200); }
+            if (btn) { const orig = btn.textContent; btn.textContent = '✓ Added'; setTimeout(() => btn.textContent = orig, 1200); }
         }
     },
 
@@ -1181,7 +1181,7 @@ const EventsMgr = {
     },
 
     removeSong(eventId, songId) {
-        if (!confirm('¿Quitar esta canción del evento?')) return;
+        if (!confirm('Remove this song from the event?')) return;
         const events = this.getAll();
         const evt = events.find(e => e.id === eventId);
         if (!evt) return;
@@ -1191,7 +1191,7 @@ const EventsMgr = {
     },
 
     deleteEvent(id) {
-        if (!confirm('¿Eliminar este evento?')) return;
+        if (!confirm('Delete this event?')) return;
         const events = this.getAll().filter(e => e.id !== id);
         this.save(events);
         if (this.activeEventId === id) {
@@ -1345,14 +1345,14 @@ const LacuerdaImport = (() => {
         const displayName = (document.getElementById('lacuerda-input-displayname') || {}).value || '';
         const artistId = (document.getElementById('lacuerda-input-artistid') || {}).value || '';
 
-        if (!artist.trim()) { alert('Ingresa el slug del artista'); return; }
+        if (!artist.trim()) { alert('Enter the artist slug'); return; }
 
         const btn = document.getElementById('lacuerda-btn-import');
         if (btn) btn.disabled = true;
 
         const logEl = document.getElementById('lacuerda-import-log');
         if (logEl) logEl.textContent = '';
-        setStatus('Conectando…', '');
+        setStatus('Connecting…', '');
 
         // Detectar servidor local
         let localOk = false;
@@ -1371,7 +1371,7 @@ const LacuerdaImport = (() => {
     }
 
     async function runLocal(artist, displayName, artistId) {
-        setStatus('Usando servidor local…', '');
+        setStatus('Using local server…', '');
         try {
             const body = { artist };
             if (displayName) body.displayName = displayName;
@@ -1383,14 +1383,14 @@ const LacuerdaImport = (() => {
             });
             if (!r.ok) { const t = await r.text(); throw new Error(t); }
 
-            setStatus('Importando…', '');
+            setStatus('Importing…', '');
             const es = new EventSource(LOCAL_URL + '/progress');
             es.onmessage = (e) => {
                 const data = JSON.parse(e.data);
                 if (data.done) {
                     es.close();
-                    setStatus('✅ Terminado — recarga la Library', 'li-ok');
-                    log('─── Importación completa ───', 'li-ok');
+                    setStatus('✅ Finished — reload Library', 'li-ok');
+                    log('─── Import complete ───', 'li-ok');
                 } else if (data.type === 'error') {
                     log('⚠ ' + data.text, 'li-err');
                 } else if (data.text) {
@@ -1399,7 +1399,7 @@ const LacuerdaImport = (() => {
             };
             es.onerror = () => {
                 es.close();
-                setStatus('⚠ Conexión SSE interrumpida', 'li-err');
+                setStatus('⚠ SSE connection interrupted', 'li-err');
             };
         } catch (err) {
             setStatus('Error: ' + err.message, 'li-err');
@@ -1409,10 +1409,10 @@ const LacuerdaImport = (() => {
     async function runRemote(artist, displayName, artistId) {
         const pat = ghPat();
         if (!pat) {
-            setStatus('⚠ Falta token de GitHub. Guárdalo en Configuración.', 'li-err');
+            setStatus('⚠ GitHub token missing. Save it in Settings.', 'li-err');
             return;
         }
-        setStatus('Enviando a GitHub Actions…', '');
+        setStatus('Sending to GitHub Actions…', '');
         const inputs = { artist };
         if (displayName) inputs.display_name = displayName;
         if (artistId) inputs.artist_id = artistId;
@@ -1426,9 +1426,9 @@ const LacuerdaImport = (() => {
                 }
             );
             if (r.status === 204) {
-                setStatus('✅ Lanzado en GitHub — espera ~2 min y recarga la Library', 'li-ok');
-                log('Importación corriendo en GitHub Actions.');
-                log('Cuando termine, recarga la Library para ver las canciones.');
+                setStatus('✅ Started on GitHub — wait ~2 min and reload Library', 'li-ok');
+                log('Import running in GitHub Actions.');
+                log('When it finishes, reload Library to see the songs.');
             } else {
                 const t = await r.text();
                 throw new Error(r.status + ': ' + t);
@@ -1467,7 +1467,7 @@ const YouTubeSync = {
         document.getElementById('lib-yt-load')?.addEventListener('click', () => {
             const val = document.getElementById('lib-yt-input')?.value || '';
             const vid = this.parseId(val);
-            if (!vid) return alert('Pega un enlace o ID válido de YouTube.');
+            if (!vid) return alert('Paste a valid YouTube link or ID.');
             this._saveLink(this._currentSongId, vid);
             this.loadVideo(vid, true);
         });
@@ -1529,21 +1529,25 @@ const YouTubeSync = {
         if (diff > 6) diff -= 12;
         if (diff === 0) {
             info.style.display = 'inline';
-            info.style.color = '#33cc66';
-            info.textContent = `Tono igual al video (${ytKey})`;
+            info.style.color = '#166534';
+            info.style.background = '#dcfce7';
+            info.style.borderColor = '#15803d';
+            info.textContent = `Same key as video (${ytKey})`;
             btn.style.display = 'none';
             if (btnCasio) btnCasio.style.display = 'none';
         } else {
             const sign = diff > 0 ? `+${diff}` : `${diff}`;
             info.style.display = 'inline';
-            info.style.color = '#f59e0b';
-            info.textContent = `Video en ${ytKey} (${sign} semitonos)`;
+            info.style.color = '#633900';
+            info.style.background = '#fff1cc';
+            info.style.borderColor = '#a16207';
+            info.textContent = `Video in ${ytKey} (${sign} semitones)`;
             btn.style.display = 'inline-block';
-            btn.textContent = `Igualar chart (${sign})`;
+            btn.textContent = `Match chart (${sign})`;
             btn.dataset.diff = String(diff);
             if (btnCasio && typeof window.Pitch?.setTranspose === 'function') {
                 btnCasio.style.display = 'inline-block';
-                btnCasio.textContent = `Igualar Casio (${sign})`;
+                btnCasio.textContent = `Match Casio (${sign})`;
                 btnCasio.dataset.diff = String(diff);
             }
         }
@@ -1556,8 +1560,10 @@ const YouTubeSync = {
         window.Pitch.setTranspose(diff, 'youtube');
         const info = document.getElementById('lib-yt-key-info');
         if (info) {
-            info.style.color = '#33cc66';
-            info.textContent = `Casio transpuesto (${diff > 0 ? '+' + diff : diff}) para sonar igual al video`;
+            info.style.color = '#166534';
+            info.style.background = '#dcfce7';
+            info.style.borderColor = '#15803d';
+            info.textContent = `Casio transposed (${diff > 0 ? '+' + diff : diff}) to match the video`;
         }
     },
 
