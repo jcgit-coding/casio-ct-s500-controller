@@ -533,4 +533,4 @@ Continuado desde el hilo de Codex `01a28aed-d60e-7ff0-b845-cbc873b16bf8`; sus ca
 - [ ] "Rompe los cielos": el chart está en A y la ficha del video en B♭; falta confirmar el tono.
 - [x] Medley "Su nombre es Cristo + Santo de gloria": JC: "está en Ab". Chart transpuesto de F a Ab (v356).
 - [ ] Ese medley: las fichas de YouTube dicen B♭ y C, sin verificar de oído; "Match chart" se calcula con ellas.
-- [ ] Ese medley: JC: "las notas difieren mucho" de su cifrado por grados. Los grados coinciden línea por línea; falta que decida si "3" es Ab/C (actual) o Cm, y "7" es Eb/G (actual) o Gdim.
+- [x] Ese medley: JC: usar la foto como referencia (no Cifra Club) en otra versión "Oxígeno" y usarla hoy. Creada `chords_v2_oxigeno.txt` (grados literales: 3 = Cm, 7 = Gdim), puesta en el evento de hoy (v357).
