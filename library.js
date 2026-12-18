@@ -1473,6 +1473,7 @@ const YouTubeSync = {
         });
         document.getElementById('lib-yt-play')?.addEventListener('click', () => this.togglePlay());
         document.getElementById('lib-yt-match-key')?.addEventListener('click', () => this.matchChartKeyToVideo());
+        document.getElementById('lib-yt-match-casio')?.addEventListener('click', () => this.matchCasioToVideo());
         document.getElementById('lib-yt-spd-down')?.addEventListener('click', () => this._stepSpeed(-0.25));
         document.getElementById('lib-yt-spd-up')?.addEventListener('click', () => this._stepSpeed(+0.25));
     },
@@ -1511,6 +1512,7 @@ const YouTubeSync = {
     updateKeyStatus() {
         const info = document.getElementById('lib-yt-key-info');
         const btn = document.getElementById('lib-yt-match-key');
+        const btnCasio = document.getElementById('lib-yt-match-casio');
         if (!info || !btn) return;
         const ytKey = this._currentMeta?.youtube_key;
         const origKey = this._currentMeta?.original_key || RepertorioApp.currentSong?.originalKey;
@@ -1519,6 +1521,7 @@ const YouTubeSync = {
         if (ytIdx === -1 || origIdx === -1) {
             info.style.display = 'none';
             btn.style.display = 'none';
+            if (btnCasio) btnCasio.style.display = 'none';
             return;
         }
         const curIdx = ((origIdx + (RepertorioApp._semitoneShift || 0)) % 12 + 12) % 12;
@@ -1529,6 +1532,7 @@ const YouTubeSync = {
             info.style.color = '#33cc66';
             info.textContent = `Tono igual al video (${ytKey})`;
             btn.style.display = 'none';
+            if (btnCasio) btnCasio.style.display = 'none';
         } else {
             const sign = diff > 0 ? `+${diff}` : `${diff}`;
             info.style.display = 'inline';
@@ -1537,6 +1541,23 @@ const YouTubeSync = {
             btn.style.display = 'inline-block';
             btn.textContent = `Igualar chart (${sign})`;
             btn.dataset.diff = String(diff);
+            if (btnCasio && typeof window.Pitch?.setTranspose === 'function') {
+                btnCasio.style.display = 'inline-block';
+                btnCasio.textContent = `Igualar Casio (${sign})`;
+                btnCasio.dataset.diff = String(diff);
+            }
+        }
+    },
+
+    matchCasioToVideo() {
+        const btn = document.getElementById('lib-yt-match-casio');
+        const diff = parseInt(btn?.dataset?.diff || '0', 10);
+        if (!diff || typeof window.Pitch?.setTranspose !== 'function') return;
+        window.Pitch.setTranspose(diff, 'youtube');
+        const info = document.getElementById('lib-yt-key-info');
+        if (info) {
+            info.style.color = '#33cc66';
+            info.textContent = `Casio transpuesto (${diff > 0 ? '+' + diff : diff}) para sonar igual al video`;
         }
     },
 
