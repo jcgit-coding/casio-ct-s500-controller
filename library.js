@@ -541,7 +541,7 @@ const RepertorioApp = {
         const exit = document.createElement('button');
         exit.id = '_fs-exit';
         exit.className = 'fs-nav-btn fs-nav-exit';
-        exit.textContent = '✕ Salir';
+        exit.textContent = 'Exit';
         exit.title = 'Salir de pantalla completa';
         exit.addEventListener('click', () => {
             viewer.classList.remove('fullscreen-song');
@@ -567,7 +567,7 @@ const RepertorioApp = {
         const ytBtn = document.createElement('button');
         ytBtn.id = '_fs-yt';
         ytBtn.className = 'fs-nav-btn fs-nav-yt';
-        ytBtn.textContent = '▶ YT';
+        ytBtn.textContent = 'YT Play';
         ytBtn.title = 'Play / Pause YouTube';
         ytBtn.addEventListener('click', () => YouTubeSync?.togglePlay());
 
@@ -1527,7 +1527,7 @@ const YouTubeSync = {
         if (diff === 0) {
             info.style.display = 'inline';
             info.style.color = '#33cc66';
-            info.textContent = `✓ Tono igual al video (${ytKey})`;
+            info.textContent = `Tono igual al video (${ytKey})`;
             btn.style.display = 'none';
         } else {
             const sign = diff > 0 ? `+${diff}` : `${diff}`;
@@ -1674,8 +1674,8 @@ const YouTubeSync = {
         const playing = typeof YT !== 'undefined' && state === YT.PlayerState.PLAYING;
         const btn = document.getElementById('lib-yt-play');
         const fsBtn = document.getElementById('_fs-yt');
-        if (btn) btn.textContent = playing ? '⏸ Pause' : '▶ Play';
-        if (fsBtn) fsBtn.textContent = playing ? '⏸ YT' : '▶ YT';
+        if (btn) btn.textContent = playing ? 'Pause' : 'Play';
+        if (fsBtn) fsBtn.textContent = playing ? 'YT Pause' : 'YT Play';
         if (playing) this._startSync();
         else this._stopSync();
     },
