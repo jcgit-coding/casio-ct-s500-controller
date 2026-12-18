@@ -579,18 +579,31 @@ function initApp() {
     });
 
     // View Navigation Logic
+    const activateView = (targetId) => {
+        if (!targetId) return;
+        const tab = document.querySelector(`.nav-tab[data-target="${targetId}"]`);
+        if (!tab) return;
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        document.querySelectorAll('.app-view').forEach(v => {
+            v.classList.toggle('active', v.id === targetId);
+        });
+    };
+
+    const urlView = new URLSearchParams(window.location.search).get('view');
+    if (urlView) {
+        activateView(urlView.startsWith('view-') ? urlView : `view-${urlView}`);
+    }
+
     document.querySelectorAll('.nav-tab').forEach(tab => {
         tab.addEventListener('click', (e) => {
             if (!e.currentTarget.dataset.target) return; // external links / handled separately
-            // Update active tab
-            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-            e.currentTarget.classList.add('active');
-
-            // Show corresponding view
             const targetId = e.currentTarget.dataset.target;
-            document.querySelectorAll('.app-view').forEach(v => {
-                v.classList.toggle('active', v.id === targetId);
-            });
+            activateView(targetId);
+            const shortView = targetId.replace(/^view-/, '');
+            const u = new URL(window.location.href);
+            u.searchParams.set('view', shortView);
+            history.replaceState(null, '', u.toString());
         });
     });
 

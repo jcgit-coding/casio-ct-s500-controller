@@ -487,7 +487,22 @@ const RepertorioApp = {
         next.textContent = 'Next →';
         next.addEventListener('click', () => this._navSong(+1));
 
+        const mixer = document.createElement('button');
+        mixer.id = '_fs-mixer';
+        mixer.className = 'fs-nav-btn fs-nav-mixer';
+        mixer.textContent = 'Mixer';
+        mixer.title = 'Ir a Mixer';
+        mixer.addEventListener('click', () => {
+            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+            if (window.opener && !window.opener.closed) {
+                window.opener.focus();
+            } else {
+                window.open('index.html?view=mixer', '_blank', 'noopener');
+            }
+        });
+
         viewer.appendChild(prev);
+        viewer.appendChild(mixer);
         viewer.appendChild(next);
     },
 

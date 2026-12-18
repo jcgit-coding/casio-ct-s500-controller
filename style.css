@@ -2033,6 +2033,7 @@ input[type="range"].rc-fader::-moz-range-thumb {
 }
 .fs-nav-btn:hover { background: rgba(60,60,80,0.9); }
 .fs-nav-prev { left: 32px; }
+.fs-nav-mixer { left: 50%; transform: translateX(-50%); }
 .fs-nav-next { right: 32px; }
 .fullscreen-song .fs-nav-btn { display: block; }
 
