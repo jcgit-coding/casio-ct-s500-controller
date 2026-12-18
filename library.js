@@ -497,7 +497,9 @@ const RepertorioApp = {
             if (window.opener && !window.opener.closed) {
                 window.opener.focus();
             } else {
-                window.open('index.html?view=mixer', '_blank', 'noopener');
+                const mixerTab = document.querySelector('.nav-tab[data-target="view-mixer"]');
+                if (mixerTab) mixerTab.click();
+                else window.open('index.html?view=mixer', '_blank', 'noopener');
             }
         });
 
