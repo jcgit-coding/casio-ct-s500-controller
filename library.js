@@ -6,6 +6,16 @@ const jsArg = v => escHtml(String(v ?? '').replace(/\\/g, '\\\\').replace(/'/g, 
 const ghPat = () => { try { return localStorage.getItem('casioGhToken') || localStorage.getItem('github_pat') || ''; } catch (e) { return ''; } };
 const setGhPat = t => { try { if (t) { localStorage.setItem('casioGhToken', t); localStorage.setItem('github_pat', t); } else { localStorage.removeItem('casioGhToken'); localStorage.removeItem('github_pat'); } } catch (e) {} };
 const safeUrl = u => /^https?:\/\//i.test(String(u || '')) ? escHtml(u) : '#';
+const syncLibUrl = (patch) => {
+    try {
+        const u = new URL(window.location.href);
+        for (const [k, v] of Object.entries(patch)) {
+            if (v === null || v === undefined || v === '') u.searchParams.delete(k);
+            else u.searchParams.set(k, String(v));
+        }
+        history.replaceState(null, '', u.toString());
+    } catch {}
+};
 
 /**
  * CasioController Pro - Módulo de Repertorio
@@ -48,6 +58,7 @@ const RepertorioApp = {
                 btnEvents.classList.remove('active-tab');
                 if (panelSongs) panelSongs.style.display = 'flex';
                 if (panelEvents) panelEvents.style.display = 'none';
+                syncLibUrl({ tab: 'songs' });
             });
 
             btnEvents.addEventListener('click', () => {
@@ -56,7 +67,11 @@ const RepertorioApp = {
                 if (panelSongs) panelSongs.style.display = 'none';
                 if (panelEvents) panelEvents.style.display = 'flex';
                 EventsMgr.render();
+                syncLibUrl({ tab: 'events' });
             });
+
+            const urlTab = new URLSearchParams(window.location.search).get('tab');
+            if (urlTab === 'events') btnEvents.click();
         }
     },
 
@@ -110,6 +125,7 @@ const RepertorioApp = {
             const st = this._semitoneShift;
             lbl.textContent = st === 0 ? '0' : (st > 0 ? `+${st}` : `${st}`);
         }
+        syncLibUrl({ trn: this._semitoneShift || null });
     },
 
     populateTransposeDropdown(originalKey) {
@@ -921,6 +937,7 @@ const RepertoireSync = {
 
             // Save to recents
             this._saveRecent(id);
+            syncLibUrl({ song: id, ver: versionFile || null, trn: RepertorioApp._semitoneShift || null });
         } catch(e) {
             console.error(e);
             alert('Error loading song: ' + e.message);
@@ -1103,6 +1120,7 @@ const EventsMgr = {
 
     toggleActive(id) {
         this.activeEventId = this.activeEventId === id ? null : id;
+        syncLibUrl({ event: this.activeEventId || null });
         this.render();
         RepertoireSync.renderSongList(RepertoireSync.allSongs);
         // Refresh banner in viewer
@@ -1177,9 +1195,25 @@ window.EventsMgr = EventsMgr;
 
 initCloudSync();
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     RepertorioApp.init();
-    EventsMgr.init();
+    await EventsMgr.init();
+    const p = new URLSearchParams(window.location.search);
+    const urlEvt = p.get('event');
+    if (urlEvt && EventsMgr.getAll().some(e => e.id === urlEvt)) {
+        EventsMgr.activeEventId = urlEvt;
+        EventsMgr.render();
+        RepertoireSync.renderSongList(RepertoireSync.allSongs);
+    }
+    const urlSong = p.get('song');
+    if (urlSong) {
+        await RepertoireSync.openSong(urlSong, p.get('ver') || '');
+        const urlTrn = parseInt(p.get('trn'), 10);
+        if (!Number.isNaN(urlTrn) && urlTrn !== RepertorioApp._semitoneShift) {
+            RepertorioApp._semitoneShift = Math.max(-12, Math.min(12, urlTrn));
+            RepertorioApp._applyTransposeShift();
+        }
+    }
 });
 
 
