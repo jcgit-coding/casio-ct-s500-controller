@@ -6,6 +6,18 @@
   "original_key": "F",
   "youtube": "https://www.youtube.com/watch?v=yC_X41RSBc0",
   "youtube_key": "Bb",
+  "youtube_tracks": [
+    {
+      "label": "1. Su nombre es Cristo (World Worship)",
+      "youtube": "https://www.youtube.com/watch?v=yC_X41RSBc0",
+      "key": "Bb"
+    },
+    {
+      "label": "2. Santo, Santo, Santo (Señor de gloria)",
+      "youtube": "https://www.youtube.com/watch?v=JG7WMFImrB4",
+      "key": "C"
+    }
+  ],
   "versions": [
     {
       "file": "chords_v1_lacuerda.txt",
