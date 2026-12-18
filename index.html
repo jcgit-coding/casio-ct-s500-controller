@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <script>
-    var V='v351';
+    var V='v352';
     (function(){
         if(localStorage.getItem('_cv')!==V){
             localStorage.setItem('_cv',V);
@@ -21,7 +21,7 @@
     <title>Casio CT-S500 Pro Controller</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
-    <link rel="stylesheet" href="style.css?v351">
+    <link rel="stylesheet" href="style.css?v352">
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -866,14 +866,14 @@
                         
                         <!-- Sub-Tabs Navigation -->
                         <div style="display:flex; gap:6px; background:rgba(0,0,0,0.2); padding:4px; border-radius:8px; border:1px solid rgba(255,255,255,0.06);">
-                            <button id="lib-tab-btn-songs" class="btn active-tab" style="flex:1; padding:6px 12px; font-size:12px; font-weight:bold;">CANCIONES</button>
-                            <button id="lib-tab-btn-events" class="btn" style="flex:1; padding:6px 12px; font-size:12px; font-weight:bold;">EVENTOS</button>
+                            <button id="lib-tab-btn-songs" class="btn active-tab" style="flex:1; padding:6px 12px; font-size:12px; font-weight:bold;">SONGS</button>
+                            <button id="lib-tab-btn-events" class="btn" style="flex:1; padding:6px 12px; font-size:12px; font-weight:bold;">EVENTS</button>
                         </div>
 
                         <!-- SUB-PANEL: SONGS -->
                         <div id="lib-subpanel-songs" style="display:flex; flex-direction:column; gap:10px; flex:1; min-height:0;">
                             <div style="display:flex; gap:6px; align-items:center;">
-                                <input type="text" id="lib-song-search-filter" class="search-input" placeholder="Buscar por título, artista o letra..." style="padding: 8px 12px; font-size: 13px; flex:1;">
+                                <input type="text" id="lib-song-search-filter" class="search-input" placeholder="Filter by title, artist or lyrics..." style="padding: 8px 12px; font-size: 13px; flex:1;">
                                 <button id="lib-btn-import" title="Importar artista de lacuerda.net"
                                         onclick="LacuerdaImport.openPanel()"
                                         style="padding:8px 10px; background:rgba(var(--accent-rgb,0,255,204),0.1); border:1px solid rgba(var(--accent-rgb,0,255,204),0.25); border-radius:8px; cursor:pointer; color:var(--accent); font-size:18px; line-height:1; flex-shrink:0;"
@@ -883,7 +883,7 @@
                                 </button>
                             </div>
                             <div id="cloud-song-list-container" class="song-list-scroll" style="overflow-y:auto; flex:1; min-height:0; max-height:calc(100vh - 180px); position:relative; padding-right:24px; scrollbar-width:thin; scrollbar-color:var(--accent) rgba(255,255,255,0.06);">
-                                <div style="color:var(--text-muted); font-size:12px; padding:10px;">Cargando repertorio...</div>
+                                <div style="color:var(--text-muted); font-size:12px; padding:10px;">Loading song library...</div>
                             </div>
                         </div>
 
@@ -928,7 +928,7 @@
                             </div>
                             <div id="lib-event-list" class="song-list-scroll" style="overflow-y:auto; flex:1; min-height:0; max-height:calc(100vh - 290px); scrollbar-width:thin; scrollbar-color:var(--accent) rgba(255,255,255,0.06);">
                                 <div class="event-list-empty" style="padding:20px; text-align:center; color:var(--text-muted); font-size:12px;">
-                                    Sin eventos programados.<br>Selecciona una fecha arriba.
+                                    No events scheduled.<br>Select a date above.
                                 </div>
                             </div>
                         </div>
@@ -941,9 +941,9 @@
                     
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; flex-wrap: wrap; gap:15px;">
                         <div>
-                            <h2 id="lib-song-title" style="margin: 0 0 4px 0; font-size: 26px; font-family: var(--main-font); color: var(--text);">Repertorio</h2>
+                            <h2 id="lib-song-title" style="margin: 0 0 4px 0; font-size: 26px; font-family: var(--main-font); color: var(--text);">Empty Library</h2>
                             <div style="display:flex; align-items:center; gap:8px;">
-                                <span id="lib-song-artist" style="color: var(--text-muted); font-weight: 600; font-family: var(--main-font);">Selecciona una canción o busca a la izquierda</span>
+                                <span id="lib-song-artist" style="color: var(--text-muted); font-weight: 600; font-family: var(--main-font);">Select a song or search above</span>
                                 <a id="lib-song-source-link" href="#" target="_blank" rel="noopener"
                                    style="display:none; font-size:11px; color:var(--accent); text-decoration:none; opacity:0.75;"
                                    title="Ver en lacuerda.net">? lacuerda.net</a>
@@ -953,24 +953,24 @@
                         <div style="display: flex; gap: 12px; align-items: center;">
                             <!-- Transpose Control -->
                             <div class="global-bar">
-                                <span class="global-label">TONO</span>
+                                <span class="global-label">TRANSPOSE</span>
                                 <div class="step-btns">
                                     <button class="step-btn" id="lib-transpose-down">-</button>
                                     <span class="step-val" id="lib-transpose-label" style="min-width:40px;">0</span>
                                     <button class="step-btn" id="lib-transpose-up">+</button>
                                 </div>
-                                <button class="btn-reset-small" id="lib-transpose-reset">Original</button>
+                                <button class="btn-reset-small" id="lib-transpose-reset">Reset</button>
                             </div>
 
                             <!-- Action Buttons -->
                             <button class="btn" id="lib-btn-save-cloud" style="padding: 8px 16px; font-weight: 600; color: #33cc66; border-color: rgba(51, 204, 102, 0.4); display: none;">
-                                Guardar en la nube
+                                Save to Cloud
                             </button>
                             <button class="btn" id="lib-btn-yt" style="padding: 8px 14px; font-weight: 600; color: #ff4d4d; border-color: rgba(255, 77, 77, 0.35);" title="Sincronizar con YouTube">
                                 ▶ YouTube
                             </button>
                             <button class="btn" id="lib-btn-fullscreen" style="padding: 8px 16px; font-weight: 600;">
-                                Modo Enfoque
+                                Focus Library
                             </button>
                         </div>
                     </div>
@@ -986,7 +986,7 @@
                             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                                 <button class="btn" id="lib-yt-play" style="padding:6px 14px; font-size:12px; font-weight:700; color:var(--accent); border-color:rgba(var(--accent-rgb,0,255,204),0.35);">▶ Play</button>
                                 <label style="display:flex; align-items:center; gap:5px; font-size:12px; color:var(--text-muted); cursor:pointer; user-select:none;">
-                                    <input type="checkbox" id="lib-yt-sync" checked> Auto-Desplazar
+                                    <input type="checkbox" id="lib-yt-sync" checked> Sync Scroll
                                 </label>
                                 <div class="step-btns" style="transform:scale(0.88);" title="Velocidad del auto-scroll (útil si cantas solo una parte)">
                                     <button class="step-btn" id="lib-yt-spd-down">-</button>
@@ -1124,13 +1124,13 @@
 
     <script src="raw_tones.js"></script>
     <script src="raw_rhythms.js"></script>
-    <script src="spessasynth_processor.min.js"></script>    <script src="eq.js?v351"></script>
-    <script src="pitch.js?v351"></script>
-    <script src="presets.js?v351"></script>
-    <script src="app.js?v351"></script>
-    <script src="harmony.js?v351"></script>
-    <script src="library.js?v351"></script>
-    <script src="trainer.js?v351"></script>
+    <script src="spessasynth_processor.min.js"></script>    <script src="eq.js?v352"></script>
+    <script src="pitch.js?v352"></script>
+    <script src="presets.js?v352"></script>
+    <script src="app.js?v352"></script>
+    <script src="harmony.js?v352"></script>
+    <script src="library.js?v352"></script>
+    <script src="trainer.js?v352"></script>
 </body>
 </html>
 

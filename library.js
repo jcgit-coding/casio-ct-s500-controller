@@ -516,13 +516,13 @@ const RepertorioApp = {
         const prev = document.createElement('button');
         prev.id = '_fs-prev';
         prev.className = 'fs-nav-btn fs-nav-prev';
-        prev.textContent = '← Anterior';
+        prev.textContent = '← Prev';
         prev.addEventListener('click', () => this._navSong(-1));
 
         const next = document.createElement('button');
         next.id = '_fs-next';
         next.className = 'fs-nav-btn fs-nav-next';
-        next.textContent = 'Siguiente →';
+        next.textContent = 'Next →';
         next.addEventListener('click', () => this._navSong(+1));
 
         const mixer = document.createElement('button');
