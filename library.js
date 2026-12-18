@@ -395,10 +395,12 @@ const RepertorioApp = {
 
     _renderSectionTOC(viewer) {
         document.getElementById('_section-toc')?.remove();
+        viewer.classList.remove('has-toc');
         const spans = [...viewer.querySelectorAll('span')].filter(s =>
             s.style.textTransform === 'uppercase' && s.style.color === 'var(--accent)'
         );
         if (spans.length < 3) return;
+        viewer.classList.add('has-toc');
 
         const toc = document.createElement('div');
         toc.id = '_section-toc';

@@ -2004,7 +2004,7 @@ input[type="range"].rc-fader::-moz-range-thumb {
 /* Fullscreen: fuente grande, sin bordes, padding cómodo */
 .fullscreen-song {
     font-size: 16px !important;
-    padding: 32px 48px !important;
+    padding: 64px 96px 88px 40px !important;
     border-radius: 0 !important;
     border: none !important;
     height: 100vh !important;
@@ -2039,16 +2039,16 @@ input[type="range"].rc-fader::-moz-range-thumb {
 
 .section-toc {
     position: fixed; left: 0; top: 0; z-index: 50;
-    display: flex; flex-direction: column; gap: 6px; padding: 8px;
-    border-radius: 12px;
+    display: flex; flex-direction: column; gap: 4px; padding: 6px;
+    border-radius: 10px;
     background: rgba(15, 18, 28, 0.78);
     border: 1px solid rgba(255, 255, 255, 0.12);
     backdrop-filter: blur(8px);
     overflow-y: auto;
 }
 .section-toc button {
-    font-size: 14px; font-weight: 800; padding: 8px 12px;
-    border-radius: 8px;
+    font-size: 12px; font-weight: 800; padding: 6px 9px;
+    border-radius: 6px;
     border: 1px solid rgba(255, 255, 255, 0.16);
     background: rgba(255, 255, 255, 0.08);
     color: var(--accent);
@@ -2070,6 +2070,7 @@ input[type="range"].rc-fader::-moz-range-thumb {
 
 /* Permitir selección de texto en el lienzo de acordes */
 .chords-canvas { user-select: text; }
+.chords-canvas.has-toc { padding-right: 88px !important; }
 
 /* Piano Roll Canvas (Entrenador) */
 .piano-roll-container {
