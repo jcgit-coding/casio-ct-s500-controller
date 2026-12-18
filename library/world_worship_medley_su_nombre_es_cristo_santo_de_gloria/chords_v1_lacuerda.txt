@@ -1,42 +1,54 @@
 Tonalidad: F mayor
-(Chart adaptado de grados de bajo a acordes de piano: 1=F, 2=Gm, 3=F/A o Am, 4=Bb, 5=C, 6=Dm, 7=C/E, 7b=Eb)
 
 === Su nombre es Cristo (World Worship) ===
 
 [Estrofa 1]
 F
-(Solo 1er grado)
+No era David, no era su arpa
+No era Moisés, no era su vara
+No era Pedro ni su sombra
+Se trataba de alguien más
 
 [Estrofa 2]
-// Dm  C  F //
-F/A  Bb  Dm   C  Bb  F
+Dm             C          F
+Fue aquel que cerró el arca
+Dm             C          F
+Desde el principio Él estaba
+     F/A      Bb        Dm
+El cuarto en el horno de fuego
+    C        Bb        F
+Que se hizo Rey en un madero
 
-[Coro - Su nombre es Cristo]
-F/A  Bb   C  F
-F/A  Bb   C  Dm
-F/A  Bb   C  F   C   Bb  F
+[Coro]
+F/A  Bb        C   F
+Su nombre es Cristo
+F/A  Bb        C   Dm
+Siempre fue Cristo
+F/A  Bb        C   F     C   Bb  F
+Desde el principio siempre fue Cristo
 
-[A Él]
-F/A  Bb   C  Dm   Bb   C/E  F
-
-[Toda la gloria]
-F/A  Bb   C  Dm   C   C/E  F
+[Puente]
+F/A  Bb    C   Dm    Bb   C/E  F
+A Él, a Él, a Él, solo a Él
+F/A  Bb           C   Dm       C    C/E  F
+Toda la gloria, toda la honra, sean para Él, solo a Él
 
 
 === Santo Santo Santo / Señor de gloria ===
 
-[Santo Santo Santo]
-F  C/E  Dm   (Eb  F)
+F      C/E    Dm     (Eb  F)
+Santo, Santo, Santo
+F/A    Bb     C   F  (Eb  F)
+Señor de gloria y majestad
 
-[Señor de gloria]
-F/A  Bb  C  F   (Eb  F)
+Bb       C         F/A       Dm
+Toda la tierra está llena de Él
+Bb      C         F/A       Dm
+Bendito aquel que viene en su nombre
 
-[Toda la tierra - Bendito aquel]
-Bb  C   F/A  Dm
+Bb   C    F/A   Dm   Gm  C   F
+Hosanna, Hosanna, bendito el Señor
 
-[Hossana]
-Bb  C   F/A  Dm   Gm  C  F
-
-
-[Final - Tu nombre es Cristo]
-Bb   C  Dm   C   Bb   F
+[Final]
+Bb        C   Dm   C   Bb   F
+Tu nombre es Cristo
