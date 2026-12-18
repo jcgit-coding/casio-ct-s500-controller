@@ -533,10 +533,35 @@ const RepertorioApp = {
             if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
         });
 
+        const zoomOut = document.createElement('button');
+        zoomOut.id = '_fs-zoom-out';
+        zoomOut.className = 'fs-nav-btn fs-nav-zoom-out';
+        zoomOut.textContent = 'A-';
+        zoomOut.title = 'Alejar zoom';
+        zoomOut.addEventListener('click', () => this._stepFsZoom(-2));
+
+        const zoomIn = document.createElement('button');
+        zoomIn.id = '_fs-zoom-in';
+        zoomIn.className = 'fs-nav-btn fs-nav-zoom-in';
+        zoomIn.textContent = 'A+';
+        zoomIn.title = 'Acercar zoom';
+        zoomIn.addEventListener('click', () => this._stepFsZoom(+2));
+
         viewer.appendChild(prev);
         viewer.appendChild(mixer);
         viewer.appendChild(next);
         viewer.appendChild(exit);
+        viewer.appendChild(zoomOut);
+        viewer.appendChild(zoomIn);
+    },
+
+    _fsFontSize: 14,
+    _stepFsZoom(delta) {
+        this._fsFontSize = Math.min(26, Math.max(9, (this._fsFontSize || 14) + delta));
+        const viewer = document.getElementById('lib-chords-view');
+        if (viewer && viewer.classList.contains('fullscreen-song')) {
+            viewer.style.fontSize = this._fsFontSize + 'px';
+        }
     },
 
     openFullscreen() {
@@ -549,6 +574,7 @@ const RepertorioApp = {
             });
         }
         viewer.classList.add('fullscreen-song');
+        viewer.style.fontSize = (this._fsFontSize || 14) + 'px';
         viewer.style.height = '';
         viewer.style.padding = '';
         setTimeout(() => this._tocPlace && this._tocPlace(), 150);
