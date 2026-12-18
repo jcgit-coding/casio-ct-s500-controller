@@ -529,5 +529,7 @@ Continuado desde el hilo de Codex `01a28aed-d60e-7ff0-b845-cbc873b16bf8`; sus ca
 - [x] Santo de gloria: se canta la versión del chart (JC).
 - [x] "Siento que el Espíritu Santo me está tocando": el chart está correcto (grabación de Propósito).
 - [x] "Los muros se cayeron": solo el coro, **D–E–A en cada frase** (JC); quitados letra y enlace de Marco Barrientos.
-- [ ] "Rompe los cielos": JC debe decir si cantan "la unción que cambia todo" (actual) o "gozo que cambia todo".
+- [x] "Rompe los cielos": la frase es "la unción que cambia todo" (La Cuerda, Nancy Ramírez); el chart no cambia.
 - [ ] "Rompe los cielos": el chart está en A y la ficha del video en B♭; falta confirmar el tono.
+- [x] Medley "Su nombre es Cristo + Santo de gloria": JC: "está en Ab". Chart transpuesto de F a Ab (v356).
+- [ ] Ese medley: las fichas de YouTube dicen B♭ y C, sin verificar de oído; "Match chart" se calcula con ellas.

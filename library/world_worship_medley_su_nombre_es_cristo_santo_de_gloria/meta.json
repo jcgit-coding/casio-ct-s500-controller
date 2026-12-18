@@ -3,7 +3,7 @@
   "title": "Medley Su nombre es Cristo + Santo de gloria",
   "artist": "World Worship",
   "genre": "Worship",
-  "original_key": "F",
+  "original_key": "Ab",
   "youtube": "https://www.youtube.com/watch?v=yC_X41RSBc0",
   "youtube_key": "Bb",
   "youtube_tracks": [
@@ -21,7 +21,7 @@
   "versions": [
     {
       "file": "chords_v1_lacuerda.txt",
-      "source": "Chart de grados transcrito a F mayor (Su nombre es Cristo - World Worship + Santo Santo Santo / Señor de gloria)",
+      "source": "Chart de grados transcrito a Ab mayor (Su nombre es Cristo - World Worship + Santo Santo Santo / Señor de gloria)",
       "lcd": 0
     }
   ]
