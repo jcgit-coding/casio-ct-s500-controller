@@ -126,6 +126,7 @@ const RepertorioApp = {
             lbl.textContent = st === 0 ? '0' : (st > 0 ? `+${st}` : `${st}`);
         }
         syncLibUrl({ trn: this._semitoneShift || null });
+        if (typeof YouTubeSync !== 'undefined') YouTubeSync.updateKeyStatus();
     },
 
     populateTransposeDropdown(originalKey) {
@@ -1449,6 +1450,7 @@ const YouTubeSync = {
     _pendingId: null,
     _timer: null,
     _currentSongId: null,
+    _currentMeta: null,
 
     init() {
         document.getElementById('lib-btn-yt')?.addEventListener('click', () => {
@@ -1466,6 +1468,55 @@ const YouTubeSync = {
             this.loadVideo(vid, true);
         });
         document.getElementById('lib-yt-play')?.addEventListener('click', () => this.togglePlay());
+        document.getElementById('lib-yt-match-key')?.addEventListener('click', () => this.matchChartKeyToVideo());
+    },
+
+    _keyIdx(k) {
+        const map = { C:0, 'C#':1, Db:1, D:2, 'D#':3, Eb:3, E:4, F:5, 'F#':6, Gb:6, G:7, 'G#':8, Ab:8, A:9, 'A#':10, Bb:10, B:11 };
+        const m = String(k || '').trim().match(/^([A-G][#b]?)/i);
+        if (!m) return -1;
+        const norm = m[1][0].toUpperCase() + (m[1][1] || '');
+        return map[norm] ?? -1;
+    },
+
+    updateKeyStatus() {
+        const info = document.getElementById('lib-yt-key-info');
+        const btn = document.getElementById('lib-yt-match-key');
+        if (!info || !btn) return;
+        const ytKey = this._currentMeta?.youtube_key;
+        const origKey = this._currentMeta?.original_key || RepertorioApp.currentSong?.originalKey;
+        const ytIdx = this._keyIdx(ytKey);
+        const origIdx = this._keyIdx(origKey);
+        if (ytIdx === -1 || origIdx === -1) {
+            info.style.display = 'none';
+            btn.style.display = 'none';
+            return;
+        }
+        const curIdx = ((origIdx + (RepertorioApp._semitoneShift || 0)) % 12 + 12) % 12;
+        let diff = (ytIdx - curIdx + 12) % 12;
+        if (diff > 6) diff -= 12;
+        if (diff === 0) {
+            info.style.display = 'inline';
+            info.style.color = '#33cc66';
+            info.textContent = `✓ Tono igual al video (${ytKey})`;
+            btn.style.display = 'none';
+        } else {
+            const sign = diff > 0 ? `+${diff}` : `${diff}`;
+            info.style.display = 'inline';
+            info.style.color = '#f59e0b';
+            info.textContent = `Video en ${ytKey} (${sign} semitonos)`;
+            btn.style.display = 'inline-block';
+            btn.textContent = `Igualar chart (${sign})`;
+            btn.dataset.diff = String(diff);
+        }
+    },
+
+    matchChartKeyToVideo() {
+        const btn = document.getElementById('lib-yt-match-key');
+        const diff = parseInt(btn?.dataset?.diff || '0', 10);
+        if (!diff || !RepertorioApp.currentSong) return;
+        RepertorioApp._semitoneShift = Math.max(-12, Math.min(12, (RepertorioApp._semitoneShift || 0) + diff));
+        RepertorioApp._applyTransposeShift();
     },
 
     parseId(str) {
@@ -1488,6 +1539,8 @@ const YouTubeSync = {
 
     onSongOpen(songId, meta) {
         this._currentSongId = songId;
+        this._currentMeta = meta || null;
+        this.updateKeyStatus();
         const saved = this._getLinks()[songId] || this.parseId(meta?.youtube || meta?.youtubeId || '');
         const inp = document.getElementById('lib-yt-input');
         if (inp) inp.value = saved ? `https://youtu.be/${saved}` : '';
