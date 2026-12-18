@@ -1042,7 +1042,7 @@ const EventsMgr = {
         }
     },
 
-    init() {
+    async init() {
         document.getElementById('lib-btn-add-event')?.addEventListener('click', () => this.promptCreate());
         document.getElementById('lib-date-picker')?.addEventListener('change', () => this.render());
         // Por defecto se muestran TODOS los eventos; la fecha es solo un filtro opcional
