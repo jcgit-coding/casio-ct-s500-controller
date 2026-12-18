@@ -563,12 +563,20 @@ const RepertorioApp = {
         zoomIn.title = 'Acercar zoom';
         zoomIn.addEventListener('click', () => this._stepFsZoom(+2));
 
+        const ytBtn = document.createElement('button');
+        ytBtn.id = '_fs-yt';
+        ytBtn.className = 'fs-nav-btn fs-nav-yt';
+        ytBtn.textContent = '▶ YT';
+        ytBtn.title = 'Play / Pause YouTube';
+        ytBtn.addEventListener('click', () => YouTubeSync?.togglePlay());
+
         viewer.appendChild(prev);
         viewer.appendChild(mixer);
         viewer.appendChild(next);
         viewer.appendChild(exit);
         viewer.appendChild(zoomOut);
         viewer.appendChild(zoomIn);
+        viewer.appendChild(ytBtn);
     },
 
     _fsFontSize: 14,
@@ -938,6 +946,7 @@ const RepertoireSync = {
             // Save to recents
             this._saveRecent(id);
             syncLibUrl({ song: id, ver: versionFile || null, trn: RepertorioApp._semitoneShift || null });
+            YouTubeSync?.onSongOpen(id, meta);
         } catch(e) {
             console.error(e);
             alert('Error loading song: ' + e.message);
@@ -1197,6 +1206,7 @@ initCloudSync();
 
 document.addEventListener('DOMContentLoaded', async () => {
     RepertorioApp.init();
+    YouTubeSync.init();
     await EventsMgr.init();
     const p = new URLSearchParams(window.location.search);
     const urlEvt = p.get('event');
@@ -1429,3 +1439,160 @@ const LacuerdaImport = (() => {
 
     return { openPanel, closePanel, run };
 })();
+
+
+// ================= YOUTUBE SYNC PLAYER =================
+const YouTubeSync = {
+    player: null,
+    _apiLoaded: false,
+    _apiReady: false,
+    _pendingId: null,
+    _timer: null,
+    _currentSongId: null,
+
+    init() {
+        document.getElementById('lib-btn-yt')?.addEventListener('click', () => {
+            const bar = document.getElementById('lib-yt-bar');
+            if (!bar) return;
+            const show = bar.style.display === 'none';
+            bar.style.display = show ? 'flex' : 'none';
+            if (show) this._ensureApi();
+        });
+        document.getElementById('lib-yt-load')?.addEventListener('click', () => {
+            const val = document.getElementById('lib-yt-input')?.value || '';
+            const vid = this.parseId(val);
+            if (!vid) return alert('Pega un enlace o ID válido de YouTube.');
+            this._saveLink(this._currentSongId, vid);
+            this.loadVideo(vid, true);
+        });
+        document.getElementById('lib-yt-play')?.addEventListener('click', () => this.togglePlay());
+    },
+
+    parseId(str) {
+        const s = String(str || '').trim();
+        if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+        const m = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+        return m ? m[1] : null;
+    },
+
+    _getLinks() {
+        try { return JSON.parse(localStorage.getItem('casio_yt_links') || '{}'); } catch { return {}; }
+    },
+
+    _saveLink(songId, videoId) {
+        if (!songId || !videoId) return;
+        const map = this._getLinks();
+        map[songId] = videoId;
+        try { localStorage.setItem('casio_yt_links', JSON.stringify(map)); } catch {}
+    },
+
+    onSongOpen(songId, meta) {
+        this._currentSongId = songId;
+        const saved = this._getLinks()[songId] || this.parseId(meta?.youtube || meta?.youtubeId || '');
+        const inp = document.getElementById('lib-yt-input');
+        if (inp) inp.value = saved ? `https://youtu.be/${saved}` : '';
+        if (saved) {
+            const bar = document.getElementById('lib-yt-bar');
+            if (bar) bar.style.display = 'flex';
+            this.loadVideo(saved, false);
+        } else if (this.player && typeof this.player.stopVideo === 'function') {
+            this.player.stopVideo();
+            this._stopSync();
+        }
+    },
+
+    _ensureApi() {
+        if (this._apiReady || this._apiLoaded) return;
+        this._apiLoaded = true;
+        window.onYouTubeIframeAPIReady = () => {
+            this._apiReady = true;
+            if (this._pendingId) {
+                const { id, autoplay } = this._pendingId;
+                this._pendingId = null;
+                this.loadVideo(id, autoplay);
+            }
+        };
+        const tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(tag);
+    },
+
+    loadVideo(videoId, autoplay) {
+        this._ensureApi();
+        if (!this._apiReady || typeof YT === 'undefined' || !YT.Player) {
+            this._pendingId = { id: videoId, autoplay };
+            return;
+        }
+        if (this.player && typeof this.player.loadVideoById === 'function') {
+            if (autoplay) this.player.loadVideoById(videoId);
+            else this.player.cueVideoById(videoId);
+            return;
+        }
+        this.player = new YT.Player('lib-yt-player', {
+            width: '220',
+            height: '124',
+            videoId,
+            playerVars: { rel: 0, modestbranding: 1 },
+            events: {
+                onReady: () => { if (autoplay) this.player.playVideo(); },
+                onStateChange: (e) => this._onState(e.data)
+            }
+        });
+    },
+
+    togglePlay() {
+        if (!this.player || typeof this.player.getPlayerState !== 'function') {
+            const bar = document.getElementById('lib-yt-bar');
+            if (bar) bar.style.display = 'flex';
+            return;
+        }
+        const st = this.player.getPlayerState();
+        if (st === YT.PlayerState.PLAYING) this.player.pauseVideo();
+        else this.player.playVideo();
+    },
+
+    _onState(state) {
+        const playing = typeof YT !== 'undefined' && state === YT.PlayerState.PLAYING;
+        const btn = document.getElementById('lib-yt-play');
+        const fsBtn = document.getElementById('_fs-yt');
+        if (btn) btn.textContent = playing ? '⏸ Pause' : '▶ Play';
+        if (fsBtn) fsBtn.textContent = playing ? '⏸ YT' : '▶ YT';
+        if (playing) this._startSync();
+        else this._stopSync();
+    },
+
+    _fmt(sec) {
+        const s = Math.max(0, Math.floor(sec || 0));
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    },
+
+    _startSync() {
+        this._stopSync();
+        this._timer = setInterval(() => {
+            if (!this.player || typeof this.player.getCurrentTime !== 'function') return;
+            const cur = this.player.getCurrentTime() || 0;
+            const dur = this.player.getDuration() || 0;
+            const timeEl = document.getElementById('lib-yt-time');
+            if (timeEl) timeEl.textContent = `${this._fmt(cur)} / ${this._fmt(dur)}`;
+            const syncOn = document.getElementById('lib-yt-sync')?.checked;
+            if (!syncOn || dur <= 0) return;
+            const ratio = Math.max(0, Math.min(1, cur / dur));
+            const viewer = document.getElementById('lib-chords-view');
+            if (!viewer) return;
+            if (viewer.classList.contains('fullscreen-song')) {
+                const max = viewer.scrollHeight - viewer.clientHeight;
+                if (max > 0) viewer.scrollTop = ratio * max;
+            } else {
+                const rect = viewer.getBoundingClientRect();
+                const docTop = window.scrollY + rect.top;
+                const max = Math.max(0, viewer.scrollHeight - window.innerHeight + 120);
+                if (max > 0) window.scrollTo({ top: docTop + ratio * max, behavior: 'auto' });
+            }
+        }, 250);
+    },
+
+    _stopSync() {
+        if (this._timer) { clearInterval(this._timer); this._timer = null; }
+    }
+};
+window.YouTubeSync = YouTubeSync;

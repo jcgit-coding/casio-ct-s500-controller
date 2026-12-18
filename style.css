@@ -2038,6 +2038,7 @@ input[type="range"].rc-fader::-moz-range-thumb {
 .fs-nav-exit { top: 16px; left: 24px; right: auto; bottom: auto; padding: 8px 16px; font-size: 13px; }
 .fs-nav-zoom-out { top: 16px; left: 122px; right: auto; bottom: auto; padding: 8px 12px; font-size: 13px; }
 .fs-nav-zoom-in { top: 16px; left: 170px; right: auto; bottom: auto; padding: 8px 12px; font-size: 13px; }
+.fs-nav-yt { top: 16px; left: 218px; right: auto; bottom: auto; padding: 8px 12px; font-size: 13px; }
 
 .section-toc {
     position: fixed; left: 0; top: 0; z-index: 50;
