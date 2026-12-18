@@ -390,6 +390,7 @@ const RepertorioApp = {
         const viewer = document.getElementById('lib-chords-view');
         viewer.innerHTML = htmlContent;
         this._renderSectionTOC(viewer);
+        this._injectFSNavButtons();
     },
 
     _renderSectionTOC(viewer) {
@@ -533,6 +534,7 @@ const RepertorioApp = {
     openFullscreen() {
         const viewer = document.getElementById('lib-chords-view');
         if (!viewer) return;
+        this._injectFSNavButtons();
         if (!document.fullscreenElement) {
             viewer.requestFullscreen().catch(err => {
                 console.warn('Fullscreen error:', err.message);
