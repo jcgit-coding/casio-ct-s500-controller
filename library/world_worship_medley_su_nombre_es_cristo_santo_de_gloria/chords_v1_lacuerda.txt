@@ -1,0 +1,42 @@
+Tonalidad: F mayor
+(Chart adaptado de grados de bajo a acordes de piano: 1=F, 2=Gm, 3=F/A o Am, 4=Bb, 5=C, 6=Dm, 7=C/E, 7b=Eb)
+
+=== Su nombre es Cristo (World Worship) ===
+
+[Estrofa 1]
+F
+(Solo 1er grado)
+
+[Estrofa 2]
+// Dm  C  F //
+F/A  Bb  Dm   C  Bb  F
+
+[Coro - Su nombre es Cristo]
+F/A  Bb   C  F
+F/A  Bb   C  Dm
+F/A  Bb   C  F   C   Bb  F
+
+[A Él]
+F/A  Bb   C  Dm   Bb   C/E  F
+
+[Toda la gloria]
+F/A  Bb   C  Dm   C   C/E  F
+
+
+=== Santo Santo Santo / Señor de gloria ===
+
+[Santo Santo Santo]
+F  C/E  Dm   (Eb  F)
+
+[Señor de gloria]
+F/A  Bb  C  F   (Eb  F)
+
+[Toda la tierra - Bendito aquel]
+Bb  C   F/A  Dm
+
+[Hossana]
+Bb  C   F/A  Dm   Gm  C  F
+
+
+[Final - Tu nombre es Cristo]
+Bb   C  Dm   C   Bb   F

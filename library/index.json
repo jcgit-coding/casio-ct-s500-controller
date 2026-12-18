@@ -27598,5 +27598,19 @@
     "artist": "Varios",
     "genre": "Worship",
     "original_key": "Gm"
+  },
+  {
+    "id": "world_worship_medley_su_nombre_es_cristo_santo_de_gloria",
+    "title": "Medley Su nombre es Cristo + Santo de gloria",
+    "artist": "World Worship",
+    "genre": "Worship",
+    "original_key": "F"
+  },
+  {
+    "id": "varios_medley_alabanzas_d_a",
+    "title": "Medley Alabanzas (Siento que el Espíritu Santo, Si el enemigo viene como río, Levanta la bandera, Los muros se cayeron, Así se alaba a Dios, Rompe los cielos)",
+    "artist": "Varios",
+    "genre": "Alabanza",
+    "original_key": "D"
   }
 ]

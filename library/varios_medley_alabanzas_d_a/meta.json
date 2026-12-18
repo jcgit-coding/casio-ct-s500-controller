@@ -1,0 +1,14 @@
+{
+  "id": "varios_medley_alabanzas_d_a",
+  "title": "Medley Alabanzas (Siento que el Espíritu Santo, Si el enemigo viene como río, Levanta la bandera, Los muros se cayeron, Así se alaba a Dios, Rompe los cielos)",
+  "artist": "Varios",
+  "genre": "Alabanza",
+  "original_key": "D",
+  "versions": [
+    {
+      "file": "chords_v1_lacuerda.txt",
+      "source": "Medley armado en D (1ra canción) y A (resto)",
+      "lcd": 0
+    }
+  ]
+}

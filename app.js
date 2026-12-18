@@ -581,7 +581,7 @@ function initApp() {
     // View Navigation Logic
     document.querySelectorAll('.nav-tab').forEach(tab => {
         tab.addEventListener('click', (e) => {
-            if (e.currentTarget.id === 'btnOpenGraphs') return; // handled separately
+            if (!e.currentTarget.dataset.target) return; // external links / handled separately
             // Update active tab
             document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
             e.currentTarget.classList.add('active');

@@ -180,5 +180,27 @@
         "transpose": 0
       }
     ]
+  },
+  {
+    "id": "evt_adoracion_20261218",
+    "name": "Adoración 18 dic",
+    "date": "2026-12-18",
+    "songs": [
+      {
+        "id": "bethel_music_la_bondad_de_dios",
+        "versionFile": "chords_v1_lacuerda.txt",
+        "transpose": -2
+      },
+      {
+        "id": "world_worship_medley_su_nombre_es_cristo_santo_de_gloria",
+        "versionFile": "chords_v1_lacuerda.txt",
+        "transpose": 0
+      },
+      {
+        "id": "varios_medley_alabanzas_d_a",
+        "versionFile": "chords_v1_lacuerda.txt",
+        "transpose": 0
+      }
+    ]
   }
 ]
