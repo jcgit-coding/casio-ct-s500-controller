@@ -69,6 +69,18 @@ const RepertorioApp = {
         document.getElementById('lib-transpose-up')?.addEventListener('click', () => this._shiftTranspose(+1));
         document.getElementById('lib-transpose-reset')?.addEventListener('click', () => this._resetTranspose());
         document.getElementById('lib-btn-fullscreen').addEventListener('click', () => this.toggleFullscreen());
+        document.getElementById('btnMixerToFullLib')?.addEventListener('click', () => {
+            document.querySelector('.nav-tab[data-target="view-library"]')?.click();
+            this.openFullscreen();
+        });
+        document.addEventListener('fullscreenchange', () => {
+            const viewer = document.getElementById('lib-chords-view');
+            if (viewer && !document.fullscreenElement) {
+                viewer.classList.remove('fullscreen-song');
+                viewer.style.height = '';
+                viewer.style.padding = '';
+            }
+        });
 
         // ← → to navigate between songs in the active event
         document.addEventListener('keydown', (e) => {
@@ -494,13 +506,13 @@ const RepertorioApp = {
         mixer.title = 'Ir a Mixer';
         mixer.addEventListener('click', () => {
             if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-            if (window.opener && !window.opener.closed) {
-                window.opener.focus();
-            } else {
-                const mixerTab = document.querySelector('.nav-tab[data-target="view-mixer"]');
-                if (mixerTab) mixerTab.click();
-                else window.open('index.html?view=mixer', '_blank', 'noopener');
+            const viewer = document.getElementById('lib-chords-view');
+            if (viewer) {
+                viewer.classList.remove('fullscreen-song');
+                viewer.style.height = '';
+                viewer.style.padding = '';
             }
+            document.querySelector('.nav-tab[data-target="view-mixer"]')?.click();
         });
 
         viewer.appendChild(prev);
@@ -508,15 +520,23 @@ const RepertorioApp = {
         viewer.appendChild(next);
     },
 
-    toggleFullscreen() {
+    openFullscreen() {
         const viewer = document.getElementById('lib-chords-view');
+        if (!viewer) return;
         if (!document.fullscreenElement) {
             viewer.requestFullscreen().catch(err => {
                 console.warn('Fullscreen error:', err.message);
             });
-            viewer.classList.add('fullscreen-song');
-            viewer.style.height = '';
-            viewer.style.padding = '';
+        }
+        viewer.classList.add('fullscreen-song');
+        viewer.style.height = '';
+        viewer.style.padding = '';
+    },
+
+    toggleFullscreen() {
+        const viewer = document.getElementById('lib-chords-view');
+        if (!document.fullscreenElement) {
+            this.openFullscreen();
         } else {
             document.exitFullscreen();
             viewer.classList.remove('fullscreen-song');
