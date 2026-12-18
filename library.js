@@ -1025,7 +1025,7 @@ const EventsMgr = {
             if (dp) dp.value = '';
             this.render();
         });
-        this.loadFromCloud();
+        await this.loadFromCloud();
         this.render();
     },
 
