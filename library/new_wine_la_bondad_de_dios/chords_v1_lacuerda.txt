@@ -1,7 +1,8 @@
 Tonalidad: F mayor
 
 [Intro]
-F   Fsus4   F   Fsus4
+// F   Bb //
+| F  A  E  D | D  F  Bb  A |
 
 [Verso 1]
 F
