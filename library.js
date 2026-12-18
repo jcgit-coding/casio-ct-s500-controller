@@ -367,17 +367,25 @@ const RepertorioApp = {
         };
 
         let newContent = this.currentSong.originalContent.replace(/(<span[^>]*class=['"]chord['"][^>]*>)(.*?)(<\/span>)/gi, (match, openTag, chordText, closeTag) => {
-            // Transponer la raíz del acorde preservando sufijos (m, maj7, sus2, etc.)
+            // Transponer raíz y bajo (ej. D/F# → C/E, G/B → F/A) preservando sufijos
             const ES_ROOT_RE = /^(DO|RE|MI|FA|SOL|LA|SI|Do|Re|Mi|Fa|Sol|La|Si)(#|b)?/i;
             const EN_ROOT_RE = /^([CDEFGAB])(#|b)?/;
-            let transposedChord = chordText;
             const esM = chordText.match(ES_ROOT_RE);
             const enM = !esM && chordText.match(EN_ROOT_RE);
-            if (esM) {
-                const root = esM[0];
-                transposedChord = transposeRoot(root) + chordText.slice(root.length);
-            } else if (enM) {
-                const root = enM[0];
+            const root = esM ? esM[0] : (enM ? enM[0] : '');
+            if (!root) return openTag + chordText + closeTag;
+
+            const slashIdx = chordText.indexOf('/', root.length);
+            let transposedChord;
+            if (slashIdx !== -1) {
+                const qual = chordText.slice(root.length, slashIdx);
+                const bassPart = chordText.slice(slashIdx + 1);
+                const esB = bassPart.match(ES_ROOT_RE);
+                const enB = !esB && bassPart.match(EN_ROOT_RE);
+                const bRoot = esB ? esB[0] : (enB ? enB[0] : '');
+                const newBass = bRoot ? transposeRoot(bRoot) + bassPart.slice(bRoot.length) : bassPart;
+                transposedChord = transposeRoot(root) + qual + '/' + newBass;
+            } else {
                 transposedChord = transposeRoot(root) + chordText.slice(root.length);
             }
             return openTag + transposedChord + closeTag;
