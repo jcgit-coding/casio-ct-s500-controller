@@ -129,8 +129,14 @@
         const r = span.getBoundingClientRect(), p = pop.getBoundingClientRect();
         const left = Math.max(6, Math.min(r.left + r.width / 2 - p.width / 2, window.innerWidth - p.width - 6));
         const below = r.bottom + 8;
+        const top = below + p.height > window.innerHeight ? Math.max(6, r.top - p.height - 8) : below;
         pop.style.left = left + 'px';
-        pop.style.top = (below + p.height > window.innerHeight ? Math.max(6, r.top - p.height - 8) : below) + 'px';
+        pop.style.top = top + 'px';
+        // Dentro del visor con efecto "cristal", position:fixed se mide desde el visor y no desde la pantalla:
+        // se mide dónde cayó y se compensa la diferencia
+        const q = pop.getBoundingClientRect();
+        pop.style.left = (2 * left - q.left) + 'px';
+        pop.style.top = (2 * top - q.top) + 'px';
     }
 
     // En captura: un toque sobre un acorde no debe disparar los gestos del visor
