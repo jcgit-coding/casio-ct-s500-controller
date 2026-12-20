@@ -1,0 +1,23 @@
+{
+  "id": "villancicos_anton_tiruliru_liru",
+  "title": "Anton Tiruliru Liru",
+  "artist": "Villancicos",
+  "genre": "Worship",
+  "original_key": "D",
+  "versions": [
+    {
+      "file": "chords_v1_lacuerda.txt",
+      "source": "https://acordes.lacuerda.net/villancicos/anton_tiruliru_liru.shtml",
+      "lacuerda_version": 1,
+      "type": "R",
+      "label": "Letra y Acordes"
+    },
+    {
+      "file": "chords_v2_lacuerda.txt",
+      "source": "https://acordes.lacuerda.net/villancicos/anton_tiruliru_liru-3.shtml",
+      "lacuerda_version": 3,
+      "type": "R",
+      "label": "Letra y Acordes"
+    }
+  ]
+}

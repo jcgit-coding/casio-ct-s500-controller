@@ -1,0 +1,23 @@
+{
+  "id": "villancicos_ven_a_mi_casa_esta_navidad",
+  "title": "Ven a mi casa esta navidad",
+  "artist": "Villancicos",
+  "genre": "Worship",
+  "original_key": "D",
+  "versions": [
+    {
+      "file": "chords_v1_lacuerda.txt",
+      "source": "https://acordes.lacuerda.net/villancicos/ven_a_mi_casa_esta_navidad.shtml",
+      "lacuerda_version": 1,
+      "type": "R",
+      "label": "Letra y Acordes"
+    },
+    {
+      "file": "chords_v2_lacuerda.txt",
+      "source": "https://acordes.lacuerda.net/villancicos/ven_a_mi_casa_esta_navidad-4.shtml",
+      "lacuerda_version": 4,
+      "type": "R",
+      "label": "Letra y Acordes"
+    }
+  ]
+}

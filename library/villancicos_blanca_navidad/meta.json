@@ -1,0 +1,30 @@
+{
+  "id": "villancicos_blanca_navidad",
+  "title": "Blanca navidad",
+  "artist": "Villancicos",
+  "genre": "Worship",
+  "original_key": "C",
+  "versions": [
+    {
+      "file": "chords_v1_lacuerda.txt",
+      "source": "https://acordes.lacuerda.net/villancicos/blanca_navidad.shtml",
+      "lacuerda_version": 1,
+      "type": "R",
+      "label": "Letra y Acordes"
+    },
+    {
+      "file": "chords_v2_lacuerda.txt",
+      "source": "https://acordes.lacuerda.net/villancicos/blanca_navidad-3.shtml",
+      "lacuerda_version": 3,
+      "type": "R",
+      "label": "Letra y Acordes"
+    },
+    {
+      "file": "chords_v3_lacuerda.txt",
+      "source": "https://acordes.lacuerda.net/villancicos/blanca_navidad-5.shtml",
+      "lacuerda_version": 5,
+      "type": "R",
+      "label": "Letra y Acordes"
+    }
+  ]
+}

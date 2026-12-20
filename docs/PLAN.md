@@ -534,3 +534,8 @@ Continuado desde el hilo de Codex `01a28aed-d60e-7ff0-b845-cbc873b16bf8`; sus ca
 - [x] Medley "Su nombre es Cristo + Santo de gloria": JC: "está en Ab". Chart transpuesto de F a Ab (v356).
 - [ ] Ese medley: las fichas de YouTube dicen B♭ y C, sin verificar de oído; "Match chart" se calcula con ellas.
 - [x] Ese medley: JC: usar la foto como referencia (no Cifra Club) en otra versión "Oxígeno" y usarla hoy. Creada `chords_v2_oxigeno.txt` (grados literales: 3 = Cm, 7 = Gdim), puesta en el evento de hoy (v357).
+
+## Navidad (2026-12-20)
+
+- [x] JC: "para hoy necesito villancicos y canciones cristianas de navidad". Importados 16 villancicos de La Cuerda (artista "Villancicos", 237 disponibles) y creado el evento "Navidad" con 12 canciones (v358).
+- [ ] JC revisa la lista y los tonos con las cantantes.

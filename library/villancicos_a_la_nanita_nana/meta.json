@@ -1,0 +1,23 @@
+{
+  "id": "villancicos_a_la_nanita_nana",
+  "title": "A la nanita nana",
+  "artist": "Villancicos",
+  "genre": "Worship",
+  "original_key": "A",
+  "versions": [
+    {
+      "file": "chords_v1_lacuerda.txt",
+      "source": "https://acordes.lacuerda.net/villancicos/a_la_nanita_nana.shtml",
+      "lacuerda_version": 1,
+      "type": "R",
+      "label": "Letra y Acordes"
+    },
+    {
+      "file": "chords_v2_lacuerda.txt",
+      "source": "https://acordes.lacuerda.net/villancicos/a_la_nanita_nana-2.shtml",
+      "lacuerda_version": 2,
+      "type": "R",
+      "label": "Letra y Acordes"
+    }
+  ]
+}

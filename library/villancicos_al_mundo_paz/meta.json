@@ -1,0 +1,23 @@
+{
+  "id": "villancicos_al_mundo_paz",
+  "title": "Al mundo paz",
+  "artist": "Villancicos",
+  "genre": "Worship",
+  "original_key": "C",
+  "versions": [
+    {
+      "file": "chords_v1_lacuerda.txt",
+      "source": "https://acordes.lacuerda.net/villancicos/al_mundo_paz.shtml",
+      "lacuerda_version": 1,
+      "type": "R",
+      "label": "Letra y Acordes"
+    },
+    {
+      "file": "chords_v2_lacuerda.txt",
+      "source": "https://acordes.lacuerda.net/villancicos/al_mundo_paz-3.shtml",
+      "lacuerda_version": 3,
+      "type": "R",
+      "label": "Letra y Acordes"
+    }
+  ]
+}

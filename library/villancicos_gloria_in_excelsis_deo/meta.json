@@ -1,0 +1,37 @@
+{
+  "id": "villancicos_gloria_in_excelsis_deo",
+  "title": "Gloria in excelsis deo",
+  "artist": "Villancicos",
+  "genre": "Worship",
+  "original_key": "C",
+  "versions": [
+    {
+      "file": "chords_v1_lacuerda.txt",
+      "source": "https://acordes.lacuerda.net/villancicos/gloria_in_excelsis_deo.shtml",
+      "lacuerda_version": 1,
+      "type": "R",
+      "label": "Letra y Acordes"
+    },
+    {
+      "file": "chords_v2_lacuerda.txt",
+      "source": "https://acordes.lacuerda.net/villancicos/gloria_in_excelsis_deo-2.shtml",
+      "lacuerda_version": 2,
+      "type": "R",
+      "label": "Letra y Acordes"
+    },
+    {
+      "file": "chords_v3_lacuerda.txt",
+      "source": "https://acordes.lacuerda.net/villancicos/gloria_in_excelsis_deo-3.shtml",
+      "lacuerda_version": 3,
+      "type": "R",
+      "label": "Letra y Acordes"
+    },
+    {
+      "file": "chords_v4_lacuerda.txt",
+      "source": "https://acordes.lacuerda.net/villancicos/gloria_in_excelsis_deo-4.shtml",
+      "lacuerda_version": 4,
+      "type": "R",
+      "label": "Letra y Acordes"
+    }
+  ]
+}
