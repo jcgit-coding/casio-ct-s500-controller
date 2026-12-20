@@ -231,54 +231,24 @@
     "date": "2026-12-20",
     "songs": [
       {
+        "id": "en_espiritu_y_en_verdad_vamos_a_cantar",
+        "versionFile": "chords_v1_lacuerda.txt",
+        "transpose": 0
+      },
+      {
+        "id": "en_espiritu_y_en_verdad_te_doy_gloria",
+        "versionFile": "chords_v1_lacuerda.txt",
+        "transpose": 0
+      },
+      {
+        "id": "villancicos_ven_a_cantar",
+        "versionFile": "chords_v2_lacuerda.txt",
+        "transpose": 0
+      },
+      {
         "id": "villancicos_noche_de_paz",
         "versionFile": "chords_v1_lacuerda.txt",
-        "transpose": 0
-      },
-      {
-        "id": "villancicos_al_mundo_paz",
-        "versionFile": "chords_v1_lacuerda.txt",
-        "transpose": 0
-      },
-      {
-        "id": "villancicos_venid_fieles_todos",
-        "versionFile": "chords_v1_lacuerda.txt",
-        "transpose": 0
-      },
-      {
-        "id": "marcos_witt_oh_ven_bendito_emanuel",
-        "versionFile": "chords_v1_lacuerda.txt",
-        "transpose": 0
-      },
-      {
-        "id": "villancicos_el_primer_noel",
-        "versionFile": "chords_v1_lacuerda.txt",
-        "transpose": 0
-      },
-      {
-        "id": "villancicos_el_tamborilero",
-        "versionFile": "chords_v1_lacuerda.txt",
-        "transpose": 0
-      },
-      {
-        "id": "rojo_ven_a_mi_corazon_oh_cristo",
-        "versionFile": "chords_v1_lacuerda.txt",
-        "transpose": 0
-      },
-      {
-        "id": "villancicos_santa_la_noche",
-        "versionFile": "chords_v1_lacuerda.txt",
-        "transpose": 0
-      },
-      {
-        "id": "marcela_gandara_se_oye_un_son_en_alta_esfera",
-        "versionFile": "chords_v1_lacuerda.txt",
-        "transpose": 0
-      },
-      {
-        "id": "villancicos_feliz_navidad",
-        "versionFile": "chords_v2_lacuerda.txt",
-        "transpose": 5
+        "transpose": -4
       }
     ]
   }

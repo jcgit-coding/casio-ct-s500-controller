@@ -545,3 +545,6 @@ Continuado desde el hilo de Codex `01a28aed-d60e-7ff0-b845-cbc873b16bf8`; sus ca
 
 ### Evento Navidad 2026-12-20 — solo las canciones de los videos de JC
 JC: "El evento de navidad solo tiene esas canciones que te pasé, no otras". Quedó con las 9 del compilado (youtu.be/9SZRg7WSW1g: Noche de paz, Al mundo paz, Venid y adoremos, Oh ven Emanuel, La primera Navidad = El primer Noel, El tamborilero, Ven a mi corazón, Santa la noche, Se oye un son) + Feliz Navidad (youtube blcAIE9POSU). Los videos son solo referencia de tono. Las 14 canciones anteriores siguen en la biblioteca (historial git: commit 164f1fc).
+
+### Evento Navidad 2026-12-20 — listado final de JC
+JC: "El listado de evento de navidad es: Vamos a cantar, Te doy gloria, Ven a cantar (lleva D G A), Noche de paz en F". Evento = esas 4: Vamos a cantar y Te doy gloria (En Espíritu y en Verdad, v1), Ven a cantar (villancicos, v2 = D G A, importada de La Cuerda), Noche de paz v1 (A) con transpose -4 → F. Quedan fuera las 10 anteriores (siguen en la biblioteca; commit 5dc046f).
