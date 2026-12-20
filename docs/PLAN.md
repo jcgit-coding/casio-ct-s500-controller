@@ -539,3 +539,4 @@ Continuado desde el hilo de Codex `01a28aed-d60e-7ff0-b845-cbc873b16bf8`; sus ca
 
 - [x] JC: "para hoy necesito villancicos y canciones cristianas de navidad". Importados 16 villancicos de La Cuerda (artista "Villancicos", 237 disponibles) y creado el evento "Navidad" con 12 canciones (v358).
 - [ ] JC revisa la lista y los tonos con las cantantes.
+- [x] JC (captura de WhatsApp): "crea este evento (va primero que los villancicos)". Evento "Adoración" con La persona más importante, Ven Espíritu ven y De tal manera me amó (v359).

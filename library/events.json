@@ -204,6 +204,28 @@
     ]
   },
   {
+    "id": "evt_adoracion_20261220",
+    "name": "Adoración",
+    "date": "2026-12-20",
+    "songs": [
+      {
+        "id": "mus_catolica_jesus_tu_eres_la_persona",
+        "versionFile": "chords_v1_lacuerda.txt",
+        "transpose": 0
+      },
+      {
+        "id": "marco_barrientos_ven_espiritu_ven",
+        "versionFile": "chords_v1_lacuerda.txt",
+        "transpose": 0
+      },
+      {
+        "id": "marco_barrientos_de_tal_manera_me_amo",
+        "versionFile": "chords_v1_lacuerda.txt",
+        "transpose": 0
+      }
+    ]
+  },
+  {
     "id": "evt_navidad_20261220",
     "name": "Navidad",
     "date": "2026-12-20",
