@@ -2040,6 +2040,16 @@ input[type="range"].rc-fader::-moz-range-thumb {
 .fs-nav-zoom-out { top: 16px; left: 100px; right: auto; bottom: auto; padding: 8px 12px; font-size: 13px; }
 .fs-nav-zoom-in { top: 16px; left: 152px; right: auto; bottom: auto; padding: 8px 12px; font-size: 13px; }
 .fs-nav-yt { top: 16px; left: 206px; right: auto; bottom: auto; padding: 8px 12px; font-size: 13px; }
+.fs-nav-trn-down, .fs-nav-trn-val, .fs-nav-trn-up { top: 16px; right: auto; bottom: auto; padding: 8px 0; font-size: 13px; text-align: center; }
+.fs-nav-trn-down { left: 300px; width: 36px; }
+.fs-nav-trn-val { left: 340px; width: 76px; }
+.fs-nav-trn-up { left: 420px; width: 36px; }
+@media (max-width: 520px) {
+    .fs-nav-trn-down, .fs-nav-trn-val, .fs-nav-trn-up { top: 60px; }
+    .fs-nav-trn-down { left: 24px; }
+    .fs-nav-trn-val { left: 64px; }
+    .fs-nav-trn-up { left: 144px; }
+}
 
 .section-toc {
     position: fixed; left: 0; top: 0; z-index: 50;

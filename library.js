@@ -120,19 +120,14 @@ const RepertorioApp = {
 
     _applyTransposeShift() {
         this.applyTranspose(this._semitoneShift);
-        const lbl = document.getElementById('lib-transpose-label');
-        if (lbl) {
-            const st = this._semitoneShift;
-            lbl.textContent = st === 0 ? '0' : (st > 0 ? `+${st}` : `${st}`);
-        }
+        this._updateTransposeLabels();
         syncLibUrl({ trn: this._semitoneShift || null });
         if (typeof YouTubeSync !== 'undefined') YouTubeSync.updateKeyStatus();
     },
 
     populateTransposeDropdown(originalKey) {
         this._semitoneShift = 0;
-        const lbl = document.getElementById('lib-transpose-label');
-        if (lbl) lbl.textContent = '0';
+        this._updateTransposeLabels();
     },
 
     setSong(title, artist, rawText, originalKey) {
@@ -578,6 +573,30 @@ const RepertorioApp = {
         viewer.appendChild(zoomOut);
         viewer.appendChild(zoomIn);
         viewer.appendChild(ytBtn);
+
+        // Transpose de la canción (el mismo de la barra de Library, no el del piano)
+        const trn = (id, cls, text, title, onClick) => {
+            const b = document.createElement('button');
+            b.id = id;
+            b.className = 'fs-nav-btn ' + cls;
+            b.textContent = text;
+            b.title = title;
+            b.addEventListener('click', onClick);
+            viewer.appendChild(b);
+        };
+        trn('_fs-trn-down', 'fs-nav-trn-down', '-', 'Song transpose -1', () => this._shiftTranspose(-1));
+        trn('_fs-trn-val', 'fs-nav-trn-val', '', 'Song transpose (tap to reset)', () => this._resetTranspose());
+        trn('_fs-trn-up', 'fs-nav-trn-up', '+', 'Song transpose +1', () => this._shiftTranspose(+1));
+        this._updateTransposeLabels();
+    },
+
+    _updateTransposeLabels() {
+        const st = this._semitoneShift || 0;
+        const text = st > 0 ? `+${st}` : `${st}`;
+        const lbl = document.getElementById('lib-transpose-label');
+        if (lbl) lbl.textContent = text;
+        const fsLbl = document.getElementById('_fs-trn-val');
+        if (fsLbl) fsLbl.textContent = 'Song ' + text;
     },
 
     _fsFontSize: 14,
