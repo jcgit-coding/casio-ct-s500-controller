@@ -1,0 +1,23 @@
+{
+  "id": "hillsong_united_what_the_world_will_never_take",
+  "title": "What the world will never take",
+  "artist": "Hillsong United",
+  "genre": "Worship",
+  "original_key": "A",
+  "versions": [
+    {
+      "file": "chords_v1_lacuerda.txt",
+      "source": "https://acordes.lacuerda.net/hillsong_united/what_the_world_will_never_take-3.shtml",
+      "lacuerda_version": 3,
+      "type": "R",
+      "label": "Letra y Acordes"
+    },
+    {
+      "file": "chords_v2_lacuerda.txt",
+      "source": "https://acordes.lacuerda.net/hillsong_united/what_the_world_will_never_take-5.shtml",
+      "lacuerda_version": 5,
+      "type": "R",
+      "label": "Letra y Acordes"
+    }
+  ]
+}

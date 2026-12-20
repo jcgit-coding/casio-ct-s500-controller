@@ -540,3 +540,5 @@ Continuado desde el hilo de Codex `01a28aed-d60e-7ff0-b845-cbc873b16bf8`; sus ca
 - [x] JC: "para hoy necesito villancicos y canciones cristianas de navidad". Importados 16 villancicos de La Cuerda (artista "Villancicos", 237 disponibles) y creado el evento "Navidad" con 12 canciones (v358).
 - [ ] JC revisa la lista y los tonos con las cantantes.
 - [x] JC (captura de WhatsApp): "crea este evento (va primero que los villancicos)". Evento "Adoración" con La persona más importante, Ven Espíritu ven y De tal manera me amó (v359).
+- [x] JC: "Twice (los peruanos) tiene canciones de navidad, también Hillsong". Sumadas "Esta Navidad" y "Ha nacido el Rey" al evento "Navidad" (v361).
+- [ ] JC: "agregues toda la discografía completa de Hillsong y la de Bethel". La biblioteca ya tiene lo de La Cuerda (Bethel 43/43, Hillsong United 435/437; las 2 restantes solo tienen bajo). La discografía oficial completa (p. ej. "Navidad: El Proyecto de Paz", Hillsong en Español) necesita otra fuente de acordes.
