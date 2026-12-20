@@ -1,0 +1,23 @@
+{
+  "id": "villancicos_santa_la_noche",
+  "title": "Santa la noche",
+  "artist": "Villancicos",
+  "genre": "Worship",
+  "original_key": "C",
+  "versions": [
+    {
+      "file": "chords_v1_lacuerda.txt",
+      "source": "https://acordes.lacuerda.net/villancicos/santa_la_noche.shtml",
+      "lacuerda_version": 1,
+      "type": "R",
+      "label": "Letra y Acordes"
+    },
+    {
+      "file": "chords_v2_lacuerda.txt",
+      "source": "https://acordes.lacuerda.net/villancicos/santa_la_noche-2.shtml",
+      "lacuerda_version": 2,
+      "type": "R",
+      "label": "Letra y Acordes"
+    }
+  ]
+}

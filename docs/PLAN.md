@@ -542,3 +542,6 @@ Continuado desde el hilo de Codex `01a28aed-d60e-7ff0-b845-cbc873b16bf8`; sus ca
 - [x] JC (captura de WhatsApp): "crea este evento (va primero que los villancicos)". Evento "Adoración" con La persona más importante, Ven Espíritu ven y De tal manera me amó (v359).
 - [x] JC: "Twice (los peruanos) tiene canciones de navidad, también Hillsong". Sumadas "Esta Navidad" y "Ha nacido el Rey" al evento "Navidad" (v361).
 - [~] JC: "toda la discografía completa de Hillsong y Bethel"; "la cuerda es la fuente principal pero no la única"; "Sí, impórtalas". Importadas 116 en inglés de pnwchords.com (`tools/pnwchords-import.js`, v362). Cifra Club, WorshipChords y Worship Together dan 403 y Ultimate Guitar prohíbe copiar con programas: no se raspan. No es la discografía oficial completa.
+
+### Evento Navidad 2026-12-20 — solo las canciones de los videos de JC
+JC: "El evento de navidad solo tiene esas canciones que te pasé, no otras". Quedó con las 9 del compilado (youtu.be/9SZRg7WSW1g: Noche de paz, Al mundo paz, Venid y adoremos, Oh ven Emanuel, La primera Navidad = El primer Noel, El tamborilero, Ven a mi corazón, Santa la noche, Se oye un son) + Feliz Navidad (youtube blcAIE9POSU). Los videos son solo referencia de tono. Las 14 canciones anteriores siguen en la biblioteca (historial git: commit 164f1fc).
