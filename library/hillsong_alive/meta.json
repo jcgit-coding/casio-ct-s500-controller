@@ -1,0 +1,14 @@
+{
+  "id": "hillsong_alive",
+  "title": "Alive",
+  "artist": "Hillsong",
+  "genre": "Worship",
+  "original_key": "Bm",
+  "versions": [
+    {
+      "file": "chords_v1_pnwchords.txt",
+      "source": "https://pnwchords.com/alive-hillsong/",
+      "type": "R"
+    }
+  ]
+}

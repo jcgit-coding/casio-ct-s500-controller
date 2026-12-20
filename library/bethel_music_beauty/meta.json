@@ -1,0 +1,14 @@
+{
+  "id": "bethel_music_beauty",
+  "title": "Beauty",
+  "artist": "Bethel Music",
+  "genre": "Worship",
+  "original_key": "Dm",
+  "versions": [
+    {
+      "file": "chords_v1_pnwchords.txt",
+      "source": "https://pnwchords.com/beauty-david-funk-bethel-music/",
+      "type": "R"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "bethel_music_better_than",
+  "title": "Better Than",
+  "artist": "Bethel Music",
+  "genre": "Worship",
+  "original_key": "G",
+  "versions": [
+    {
+      "file": "chords_v1_pnwchords.txt",
+      "source": "https://pnwchords.com/better-than-bethel-music/",
+      "type": "R"
+    }
+  ]
+}

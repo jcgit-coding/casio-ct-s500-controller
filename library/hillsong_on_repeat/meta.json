@@ -1,0 +1,14 @@
+{
+  "id": "hillsong_on_repeat",
+  "title": "On Repeat",
+  "artist": "Hillsong",
+  "genre": "Worship",
+  "original_key": "C",
+  "versions": [
+    {
+      "file": "chords_v1_pnwchords.txt",
+      "source": "https://pnwchords.com/on-repeat-hillsong/",
+      "type": "R"
+    }
+  ]
+}

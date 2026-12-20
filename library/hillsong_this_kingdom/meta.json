@@ -1,0 +1,14 @@
+{
+  "id": "hillsong_this_kingdom",
+  "title": "This Kingdom",
+  "artist": "Hillsong",
+  "genre": "Worship",
+  "original_key": "C",
+  "versions": [
+    {
+      "file": "chords_v1_pnwchords.txt",
+      "source": "https://pnwchords.com/this-kingdom-hillsong/",
+      "type": "R"
+    }
+  ]
+}

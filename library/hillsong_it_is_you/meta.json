@@ -1,0 +1,14 @@
+{
+  "id": "hillsong_it_is_you",
+  "title": "It Is You",
+  "artist": "Hillsong",
+  "genre": "Worship",
+  "original_key": "G",
+  "versions": [
+    {
+      "file": "chords_v1_pnwchords.txt",
+      "source": "https://pnwchords.com/it-is-you-hillsong/",
+      "type": "R"
+    }
+  ]
+}

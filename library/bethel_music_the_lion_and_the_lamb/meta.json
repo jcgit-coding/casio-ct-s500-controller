@@ -1,0 +1,14 @@
+{
+  "id": "bethel_music_the_lion_and_the_lamb",
+  "title": "The Lion And The Lamb",
+  "artist": "Bethel Music",
+  "genre": "Worship",
+  "original_key": "B",
+  "versions": [
+    {
+      "file": "chords_v1_pnwchords.txt",
+      "source": "https://pnwchords.com/the-lion-and-the-lamb-bethel-music/",
+      "type": "R"
+    }
+  ]
+}

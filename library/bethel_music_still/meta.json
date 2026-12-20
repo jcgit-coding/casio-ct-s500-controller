@@ -1,0 +1,14 @@
+{
+  "id": "bethel_music_still",
+  "title": "Still",
+  "artist": "Bethel Music",
+  "genre": "Worship",
+  "original_key": "E",
+  "versions": [
+    {
+      "file": "chords_v1_pnwchords.txt",
+      "source": "https://pnwchords.com/still-amanda-cook-bethel-music/",
+      "type": "R"
+    }
+  ]
+}

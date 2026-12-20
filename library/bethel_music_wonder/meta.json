@@ -1,0 +1,14 @@
+{
+  "id": "bethel_music_wonder",
+  "title": "Wonder",
+  "artist": "Bethel Music",
+  "genre": "Worship",
+  "original_key": "Em",
+  "versions": [
+    {
+      "file": "chords_v1_pnwchords.txt",
+      "source": "https://pnwchords.com/wonder-bethel-music/",
+      "type": "R"
+    }
+  ]
+}

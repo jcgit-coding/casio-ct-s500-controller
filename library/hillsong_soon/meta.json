@@ -1,0 +1,14 @@
+{
+  "id": "hillsong_soon",
+  "title": "Soon",
+  "artist": "Hillsong",
+  "genre": "Worship",
+  "original_key": "D",
+  "versions": [
+    {
+      "file": "chords_v1_pnwchords.txt",
+      "source": "https://pnwchords.com/soon-hillsong/",
+      "type": "R"
+    }
+  ]
+}

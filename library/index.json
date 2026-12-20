@@ -27745,5 +27745,817 @@
     "artist": "Hillsong United",
     "genre": "Worship",
     "original_key": "A"
+  },
+  {
+    "id": "bethel_music_if_the_lord",
+    "title": "If The Lord",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "D"
+  },
+  {
+    "id": "bethel_music_holy_song",
+    "title": "Holy Song",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "C"
+  },
+  {
+    "id": "bethel_music_beauty",
+    "title": "Beauty",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "Dm"
+  },
+  {
+    "id": "bethel_music_back_to_life",
+    "title": "Back To Life",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "C"
+  },
+  {
+    "id": "bethel_music_all_hail_king_jesus",
+    "title": "All Hail King Jesus",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "F"
+  },
+  {
+    "id": "bethel_music_prepare_the_way",
+    "title": "Prepare the Way",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "D"
+  },
+  {
+    "id": "bethel_music_reign_above_it_all",
+    "title": "Reign Above It All",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "D"
+  },
+  {
+    "id": "bethel_music_better_than",
+    "title": "Better Than",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "G"
+  },
+  {
+    "id": "bethel_music_always_good",
+    "title": "Always Good",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "F"
+  },
+  {
+    "id": "bethel_music_sing_his_praise_again_oh_my_soul",
+    "title": "Sing His Praise Again (Oh My Soul)",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "B"
+  },
+  {
+    "id": "bethel_music_egypt",
+    "title": "Egypt",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "Em"
+  },
+  {
+    "id": "bethel_music_king_of_my_heart",
+    "title": "King of My Heart",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "G"
+  },
+  {
+    "id": "bethel_music_stand_in_your_love",
+    "title": "Stand in Your Love",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "C"
+  },
+  {
+    "id": "bethel_music_there_is_a_name",
+    "title": "There Is A Name",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "D"
+  },
+  {
+    "id": "bethel_music_promises_never_fail",
+    "title": "Promises Never Fail",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "D"
+  },
+  {
+    "id": "bethel_music_every_crown",
+    "title": "Every Crown",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "Dm"
+  },
+  {
+    "id": "bethel_music_how_great_a_king",
+    "title": "How Great A King",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "Am"
+  },
+  {
+    "id": "bethel_music_christ_is_risen",
+    "title": "Christ is Risen",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "C#m"
+  },
+  {
+    "id": "bethel_music_jesus_we_love_you",
+    "title": "Jesus, We Love You",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "A"
+  },
+  {
+    "id": "bethel_music_it_is_well",
+    "title": "It Is Well",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "G"
+  },
+  {
+    "id": "bethel_music_to_our_god",
+    "title": "To Our God",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "F#m"
+  },
+  {
+    "id": "bethel_music_god_i_look_to_you",
+    "title": "God I Look to You",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "G"
+  },
+  {
+    "id": "bethel_music_the_church",
+    "title": "The Church",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "G"
+  },
+  {
+    "id": "bethel_music_no_one_like_the_lord",
+    "title": "No One Like The Lord",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "C#m"
+  },
+  {
+    "id": "bethel_music_let_my_life_be_worship",
+    "title": "Let My Life Be Worship",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "F"
+  },
+  {
+    "id": "bethel_music_adore_him",
+    "title": "Adore Him",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "G"
+  },
+  {
+    "id": "bethel_music_i_still_believe",
+    "title": "I Still Believe",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "D"
+  },
+  {
+    "id": "bethel_music_i_lose_my_ability",
+    "title": "I Lose My Ability",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "E"
+  },
+  {
+    "id": "bethel_music_greatness_of_your_glory",
+    "title": "Greatness of Your Glory",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "D"
+  },
+  {
+    "id": "bethel_music_still",
+    "title": "Still",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "E"
+  },
+  {
+    "id": "bethel_music_where_you_are",
+    "title": "Where You Are",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "C"
+  },
+  {
+    "id": "bethel_music_wonder",
+    "title": "Wonder",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "Em"
+  },
+  {
+    "id": "bethel_music_find_me",
+    "title": "Find Me",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "C"
+  },
+  {
+    "id": "bethel_music_give_me_jesus",
+    "title": "Give Me Jesus",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "A"
+  },
+  {
+    "id": "bethel_music_the_lion_and_the_lamb",
+    "title": "The Lion And The Lamb",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "B"
+  },
+  {
+    "id": "bethel_music_shekinah_glory",
+    "title": "Shekinah Glory",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "C"
+  },
+  {
+    "id": "bethel_music_no_longer_a_slave_to_fear",
+    "title": "No Longer A Slave to Fear",
+    "artist": "Bethel Music",
+    "genre": "Worship",
+    "original_key": "G"
+  },
+  {
+    "id": "hillsong_worship_good_news",
+    "title": "Good News",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "C"
+  },
+  {
+    "id": "hillsong_worship_only_jesus",
+    "title": "Only Jesus",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "F#m"
+  },
+  {
+    "id": "hillsong_worship_fighting_for_us",
+    "title": "Fighting For Us",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "C"
+  },
+  {
+    "id": "hillsong_united_echoes_till_we_see_the_other_side",
+    "title": "Echoes (Till We See The Other Side)",
+    "artist": "Hillsong United",
+    "genre": "Worship",
+    "original_key": "A"
+  },
+  {
+    "id": "hillsong_united_highlands_song_of_ascent",
+    "title": "Highlands (Song Of Ascent)",
+    "artist": "Hillsong United",
+    "genre": "Worship",
+    "original_key": "Em"
+  },
+  {
+    "id": "hillsong_another_in_the_fire",
+    "title": "Another In The Fire",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "C"
+  },
+  {
+    "id": "hillsong_as_you_find_me",
+    "title": "As You Find Me",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "D"
+  },
+  {
+    "id": "hillsong_whole_heart_hold_me_now",
+    "title": "Whole Heart (Hold Me Now)",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "A"
+  },
+  {
+    "id": "hillsong_worship_good_grace",
+    "title": "Good Grace",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "G"
+  },
+  {
+    "id": "hillsong_worship_touch_of_heaven",
+    "title": "Touch Of Heaven",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "D"
+  },
+  {
+    "id": "hillsong_remembrance",
+    "title": "Remembrance",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "B"
+  },
+  {
+    "id": "hillsong_worship_new_wine",
+    "title": "New Wine",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "A"
+  },
+  {
+    "id": "hillsong_who_you_say_i_am",
+    "title": "Who You Say I Am",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "G"
+  },
+  {
+    "id": "hillsong_worship_mighty_to_save",
+    "title": "Mighty to Save",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "D"
+  },
+  {
+    "id": "hillsong_the_stand_chords",
+    "title": "The Stand Chords",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "D"
+  },
+  {
+    "id": "hillsong_fire_fall_down",
+    "title": "Fire Fall Down",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "E"
+  },
+  {
+    "id": "hillsong_the_time_has_come",
+    "title": "The Time Has Come",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "G"
+  },
+  {
+    "id": "hillsong_behold_then_sings_my_soul",
+    "title": "Behold (Then Sings My Soul)",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "B"
+  },
+  {
+    "id": "hillsong_what_a_beautiful_name_it_is",
+    "title": "What A Beautiful Name It Is",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "D"
+  },
+  {
+    "id": "hillsong_no_other_name",
+    "title": "No Other Name",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "D"
+  },
+  {
+    "id": "hillsong_worship_this_i_believe_the_creed",
+    "title": "This I Believe (The Creed)",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "F"
+  },
+  {
+    "id": "hillsong_worship_our_father",
+    "title": "Our Father",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "A"
+  },
+  {
+    "id": "hillsong_broken_vessels_amazing_grace",
+    "title": "Broken Vessels (Amazing Grace)",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "Em"
+  },
+  {
+    "id": "hillsong_worship_to_be_like_you",
+    "title": "To Be Like You",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "Em"
+  },
+  {
+    "id": "hillsong_cornerstone",
+    "title": "Cornerstone",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "C"
+  },
+  {
+    "id": "hillsong_i_surrender",
+    "title": "I Surrender",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "Am"
+  },
+  {
+    "id": "hillsong_worship_open_heaven_river_wild",
+    "title": "Open Heaven (River Wild)",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "F"
+  },
+  {
+    "id": "hillsong_worship_awesome_in_this_place",
+    "title": "Awesome in This Place",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "E"
+  },
+  {
+    "id": "hillsong_united_consuming_fire",
+    "title": "Consuming Fire",
+    "artist": "Hillsong United",
+    "genre": "Worship",
+    "original_key": "Em"
+  },
+  {
+    "id": "hillsong_worship_so_will_i",
+    "title": "So Will I",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "G"
+  },
+  {
+    "id": "hillsong_worship_worthy_is_the_lamb",
+    "title": "Worthy Is The Lamb",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "G"
+  },
+  {
+    "id": "hillsong_one_thing",
+    "title": "One Thing",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "D"
+  },
+  {
+    "id": "hillsong_soon",
+    "title": "Soon",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "D"
+  },
+  {
+    "id": "hillsong_worship_always_been_god",
+    "title": "Always Been God",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "C"
+  },
+  {
+    "id": "hillsong_all_about_you",
+    "title": "All About You",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "A"
+  },
+  {
+    "id": "hillsong_worship_magnificent",
+    "title": "Magnificent",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "G"
+  },
+  {
+    "id": "hillsong_worship_unending_love",
+    "title": "Unending Love",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "Bm"
+  },
+  {
+    "id": "hillsong_world_outside_your_window",
+    "title": "World Outside Your Window",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "A"
+  },
+  {
+    "id": "hillsong_worship_freedom",
+    "title": "Freedom",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "F#m"
+  },
+  {
+    "id": "hillsong_on_repeat",
+    "title": "On Repeat",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "C"
+  },
+  {
+    "id": "hillsong_worship_resurrender",
+    "title": "Resurrender",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "F"
+  },
+  {
+    "id": "hillsong_worship_so_you_would_come",
+    "title": "So You Would Come",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "C"
+  },
+  {
+    "id": "hillsong_worship_that_s_the_power",
+    "title": "That’s The Power",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "F#m"
+  },
+  {
+    "id": "hillsong_worship_never_walk_alone",
+    "title": "Never Walk Alone",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "F"
+  },
+  {
+    "id": "hillsong_worship_hope_of_the_ages",
+    "title": "Hope Of The Ages",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "B"
+  },
+  {
+    "id": "hillsong_worship_like_incense_with_sometimes_by_step",
+    "title": "Like Incense (with Sometimes By Step)",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "F"
+  },
+  {
+    "id": "hillsong_worship_fresh_wind",
+    "title": "Fresh Wind",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "F"
+  },
+  {
+    "id": "hillsong_came_to_my_rescue",
+    "title": "Came To My Rescue",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "E"
+  },
+  {
+    "id": "hillsong_worship_he_shall_reign",
+    "title": "He Shall Reign",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "C#m"
+  },
+  {
+    "id": "hillsong_worship_bright_as_the_sun",
+    "title": "Bright As The Sun",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "E"
+  },
+  {
+    "id": "hillsong_worship_upper_room",
+    "title": "Upper Room",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "E"
+  },
+  {
+    "id": "hillsong_worship_awake_my_soul",
+    "title": "Awake My Soul",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "G"
+  },
+  {
+    "id": "hillsong_worship_see_the_light",
+    "title": "See The Light",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "A"
+  },
+  {
+    "id": "hillsong_worship_no_one_but_you",
+    "title": "No One But You",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "D"
+  },
+  {
+    "id": "hillsong_worship_king_of_majesty",
+    "title": "King Of Majesty",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "D"
+  },
+  {
+    "id": "hillsong_clean",
+    "title": "Clean",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "C"
+  },
+  {
+    "id": "hillsong_king_of_kings",
+    "title": "King Of Kings",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "D"
+  },
+  {
+    "id": "hillsong_worship_scandal_of_grace",
+    "title": "Scandal of Grace",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "C"
+  },
+  {
+    "id": "hillsong_worship_christ_is_enough",
+    "title": "Christ Is Enough",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "Em"
+  },
+  {
+    "id": "hillsong_it_is_you",
+    "title": "It Is You",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "G"
+  },
+  {
+    "id": "hillsong_victory_is_yours",
+    "title": "Victory is Yours",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "A"
+  },
+  {
+    "id": "hillsong_breathe_this_is_the_air_i_breathe",
+    "title": "Breathe (This Is The Air I Breathe)",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "D"
+  },
+  {
+    "id": "hillsong_worship_born_is_the_king_it_s_christmas",
+    "title": "Born Is The King (It’s Christmas)",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "E"
+  },
+  {
+    "id": "hillsong_worship_obsession_and_my_heart_burns_for_you",
+    "title": "Obsession (And My Heart Burns For You)",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "G"
+  },
+  {
+    "id": "hillsong_worship_seasons",
+    "title": "Seasons",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "F"
+  },
+  {
+    "id": "hillsong_worship_god_so_loved",
+    "title": "God So Loved",
+    "artist": "Hillsong Worship",
+    "genre": "Worship",
+    "original_key": "G"
+  },
+  {
+    "id": "hillsong_i_give_you_my_heart_japanese",
+    "title": "I Give You My Heart (Japanese)",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "D"
+  },
+  {
+    "id": "hillsong_my_redeemer_lives",
+    "title": "My Redeemer Lives",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "E"
+  },
+  {
+    "id": "hillsong_dwelling_places",
+    "title": "Dwelling Places",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "F"
+  },
+  {
+    "id": "hillsong_let_the_peace_of_god_reign",
+    "title": "Let The Peace Of God Reign",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "D"
+  },
+  {
+    "id": "hillsong_still_japanese_hillsong",
+    "title": "Still (静まってしれ) Japanese -Hillsong",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "G"
+  },
+  {
+    "id": "hillsong_this_is_living",
+    "title": "This Is Living",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "C"
+  },
+  {
+    "id": "hillsong_o_praise_the_name_anastasis",
+    "title": "O Praise The Name (Anastasis)",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "C"
+  },
+  {
+    "id": "hillsong_alive",
+    "title": "Alive",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "Bm"
+  },
+  {
+    "id": "hillsong_i_could_sing_of_your_love_forever",
+    "title": "I Could Sing Of Your Love Forever",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "D"
+  },
+  {
+    "id": "hillsong_oceans",
+    "title": "Oceans",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "Bm"
+  },
+  {
+    "id": "hillsong_spirit_touch_your_church",
+    "title": "Spirit Touch Your Church",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "G"
+  },
+  {
+    "id": "hillsong_this_kingdom",
+    "title": "This Kingdom",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "C"
+  },
+  {
+    "id": "hillsong_potter_s_hand",
+    "title": "Potter’s Hand",
+    "artist": "Hillsong",
+    "genre": "Worship",
+    "original_key": "G"
   }
 ]

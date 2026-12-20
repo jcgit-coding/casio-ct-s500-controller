@@ -1,0 +1,14 @@
+{
+  "id": "bethel_music_it_is_well",
+  "title": "It Is Well",
+  "artist": "Bethel Music",
+  "genre": "Worship",
+  "original_key": "G",
+  "versions": [
+    {
+      "file": "chords_v1_pnwchords.txt",
+      "source": "https://pnwchords.com/it-is-well-bethel-music/",
+      "type": "R"
+    }
+  ]
+}

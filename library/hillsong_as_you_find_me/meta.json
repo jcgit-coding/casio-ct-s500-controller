@@ -1,0 +1,14 @@
+{
+  "id": "hillsong_as_you_find_me",
+  "title": "As You Find Me",
+  "artist": "Hillsong",
+  "genre": "Worship",
+  "original_key": "D",
+  "versions": [
+    {
+      "file": "chords_v1_pnwchords.txt",
+      "source": "https://pnwchords.com/as-you-find-me-hillsong/",
+      "type": "R"
+    }
+  ]
+}

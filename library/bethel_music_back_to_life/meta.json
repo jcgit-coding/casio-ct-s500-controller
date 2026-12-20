@@ -1,0 +1,14 @@
+{
+  "id": "bethel_music_back_to_life",
+  "title": "Back To Life",
+  "artist": "Bethel Music",
+  "genre": "Worship",
+  "original_key": "C",
+  "versions": [
+    {
+      "file": "chords_v1_pnwchords.txt",
+      "source": "https://pnwchords.com/back-to-life-chords-bethel-music/",
+      "type": "R"
+    }
+  ]
+}

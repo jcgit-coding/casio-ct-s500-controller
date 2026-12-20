@@ -1,0 +1,14 @@
+{
+  "id": "bethel_music_shekinah_glory",
+  "title": "Shekinah Glory",
+  "artist": "Bethel Music",
+  "genre": "Worship",
+  "original_key": "C",
+  "versions": [
+    {
+      "file": "chords_v1_pnwchords.txt",
+      "source": "https://pnwchords.com/shekinah-glory-bethel-music/",
+      "type": "R"
+    }
+  ]
+}

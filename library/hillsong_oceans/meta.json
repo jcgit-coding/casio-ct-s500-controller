@@ -1,0 +1,14 @@
+{
+  "id": "hillsong_oceans",
+  "title": "Oceans",
+  "artist": "Hillsong",
+  "genre": "Worship",
+  "original_key": "Bm",
+  "versions": [
+    {
+      "file": "chords_v1_pnwchords.txt",
+      "source": "https://pnwchords.com/oceans-hillsong/",
+      "type": "R"
+    }
+  ]
+}

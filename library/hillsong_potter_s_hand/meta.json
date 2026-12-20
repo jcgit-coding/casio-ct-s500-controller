@@ -1,0 +1,14 @@
+{
+  "id": "hillsong_potter_s_hand",
+  "title": "Potter’s Hand",
+  "artist": "Hillsong",
+  "genre": "Worship",
+  "original_key": "G",
+  "versions": [
+    {
+      "file": "chords_v1_pnwchords.txt",
+      "source": "https://pnwchords.com/potters-hand-hillsong/",
+      "type": "R"
+    }
+  ]
+}

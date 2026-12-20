@@ -1,0 +1,14 @@
+{
+  "id": "bethel_music_where_you_are",
+  "title": "Where You Are",
+  "artist": "Bethel Music",
+  "genre": "Worship",
+  "original_key": "C",
+  "versions": [
+    {
+      "file": "chords_v1_pnwchords.txt",
+      "source": "https://pnwchords.com/where-you-are-leeland-bethel-music/",
+      "type": "R"
+    }
+  ]
+}

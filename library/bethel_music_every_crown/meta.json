@@ -1,0 +1,14 @@
+{
+  "id": "bethel_music_every_crown",
+  "title": "Every Crown",
+  "artist": "Bethel Music",
+  "genre": "Worship",
+  "original_key": "Dm",
+  "versions": [
+    {
+      "file": "chords_v1_pnwchords.txt",
+      "source": "https://pnwchords.com/every-crown-bethel-music/",
+      "type": "R"
+    }
+  ]
+}

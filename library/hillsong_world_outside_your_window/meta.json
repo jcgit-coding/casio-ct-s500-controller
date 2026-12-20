@@ -1,0 +1,14 @@
+{
+  "id": "hillsong_world_outside_your_window",
+  "title": "World Outside Your Window",
+  "artist": "Hillsong",
+  "genre": "Worship",
+  "original_key": "A",
+  "versions": [
+    {
+      "file": "chords_v1_pnwchords.txt",
+      "source": "https://pnwchords.com/world-outside-your-window-hillsong/",
+      "type": "R"
+    }
+  ]
+}

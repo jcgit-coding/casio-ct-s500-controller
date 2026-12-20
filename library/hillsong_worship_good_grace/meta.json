@@ -1,0 +1,14 @@
+{
+  "id": "hillsong_worship_good_grace",
+  "title": "Good Grace",
+  "artist": "Hillsong Worship",
+  "genre": "Worship",
+  "original_key": "G",
+  "versions": [
+    {
+      "file": "chords_v1_pnwchords.txt",
+      "source": "https://pnwchords.com/good-grace-hillsong-worship/",
+      "type": "R"
+    }
+  ]
+}

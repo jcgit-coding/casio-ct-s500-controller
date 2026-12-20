@@ -1,0 +1,14 @@
+{
+  "id": "hillsong_worship_good_news",
+  "title": "Good News",
+  "artist": "Hillsong Worship",
+  "genre": "Worship",
+  "original_key": "C",
+  "versions": [
+    {
+      "file": "chords_v1_pnwchords.txt",
+      "source": "https://pnwchords.com/good-news-hillsong-worship/",
+      "type": "R"
+    }
+  ]
+}
