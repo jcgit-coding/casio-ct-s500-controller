@@ -986,7 +986,7 @@ const RepertoireSync = {
                     <button onclick="RepertoireSync.openSong('${jsArg(id)}','${jsArg(v.file)}')"
                         style="font-size:12px;font-weight:700;padding:7px 14px;border-radius:7px;border:1px solid ${isActive ? 'var(--accent)' : 'rgba(255,255,255,0.2)'};
                         background:${isActive ? 'var(--accent)' : 'rgba(255,255,255,0.05)'};color:${isActive ? '#000' : 'var(--text)'};cursor:pointer;min-height:34px;">
-                        ${v.label ? escHtml(v.label) : site(v.file) + ' v' + (i+1)}${escHtml(ratingStr)}
+                        ${v.name ? escHtml(v.name) : site(v.file) + ' v' + (i+1)}${escHtml(ratingStr)}
                     </button>${linkHtml}</span>`;
             }).join('');
     }

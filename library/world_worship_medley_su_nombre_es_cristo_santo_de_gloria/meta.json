@@ -26,7 +26,7 @@
     },
     {
       "file": "chords_v2_oxigeno.txt",
-      "label": "Oxígeno",
+      "name": "Oxígeno",
       "lcd": 0
     }
   ]
