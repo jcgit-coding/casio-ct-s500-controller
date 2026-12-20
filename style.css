@@ -2012,6 +2012,7 @@ input[type="range"].rc-fader::-moz-range-thumb {
     overflow-y: auto !important;
 }
 .fullscreen-song .chord { font-size: 1em; }
+#lib-chords-view .chord { cursor: pointer; }
 
 /* Prev / Next buttons — visible only in fullscreen */
 .fs-nav-btn {

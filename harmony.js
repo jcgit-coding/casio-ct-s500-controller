@@ -316,6 +316,38 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // Todos los tipos de acorde sobre la nota elegida en Key
+    const allSection = document.createElement('div');
+    allSection.id = 'harm-all-chords';
+    allSection.style.cssText = 'margin-bottom:20px;padding:12px;background:var(--panel-bg);border:1px solid var(--border);border-radius:8px;';
+    document.getElementById('harm-bottom-section').before(allSection);
+
+    function renderAllChords() {
+        const key = harmKeySelect.value;
+        allSection.innerHTML = '<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">All chords on the selected key:</div>';
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;';
+        Object.keys(window.ChordDict.TYPES).sort((a, b) => /^\d+$/.test(a) - /^\d+$/.test(b)).forEach(type => {
+            const chord = window.ChordDict.parse(key + type);
+            if (!chord) return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = chord.name;
+            btn.style.cssText = 'background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer;';
+            btn.addEventListener('click', () => {
+                const svg = document.getElementById('harm-keyboard-svg');
+                document.getElementById('harm-keyboard-title').textContent = chord.name + ' (' + chord.notes.map(n => n.label).join('-') + ')';
+                svg.innerHTML = window.ChordDict.keyboardSVG(chord.notes);
+                svg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+            wrap.appendChild(btn);
+        });
+        allSection.appendChild(wrap);
+    }
+
+    harmKeySelect.addEventListener('change', renderAllChords);
+    renderAllChords();
+
     harmKeySelect.addEventListener('change', renderChords);
     harmModeSelect.addEventListener('change', renderChords);
     renderChords();
