@@ -33,7 +33,7 @@ const RepertorioApp = {
         this.bindEvents();
         this.initSubTabs();
         this.populateTransposeDropdown(null);
-        this._injectFSNavButtons();
+        Focus.init();
         console.log("Library Module Initialized.");
     },
 
@@ -83,21 +83,18 @@ const RepertorioApp = {
         document.getElementById('lib-transpose-down')?.addEventListener('click', () => this._shiftTranspose(-1));
         document.getElementById('lib-transpose-up')?.addEventListener('click', () => this._shiftTranspose(+1));
         document.getElementById('lib-transpose-reset')?.addEventListener('click', () => this._resetTranspose());
-        document.getElementById('lib-btn-fullscreen').addEventListener('click', () => this.toggleFullscreen());
+        document.getElementById('lib-btn-fullscreen').addEventListener('click', () => Focus.show());
         document.getElementById('btnMixerToFullLib')?.addEventListener('click', () => {
             document.querySelector('.nav-tab[data-target="view-library"]')?.click();
-            this.openFullscreen();
+            Focus.show();
         });
-        // Esc and the Back button of the tablet leave Focus
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') this.closeFullscreen(); });
-        window.addEventListener('popstate', () => { this._focusEntry = false; this.closeFullscreen(); });
 
         // ← → to navigate between songs in the active event
         document.addEventListener('keydown', (e) => {
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
             if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
             e.preventDefault();
-            this._navSong(e.key === 'ArrowRight' ? 1 : -1);
+            Focus.nav(e.key === 'ArrowRight' ? 1 : -1);
         });
     },
 
@@ -113,7 +110,22 @@ const RepertorioApp = {
         this._applyTransposeShift();
     },
 
+    // Transpose chosen for each song of each event, kept while the app is open; the saved event does not change.
+    _shifts: new Map(),
+    _shiftKey: id => (EventsMgr.activeEventId || '') + '|' + id,
+    shiftFor(id) {
+        const kept = this._shifts.get(this._shiftKey(id));
+        if (kept !== undefined) return kept;
+        const evt = EventsMgr.getAll().find(e => e.id === EventsMgr.activeEventId);
+        return evt?.songs?.find(s => (s.id || s) === id)?.transpose || 0;
+    },
+    restoreShift(id) {
+        this._semitoneShift = this.shiftFor(id);
+        if (this._semitoneShift) this._applyTransposeShift();
+    },
+
     _applyTransposeShift() {
+        if (this.currentSong?._id) this._shifts.set(this._shiftKey(this.currentSong._id), this._semitoneShift);
         this.applyTranspose(this._semitoneShift);
         this._updateTransposeLabels();
         syncLibUrl({ trn: this._semitoneShift || null });
@@ -405,7 +417,6 @@ const RepertorioApp = {
         const viewer = document.getElementById('lib-chords-view');
         viewer.innerHTML = htmlContent;
         this._renderSectionTOC(viewer);
-        this._injectFSNavButtons();
     },
 
     _renderSectionTOC(viewer) {
@@ -451,12 +462,13 @@ const RepertorioApp = {
             const vh = window.innerHeight;
             const fs = viewer.classList.contains('fullscreen-song');
             if (fs) {
-                // Pantalla completa: el visor ocupa toda la pantalla; pegar el índice arriba a la derecha
+                // Focus: top right corner of the song area, beside the Mixer panel when it is open
+                const f = viewer.getBoundingClientRect();
                 toc.style.display = 'flex';
-                toc.style.zIndex = '10001';
-                toc.style.top = '12px';
-                toc.style.maxHeight = Math.max(60, vh - 24) + 'px';
-                toc.style.left = Math.max(8, window.innerWidth - toc.offsetWidth - 12) + 'px';
+                toc.style.zIndex = '10000';
+                toc.style.top = f.top + 8 + 'px';
+                toc.style.maxHeight = Math.max(60, f.height - 16) + 'px';
+                toc.style.left = Math.max(8, f.right - toc.offsetWidth - 20) + 'px';
                 return;
             }
             toc.style.zIndex = '50';
@@ -474,142 +486,12 @@ const RepertorioApp = {
         place();
     },
 
-    _navSong(dir) {
-        const evt = EventsMgr?.getAll?.()?.find?.(ev => ev.id === EventsMgr.activeEventId);
-        if (!evt?.songs?.length) return;
-        const songs = evt.songs.map(s => (typeof s === 'string' ? { id: s, versionFile: null } : s));
-        const curId = RepertorioApp.currentSong?._id;
-        const idx = songs.findIndex(s => s.id === curId);
-        if (idx === -1) return;
-        const target = songs[idx + dir];
-        if (!target) return;
-        RepertoireSync.openSong(target.id, target.versionFile || '');
-    },
-
-    _injectFSNavButtons() {
-        const viewer = document.getElementById('lib-chords-view');
-        if (!viewer || document.getElementById('_fs-prev')) return;
-
-        const prev = document.createElement('button');
-        prev.id = '_fs-prev';
-        prev.className = 'fs-nav-btn fs-nav-prev';
-        prev.textContent = '← Prev';
-        prev.addEventListener('click', () => this._navSong(-1));
-
-        const next = document.createElement('button');
-        next.id = '_fs-next';
-        next.className = 'fs-nav-btn fs-nav-next';
-        next.textContent = 'Next →';
-        next.addEventListener('click', () => this._navSong(+1));
-
-        const mixer = document.createElement('button');
-        mixer.id = '_fs-mixer';
-        mixer.className = 'fs-nav-btn fs-nav-mixer';
-        mixer.textContent = 'Mixer';
-        mixer.title = 'Go to Mixer';
-        mixer.addEventListener('click', () => {
-            this.closeFullscreen();
-            document.querySelector('.nav-tab[data-target="view-mixer"]')?.click();
-        });
-
-        const exit = document.createElement('button');
-        exit.id = '_fs-exit';
-        exit.className = 'fs-nav-btn fs-nav-exit';
-        exit.textContent = 'Exit';
-        exit.title = 'Exit Focus (Esc)';
-        exit.addEventListener('click', () => this.closeFullscreen());
-
-        const zoomOut = document.createElement('button');
-        zoomOut.id = '_fs-zoom-out';
-        zoomOut.className = 'fs-nav-btn fs-nav-zoom-out';
-        zoomOut.textContent = 'A-';
-        zoomOut.title = 'Zoom out';
-        zoomOut.addEventListener('click', () => this._stepFsZoom(-2));
-
-        const zoomIn = document.createElement('button');
-        zoomIn.id = '_fs-zoom-in';
-        zoomIn.className = 'fs-nav-btn fs-nav-zoom-in';
-        zoomIn.textContent = 'A+';
-        zoomIn.title = 'Zoom in';
-        zoomIn.addEventListener('click', () => this._stepFsZoom(+2));
-
-        const ytBtn = document.createElement('button');
-        ytBtn.id = '_fs-yt';
-        ytBtn.className = 'fs-nav-btn fs-nav-yt';
-        ytBtn.textContent = 'YT Play';
-        ytBtn.title = 'Play / Pause YouTube';
-        ytBtn.addEventListener('click', () => YouTubeSync?.togglePlay());
-
-        viewer.appendChild(prev);
-        viewer.appendChild(mixer);
-        viewer.appendChild(next);
-        viewer.appendChild(exit);
-        viewer.appendChild(zoomOut);
-        viewer.appendChild(zoomIn);
-        viewer.appendChild(ytBtn);
-
-        // Transpose de la canción (el mismo de la barra de Library, no el del piano)
-        const trn = (id, cls, text, title, onClick) => {
-            const b = document.createElement('button');
-            b.id = id;
-            b.className = 'fs-nav-btn ' + cls;
-            b.textContent = text;
-            b.title = title;
-            b.addEventListener('click', onClick);
-            viewer.appendChild(b);
-        };
-        trn('_fs-trn-down', 'fs-nav-trn-down', '-', 'Song transpose -1', () => this._shiftTranspose(-1));
-        trn('_fs-trn-val', 'fs-nav-trn-val', '', 'Song transpose (tap to reset)', () => this._resetTranspose());
-        trn('_fs-trn-up', 'fs-nav-trn-up', '+', 'Song transpose +1', () => this._shiftTranspose(+1));
-        this._updateTransposeLabels();
-    },
-
     _updateTransposeLabels() {
         const st = this._semitoneShift || 0;
         const text = st > 0 ? `+${st}` : `${st}`;
         const lbl = document.getElementById('lib-transpose-label');
         if (lbl) lbl.textContent = text;
-        const fsLbl = document.getElementById('_fs-trn-val');
-        if (fsLbl) fsLbl.textContent = 'Song ' + text;
-    },
-
-    _fsFontSize: 14,
-    _stepFsZoom(delta) {
-        this._fsFontSize = Math.min(26, Math.max(9, (this._fsFontSize || 14) + delta));
-        const viewer = document.getElementById('lib-chords-view');
-        if (viewer && viewer.classList.contains('fullscreen-song')) {
-            viewer.style.fontSize = this._fsFontSize + 'px';
-        }
-    },
-
-    // Focus fills the window with CSS. The browser's own full screen is not used on purpose:
-    // it shows a "how to exit" message every time and a page cannot hide it.
-    openFullscreen() {
-        const viewer = document.getElementById('lib-chords-view');
-        if (!viewer) return;
-        this._injectFSNavButtons();
-        if (!this._focusEntry) { history.pushState(null, ''); this._focusEntry = true; } // so Back closes Focus, not the app
-        viewer.classList.add('fullscreen-song');
-        viewer.style.fontSize = (this._fsFontSize || 14) + 'px';
-        viewer.style.height = '';
-        viewer.style.padding = '';
-        setTimeout(() => this._tocPlace && this._tocPlace(), 150);
-    },
-
-    toggleFullscreen() {
-        const viewer = document.getElementById('lib-chords-view');
-        if (!viewer) return;
-        if (viewer.classList.contains('fullscreen-song')) this.closeFullscreen();
-        else this.openFullscreen();
-    },
-
-    closeFullscreen() {
-        const viewer = document.getElementById('lib-chords-view');
-        if (!viewer?.classList.contains('fullscreen-song')) return;
-        viewer.classList.remove('fullscreen-song');
-        viewer.style.height = '';
-        viewer.style.padding = '';
-        this._tocPlace?.();
+        Focus.paint();
     }
 };
 
@@ -911,6 +793,7 @@ const RepertoireSync = {
     },
 
     async openSong(id, versionFile) {
+        const turn = this._openTurn = (this._openTurn || 0) + 1;
         try {
             const metaRes = await fetch(`library/${id}/meta.json?v=` + Date.now());
             let meta = { title: 'Song', artist: 'Artist', original_key: 'C', versions: [] };
@@ -921,22 +804,18 @@ const RepertoireSync = {
             const res  = await fetch(`library/${id}/${file}?v=` + Date.now());
             if (!res.ok) throw new Error('File not found: ' + file);
             const text = await res.text();
+            if (turn !== this._openTurn) return; // another song was asked for meanwhile
 
             RepertorioApp._pendingSongId  = id;
             RepertorioApp._songMeta       = meta;
             RepertorioApp._activeVersion  = file;
             RepertorioApp.setSong(meta.title, meta.artist, text, meta.original_key);
+            document.getElementById('lib-chords-view').scrollTop = 0; // a new song starts at the top
             // Phone: go to the song (it sits below the list, or beside it when the phone is on its side)
             const view = document.getElementById('lib-chords-view');
             if (matchMedia('(max-width: 768px), (max-height: 500px)').matches && !view.classList.contains('fullscreen-song')) view.closest('.main-col')?.scrollIntoView({ block: 'start' });
 
-            // Aplicar tono del evento activo si existe
-            const activeEvt = EventsMgr?.getAll?.()?.find?.(e => e.id === EventsMgr.activeEventId);
-            const evtEntry = activeEvt?.songs?.find?.(s => (s.id || s) === id);
-            if (evtEntry?.transpose) {
-                RepertorioApp._semitoneShift = evtEntry.transpose;
-                RepertorioApp._applyTransposeShift();
-            }
+            RepertorioApp.restoreShift(id); // the event's, or the one chosen since
 
             // Show version picker if multiple versions exist
             this._renderVersionPicker(id, meta, file);
@@ -946,6 +825,7 @@ const RepertoireSync = {
             syncLibUrl({ song: id, ver: versionFile || null, trn: RepertorioApp._semitoneShift || null });
             YouTubeSync?.onSongOpen(id, meta);
         } catch(e) {
+            if (turn !== this._openTurn) return;
             console.error(e);
             alert('Error loading song: ' + e.message);
         }
@@ -1135,7 +1015,9 @@ const EventsMgr = {
             const { title, artist, rawText, originalKey, _id } = RepertorioApp.currentSong;
             RepertorioApp._pendingSongId = _id;
             RepertorioApp.setSong(title, artist, rawText, originalKey);
+            RepertorioApp.restoreShift(_id);
         }
+        Focus.paint();
     },
 
     addSong(songId, versionFile) {
@@ -1168,6 +1050,7 @@ const EventsMgr = {
         const entry = evt.songs.find(s => (s.id || s) === songId);
         if (!entry) return;
         entry.transpose = semitones;
+        RepertorioApp._shifts.delete(eventId + '|' + songId);
         this.save(events);
         this.render();
         // Si esta canción está actualmente abierta, aplicar transposición de inmediato
@@ -1681,6 +1564,10 @@ const YouTubeSync = {
                 onStateChange: (e) => this._onState(e.data)
             }
         });
+    },
+
+    hasVideo() {
+        return !!(this._getLinks()[this._currentSongId] || this.parseId(this._currentMeta?.youtube || this._currentMeta?.youtubeId || ''));
     },
 
     togglePlay() {
