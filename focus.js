@@ -9,7 +9,7 @@ const Focus = (() => {
 
     const view = () => $('lib-chords-view');
     const wide = () => innerWidth >= 1000 && innerHeight > 500; // the panel sits beside the song; otherwise over it
-    const event = () => EventsMgr.getAll().find(e => e.id === EventsMgr.activeEventId);
+    const event = () => EventsMgr.current();
     const songsOf = e => (e?.songs || []).map(s => (typeof s === 'string' ? { id: s, versionFile: null } : s));
     const info = id => RepertoireSync.allSongs.find(s => s.id === id) || { title: id, artist: '' };
     const current = () => pending || RepertorioApp.currentSong?._id;
@@ -71,7 +71,7 @@ const Focus = (() => {
         step($('foNext'), 'Next →', list[i + 1], !!evt && !list[i + 1]); // outside the event, Next starts it
         if (!songs) return;
         const events = EventsMgr.getAll().sort((a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name));
-        $('foEvent').innerHTML = '<option value="">Choose an event…</option>' + events.map(e => `<option value="${escHtml(e.id)}">${escHtml(e.name)}</option>`).join('');
+        $('foEvent').innerHTML = (EventsMgr.random ? `<option value="${escHtml(evt.id)}">${escHtml(evt.name)}</option>` : '<option value="">Choose an event…</option>') + events.map(e => `<option value="${escHtml(e.id)}">${escHtml(e.name)}</option>`).join('');
         $('foEvent').value = evt?.id || '';
         $('foList').innerHTML = list.map((s, n) => {
             const t = RepertorioApp.shiftFor(s.id);
@@ -125,11 +125,12 @@ const Focus = (() => {
         try { const l = await navigator.wakeLock.request('screen'); if (open) lock = l; else l.release(); } catch (e) { /* low battery or not allowed: the device decides */ }
     }
 
-    function show() {
+    function show(withList) {
         if (open) return;
         open = true;
         if (!entry) { history.pushState(null, ''); entry = true; } // so Back closes Focus, not the app
         if (!wide()) songs = false;
+        else if (withList === true) songs = true;
         view().classList.add('fullscreen-song');
         view().style.fontSize = font + 'px';
         ui.hidden = false;

@@ -115,11 +115,11 @@ const RepertorioApp = {
 
     // Transpose chosen for each song of each event, kept while the app is open; the saved event does not change.
     _shifts: new Map(),
-    _shiftKey: id => (EventsMgr.activeEventId || '') + '|' + id,
+    _shiftKey: id => (EventsMgr.current()?.id || '') + '|' + id,
     shiftFor(id) {
         const kept = this._shifts.get(this._shiftKey(id));
         if (kept !== undefined) return kept;
-        const evt = EventsMgr.getAll().find(e => e.id === EventsMgr.activeEventId);
+        const evt = EventsMgr.current();
         return evt?.songs?.find(s => (s.id || s) === id)?.transpose || 0;
     },
     restoreShift(id) {
@@ -194,9 +194,10 @@ const RepertorioApp = {
             document.getElementById('lib-song-head').appendChild(banner);
         }
         banner.hidden = false;
-        const evt = EventsMgr.getAll().find(e => e.id === EventsMgr.activeEventId);
+        const evt = EventsMgr.current(), random = !!EventsMgr.random;
         const list = evt?.songs || [], i = list.findIndex(s => (s.id || s) === id);
-        banner.innerHTML = `<span>${evt ? 'Active event: ' + escHtml(evt.name) : 'No active event'}${i < 0 ? '' : ` · Song ${i + 1} of ${list.length}`}</span>
+        banner.innerHTML = `<span>${evt ? (random ? 'Random' : 'Active event: ' + escHtml(evt.name)) : 'No active event'}${i < 0 ? '' : ` · Song ${i + 1} of ${list.length}`}</span>
+            ${random ? '<button type="button" class="btn" title="Leave the random list" onclick="EventsMgr.toggleActive()">End</button>' : ''}
             <button type="button" class="btn btn-primary" onclick="EventsMgr.askAdd(RepertorioApp.currentSong?._id)">+ Add</button>`;
     },
 
@@ -692,10 +693,11 @@ const RepertoireSync = {
         wrap.style.paddingRight = '';
 
         wrap.innerHTML = `
-            <div style="display:flex;align-items:center;gap:8px;padding:0 0 10px;border-bottom:1px solid var(--line);margin-bottom:8px;position:sticky;top:0;background:var(--card-bg);z-index:2;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 0 10px;border-bottom:1px solid var(--line);margin-bottom:8px;position:sticky;top:0;background:var(--card-bg);z-index:2;">
                 <button type="button" class="btn" onclick="RepertoireSync._backToArtists()">‹ Artists</button>
                 <span style="font-size:13px;font-weight:800;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(artist)}</span>
                 <span style="font-size:12px;color:var(--text-muted);">${songs.length} songs</span>
+                ${songs.length ? `<button type="button" class="btn" style="flex:1 0 100%;" title="Open Focus with all these songs in random order. The list is temporary: no event is saved" onclick="EventsMgr.startRandom('${jsArg(artist)}')">Random Focus</button>` : ''}
             </div>
             ${songs.length === 0
                 ? "<div style='color:var(--text-muted);font-size:12px;padding:10px;'>No songs.</div>"
@@ -783,6 +785,7 @@ const RepertoireSync = {
 
     async openSong(id, versionFile) {
         const turn = this._openTurn = (this._openTurn || 0) + 1;
+        if (EventsMgr.random && !EventsMgr.random.songs.some(s => s.id === id)) EventsMgr.random = null; // a song from elsewhere ends the random list
         try {
             const metaRes = await fetch(`library/${id}/meta.json?v=` + Date.now());
             let meta = { title: 'Song', artist: 'Artist', original_key: 'C', versions: [] };
@@ -858,6 +861,21 @@ window.RepertoireSync = RepertoireSync;
 // ================= EVENTS MANAGER =================
 const EventsMgr = {
     activeEventId: null,
+    random: null, // practice list of one artist, never saved; while it lasts it takes the place of the active event
+
+    current() { return this.random || this.getAll().find(e => e.id === this.activeEventId); },
+
+    async startRandom(artist) {
+        const songs = RepertoireSync.allSongs.filter(s => s.artist === artist).map(s => ({ id: s.id, versionFile: null }));
+        if (!songs.length) return;
+        const now = RepertorioApp.currentSong?._id;
+        for (let i = songs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [songs[i], songs[j]] = [songs[j], songs[i]]; }
+        if (songs.length > 1 && songs[0].id === now) songs.push(songs.shift()); // start with a different song
+        this.random = { id: 'random-' + Date.now(), name: 'Random · ' + artist, songs };
+        await RepertoireSync.openSong(songs[0].id);
+        Focus.show(true);
+    },
+
 
     // What this device shows; every change goes through EventsSync.change (events-sync.js).
     getAll: () => EventsSync.view(),
@@ -945,7 +963,8 @@ const EventsMgr = {
     },
 
     toggleActive(id) {
-        this.activeEventId = this.activeEventId === id ? null : id;
+        if (this.random) { this.random = null; this.activeEventId = id || this.activeEventId; } // back to the events
+        else this.activeEventId = this.activeEventId === id ? null : id;
         syncLibUrl({ event: this.activeEventId || null });
         this.render();
         RepertoireSync.renderSongList(RepertoireSync.allSongs);
