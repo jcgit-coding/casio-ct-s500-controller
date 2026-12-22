@@ -209,8 +209,6 @@ function resetToneEQForPart(part) {
 let activePart = 'U1';
 function setActivePart(part) {
     activePart = part;
-    const badge = document.getElementById('eqTargetBadge');
-    if (badge) badge.innerText = { U1: 'UPPER 1', U2: 'UPPER 2', L: 'LOWER' }[part];
     Mixer.refresh();
 }
 // MIDI connection state
@@ -414,6 +412,7 @@ function onMIDIMessage(e) {
                 eqDom(d1).vals.forEach(valEl => {
                     valEl.innerText = ctrl.type === 'switch' ? (d2 > 63 ? 'ON' : 'OFF') : formatVal(ctrl.label, d2);
                 });
+                refreshEq();
             }
         }
     }
@@ -522,20 +521,8 @@ function initApp() {
         window.pcSynth?.stopAll();
     });
 
-    // EQ Badge Target Logic (Cycle U1 -> U2 -> L -> U1)
-    document.getElementById('eqTargetBadge')?.addEventListener('click', () => {
-        const parts = ['U1', 'U2', 'L'];
-        let nextIdx = (parts.indexOf(activePart) + 1) % parts.length;
-        switchEQ(parts[nextIdx]);
-    });
-
     // EQ Reset Button
     document.getElementById('btnResetEQ')?.addEventListener('click', () => resetEQ());
-    document.getElementById('btnScrollEQ')?.addEventListener('click', () => {
-        const card = document.getElementById('card-U1');
-        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        else window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
 
     // View Navigation Logic
     const activateView = (targetId) => {
@@ -604,7 +591,8 @@ function initApp() {
     const btnBypass = document.getElementById('btnEqBypass');
     if (btnBypass) {
         const paintBypass = () => {
-            btnBypass.classList.toggle('btn-primary', eqBypass);
+            btnBypass.classList.toggle('on', eqBypass);
+            btnBypass.setAttribute('aria-pressed', eqBypass);
             btnBypass.textContent = eqBypass ? 'Bypass: on' : 'Bypass EQ';
         };
         paintBypass();

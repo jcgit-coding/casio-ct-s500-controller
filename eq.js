@@ -9,62 +9,28 @@ const EQ_DESC = {
     65: "Slides between notes", 66: "Holds only notes already pressed", 67: "Softens the volume"
 };
 
-const EQ_SECTIONS = [
-    {
-        title: 'Volume',
-        controls: [
-            { label: 'Volume',  cc: 7,  def: 100, tip: 'Volume' },
-            { label: 'Expression',  cc: 11, def: 127, tip: 'EXPRESSION (dynamics)' },
-        ]
-    },
-    {
-        title: 'Filters',
-        controls: [
-            { label: 'Cutoff', cc: 74, def: 64, tip: 'Filter Cutoff Frequency' },
-            { label: 'Resonance',   cc: 71, def: 64, tip: 'Filter Resonance' },
-        ]
-    },
-    {
-        title: 'Envelope',
-        controls: [
-            { label: 'Attack',  cc: 73, def: 64, tip: 'Attack Time (hammer strike / bow)' },
-        ]
-    },
-    {
-        title: 'Vibrato (LFO)',
-        controls: [
-            { label: 'Rate',  cc: 76, def: 64, tip: 'Vibrato Rate' },
-            { label: 'Depth', cc: 77, def: 64, tip: 'Vibrato Depth' },
-            { label: 'Delay', cc: 78, def: 64, tip: 'Vibrato Delay' },
-        ]
-    },
-    {
-        title: 'Spatial Effects',
-        controls: [
-            { label: 'Reverb', cc: 91, def: 40, tip: 'Reverb Send' },
-            { label: 'Chorus', cc: 93, def: 0,  tip: 'Chorus Send' },
-            { label: 'Echo',    cc: 94, def: 0,  tip: 'Delay Send' },
-        ]
-    },
-    {
-        title: 'Modulation',
-        controls: [
-            { label: 'Modulation', cc: 1,   def: 0, tip: 'Modulation Wheel' },
-            { label: 'Glide time', cc: 5,   def: 30, tip: 'Portamento Time (glide)' },
-        ]
-    },
-    {
-        title: 'Pedals & Glide',
-        controls: [
-            { label: 'PORTAMENTO', cc: 65,  def: 0, tip: 'Portamento On/Off', type: 'switch' },
-            { label: 'SOSTENUTO',  cc: 66,  def: 0, tip: 'Sostenuto Pedal (active notes only)', type: 'switch' },
-            { label: 'SOFT',       cc: 67,  def: 0, tip: 'Soft Pedal (reduces volume)', type: 'switch' },
-        ]
-    },
+// Every EQ control, in the order it is sent to the keyboard.
+const EQ_CONTROLS = [
+    { label: 'Volume',     cc: 7,  def: 100, tip: 'Volume' },
+    { label: 'Expression', cc: 11, def: 127, tip: 'EXPRESSION (dynamics)' },
+    { label: 'Cutoff',     cc: 74, def: 64,  tip: 'Filter Cutoff Frequency' },
+    { label: 'Resonance',  cc: 71, def: 64,  tip: 'Filter Resonance' },
+    { label: 'Attack',     cc: 73, def: 64,  tip: 'Attack Time (hammer strike / bow)' },
+    { label: 'Rate',       cc: 76, def: 64,  tip: 'Vibrato Rate' },
+    { label: 'Depth',      cc: 77, def: 64,  tip: 'Vibrato Depth' },
+    { label: 'Delay',      cc: 78, def: 64,  tip: 'Vibrato Delay' },
+    { label: 'Reverb',     cc: 91, def: 40,  tip: 'Reverb Send' },
+    { label: 'Chorus',     cc: 93, def: 0,   tip: 'Chorus Send' },
+    { label: 'Echo',       cc: 94, def: 0,   tip: 'Delay Send' },
+    { label: 'Modulation', cc: 1,  def: 0,   tip: 'Modulation Wheel' },
+    { label: 'Glide time', cc: 5,  def: 30,  tip: 'Portamento Time (glide)' },
+    { label: 'Portamento', cc: 65, def: 0,   tip: 'Portamento On/Off (glide)', type: 'switch' },
+    { label: 'Sostenuto',  cc: 66, def: 0,   tip: 'Sostenuto Pedal (active notes only)', type: 'switch' },
+    { label: 'Soft pedal', cc: 67, def: 0,   tip: 'Soft Pedal (reduces volume)', type: 'switch' },
 ];
-
-// Flatten for easy CC lookup
-const EQ_CONTROLS = EQ_SECTIONS.flatMap(s => s.controls);
+// Layout: five large faders [cc, low end, high end] and the rest under "More controls".
+const EQ_MAIN = [[7, 'Quieter', 'Louder'], [74, 'Darker', 'Brighter'], [73, 'Fast start', 'Slow start'], [91, 'Dry', 'More room'], [93, 'Narrow', 'Wider']];
+const EQ_MORE = [['Tone', [71, 11]], ['Vibrato', [76, 77, 78]], ['Echo and glide', [94, 65, 5]], ['Pedals and wheel', [1, 66, 67]]];
 
 
 let currentEnv = 'Studio';
@@ -1198,150 +1164,129 @@ function buildEQ() {
         });
     });
 
-    const container = document.getElementById('eqFaders');
-    if (!container) return;
-    container.innerHTML = '';
-
-    EQ_SECTIONS.forEach(section => {
-        const secEl = document.createElement('div');
-        secEl.className = 'fader-section';
-        { const nf = section.controls.filter(c => c.type !== 'switch').length; const n = nf ? Math.max(2, nf) : 2; secEl.style.flex = n + ' 1 ' + (n * 96) + 'px'; if (!nf) secEl.classList.add('fader-section--switches'); }
-
-        const titleEl = document.createElement('div');
-        titleEl.className = 'fader-section-title';
-        titleEl.innerText = section.title;
-        secEl.appendChild(titleEl);
-
-        const switchesEl = document.createElement('div');
-        switchesEl.className = 'fader-section-switches';
-        switchesEl.style.display = 'flex';
-        switchesEl.style.justifyContent = 'center';
-        switchesEl.style.gap = '8px';
-        switchesEl.style.marginBottom = '12px';
-        switchesEl.style.flexWrap = 'wrap';
-        
-        const innerEl = document.createElement('div');
-        innerEl.className = 'fader-section-inner';
-
-        section.controls.forEach(ctrl => {
-            if (ctrl.type === 'switch') {
-                const sWrap = document.createElement('div');
-                sWrap.style.display = 'flex';
-                sWrap.style.flexDirection = 'column';
-                sWrap.style.alignItems = 'center';
-                sWrap.style.gap = '4px';
-                
-                const sLbl = document.createElement('span');
-                sLbl.style.fontSize = '13px';
-                sLbl.style.fontWeight = 'bold';
-                sLbl.style.color = 'var(--text-muted)';
-                sLbl.innerText = ctrl.label;
-                
-                const btn = document.createElement('button');
-                btn.className = 'sus-btn eq-switch';
-                btn.dataset.cc = ctrl.cc;
-                btn.title = ctrl.tip;
-                btn.innerText = ctrl.def > 63 ? 'ON' : 'OFF';
-                if (ctrl.def > 63) btn.classList.add('sus-on');
-                
-                btn.addEventListener('click', () => {
-                    const currentVal = eqState[activePart][ctrl.cc] || 0;
-                    const newVal = currentVal > 63 ? 0 : 127;
-                    eqState[activePart][ctrl.cc] = newVal;
-                    btn.innerText = newVal > 63 ? 'ON' : 'OFF';
-                    btn.classList.toggle('sus-on', newVal > 63);
-                    sendCC(activePart, ctrl.cc, newVal);
-                    saveToneEQForPart(activePart);
-                    if (typeof saveAppState === 'function') saveAppState();
-                });
-                
-                sWrap.appendChild(sLbl);
-                sWrap.appendChild(btn);
-                if (EQ_DESC[ctrl.cc]) { const sd = document.createElement('div'); sd.className = 'fader-note'; sd.style.minHeight = '0'; sd.style.marginTop = '0'; sd.innerText = EQ_DESC[ctrl.cc]; sWrap.appendChild(sd); }
-                switchesEl.appendChild(sWrap);
-            } else {
-                const group = document.createElement('div');
-                group.className = 'fader-group';
-    
-                const lbl = document.createElement('span');
-                lbl.className = 'fader-label';
-                lbl.innerText = ctrl.label;
-                lbl.title     = ctrl.tip;
-    
-                const valSpan = document.createElement('span');
-                valSpan.className = 'fader-value eq-val-' + ctrl.cc;
-                valSpan.dataset.cc = ctrl.cc;
-                valSpan.innerText = formatVal(ctrl.label, ctrl.def);
-    
-                const fader = document.createElement('input');
-                fader.type = 'range';
-                fader.className  = 'eq-fader';
-                fader.dataset.cc = ctrl.cc;
-                fader.title      = ctrl.tip;
-                fader.min = 0; fader.max = 127;
-                fader.value = ctrl.def;
-    
-                // Capture the active part when the drag starts so both 'input' and 'change'
-                // use the same part even if the user switches EQ target mid-drag.
-                let _faderPart = activePart;
-                let _dragging = false;
-                fader.addEventListener('pointerdown', () => { _dragging = true; _faderPart = activePart; });
-                const _endDrag = () => { _dragging = false; };
-                fader.addEventListener('pointerup', _endDrag);
-                fader.addEventListener('pointercancel', _endDrag);
-                fader.addEventListener('input', e => {
-                    const v = parseInt(e.target.value);
-                    // Pointer drag: keep the part captured at pointerdown. Keyboard/wheel (no pointer): follow the active part.
-                    if (!_dragging) _faderPart = activePart;
-                    eqDom(ctrl.cc).vals.forEach(sp => {
-                        sp.innerText = formatVal(ctrl.label, v);
-                    });
-                    eqDom(ctrl.cc).faders.forEach(other => {
-                        if (other !== fader) other.value = v;
-                    });
-                    // Programmatic writes must not echo back
-                    if (isEqProgrammatic()) return;
-                    const cur = eqState[_faderPart][ctrl.cc];
-                    if ((cur !== undefined ? cur : ctrl.def) === v) return;
-                    eqState[_faderPart][ctrl.cc] = v;
-                    if (ctrl.cc === 7) markVolumeManual(_faderPart, v);
-                    sendCC(_faderPart, ctrl.cc, v);
-                });
-                fader.addEventListener('change', () => {
-                    const v = parseInt(fader.value);
-                    const cur = eqState[_faderPart][ctrl.cc];
-                    if ((cur !== undefined ? cur : ctrl.def) !== v) {
-                        eqState[_faderPart][ctrl.cc] = v;
-                        if (ctrl.cc === 7) markVolumeManual(_faderPart, v);
-                        sendCC(_faderPart, ctrl.cc, v);
-                        eqDom(ctrl.cc).vals.forEach(sp => {
-                            sp.innerText = formatVal(ctrl.label, v);
-                        });
-                        eqDom(ctrl.cc).faders.forEach(other => {
-                            if (other !== fader) other.value = v;
-                        });
-                    }
-                    saveToneEQForPart(_faderPart);
-                    if (typeof saveAppState === 'function') saveAppState();
-                });
-    
-                const note = document.createElement('div');
-                note.className = 'fader-note';
-                note.innerText = EQ_DESC[ctrl.cc] || ctrl.tip;
-    
-                group.appendChild(lbl);
-                group.appendChild(fader);
-                group.appendChild(valSpan);
-                group.appendChild(note);
-                
-                innerEl.appendChild(group);
-            }
-        });
-        
-        if (switchesEl.children.length > 0) secEl.appendChild(switchesEl);
-        if (innerEl.children.length > 0) secEl.appendChild(innerEl);
-        container.appendChild(secEl);
+    const main = document.getElementById('eqMain'), more = document.getElementById('eqMore');
+    if (!main || !more) return;
+    const byCC = cc => EQ_CONTROLS.find(c => c.cc === cc);
+    main.innerHTML = EQ_MAIN.map(([cc, low, high]) => {
+        const c = byCC(cc);
+        return `<div class="eq-big" title="${c.tip}"><h3>${c.label}</h3><output class="eq-val eq-val-${cc}"></output>
+            <div class="eq-v"><i></i><div></div><input type="range" class="eq-fader" data-cc="${cc}" min="0" max="127" aria-label="${c.label}. ${EQ_DESC[cc]}"></div>
+            <p>${low} ↔ ${high}</p><button type="button" class="eq-back" data-back="${cc}"></button></div>`;
+    }).join('');
+    more.innerHTML = EQ_MORE.map(([title, ccs]) => `<section><h3>${title}</h3>${ccs.map(cc => {
+        const c = byCC(cc), name = `<span class="eq-name">${c.label}<small>${EQ_DESC[cc]}</small></span>`;
+        return c.type === 'switch'
+            ? `<div class="eq-row eq-row-sw" title="${c.tip}">${name}<button type="button" class="sus-btn eq-switch" data-cc="${cc}" aria-label="${c.label}">OFF</button></div>`
+            : `<label class="eq-row" title="${c.tip}">${name}<input type="range" class="eq-fader" data-cc="${cc}" min="0" max="127" aria-label="${c.label}"><output class="eq-val eq-val-${cc}"></output></label>`;
+    }).join('')}</section>`).join('');
+    EQ_CONTROLS.forEach(ctrl => {
+        const d = eqDom(ctrl.cc);
+        d.faders.forEach(f => { f.value = ctrl.def; wireFader(f, ctrl); });
+        d.vals.forEach(el => { el.innerText = formatVal(ctrl.label, ctrl.def); });
+        d.switches.forEach(b => wireSwitch(b, ctrl));
     });
+    main.addEventListener('click', ev => { const b = ev.target.closest('[data-back]'); if (b) resetControl(Number(b.dataset.back)); });
+}
+
+function wireSwitch(btn, ctrl) {
+    btn.addEventListener('click', () => {
+        const newVal = (eqState[activePart][ctrl.cc] || 0) > 63 ? 0 : 127;
+        eqState[activePart][ctrl.cc] = newVal;
+        btn.innerText = newVal > 63 ? 'ON' : 'OFF';
+        btn.classList.toggle('sus-on', newVal > 63);
+        sendCC(activePart, ctrl.cc, newVal);
+        refreshEq();
+        saveToneEQForPart(activePart);
+        if (typeof saveAppState === 'function') saveAppState();
+    });
+}
+
+function wireFader(fader, ctrl) {
+    // Capture the active part when the drag starts so both 'input' and 'change'
+    // use the same part even if the user switches EQ target mid-drag.
+    let _faderPart = activePart;
+    let _dragging = false;
+    fader.addEventListener('pointerdown', () => { _dragging = true; _faderPart = activePart; });
+    const _endDrag = () => { _dragging = false; };
+    fader.addEventListener('pointerup', _endDrag);
+    fader.addEventListener('pointercancel', _endDrag);
+    fader.addEventListener('input', e => {
+        const v = parseInt(e.target.value);
+        // Pointer drag: keep the part captured at pointerdown. Keyboard/wheel (no pointer): follow the active part.
+        if (!_dragging) _faderPart = activePart;
+        eqDom(ctrl.cc).vals.forEach(sp => {
+            sp.innerText = formatVal(ctrl.label, v);
+        });
+        eqDom(ctrl.cc).faders.forEach(other => {
+            if (other !== fader) other.value = v;
+        });
+        // Programmatic writes must not echo back
+        if (isEqProgrammatic()) return;
+        const cur = eqState[_faderPart][ctrl.cc];
+        if ((cur !== undefined ? cur : ctrl.def) === v) return;
+        eqState[_faderPart][ctrl.cc] = v;
+        if (ctrl.cc === 7) markVolumeManual(_faderPart, v);
+        sendCC(_faderPart, ctrl.cc, v);
+        refreshEq();
+    });
+    fader.addEventListener('change', () => {
+        const v = parseInt(fader.value);
+        const cur = eqState[_faderPart][ctrl.cc];
+        if ((cur !== undefined ? cur : ctrl.def) !== v) {
+            eqState[_faderPart][ctrl.cc] = v;
+            if (ctrl.cc === 7) markVolumeManual(_faderPart, v);
+            sendCC(_faderPart, ctrl.cc, v);
+            eqDom(ctrl.cc).vals.forEach(sp => {
+                sp.innerText = formatVal(ctrl.label, v);
+            });
+            eqDom(ctrl.cc).faders.forEach(other => {
+                if (other !== fader) other.value = v;
+            });
+        }
+        refreshEq();
+        saveToneEQForPart(_faderPart);
+        if (typeof saveAppState === 'function') saveAppState();
+    });
+}
+
+// The value a control goes back to: the tone's own profile for this room (or the plain mix volume).
+function toneDefault(part, ctrl) {
+    if (ctrl.cc === 7) return mixVolume(part);
+    if (PERFORMANCE_CCS.has(ctrl.cc)) return ctrl.def;
+    return Number(getToneEnvPreset(currentTone[part], activeCategories[part], currentEnv)[ctrl.cc] ?? ctrl.def);
+}
+
+function resetControl(cc) {
+    const part = activePart, ctrl = EQ_CONTROLS.find(c => c.cc === cc), v = toneDefault(part, ctrl);
+    if (cc === 7) volManual[part] = false;
+    eqState[part][cc] = v;
+    sendCC(part, cc, v);
+    _sentProfile[part][cc] = v;
+    switchEQ(part); // repaint only
+    saveToneEQForPart(part);
+    if (typeof saveAppState === 'function') saveAppState();
+}
+
+// Fill level, tone-default mark and per-control reset. View only: it reads the faders, never sends.
+function paintEq() {
+    const pc = v => (v / 1.27) + '%';
+    EQ_CONTROLS.forEach(ctrl => eqDom(ctrl.cc).faders.forEach(f => {
+        const v = Number(f.value), box = f.closest('.eq-v') || f;
+        box.style.setProperty('--p', pc(v));
+        const back = f.closest('.eq-big')?.querySelector('.eq-back');
+        if (!back) return;
+        const def = toneDefault(activePart, ctrl);
+        box.style.setProperty('--d', pc(def));
+        back.disabled = v === def;
+        back.innerText = v === def ? 'Tone default' : 'Reset to ' + def;
+    }));
+    EQ_CONTROLS.forEach(ctrl => eqDom(ctrl.cc).switches.forEach(b => b.setAttribute('aria-pressed', b.classList.contains('sus-on'))));
+}
+let _eqPaintQueued = false;
+function refreshEq() {
+    if (_eqPaintQueued) return;
+    _eqPaintQueued = true;
+    Promise.resolve().then(() => { _eqPaintQueued = false; paintEq(); });
 }
 
 function switchEQ(part) {
@@ -1387,10 +1332,6 @@ function formatVal(label, val) {
         if (val === 64) return '0c';
         const cents = Math.round((val - 64) * 50 / (val > 64 ? 63 : 64));
         return (cents > 0 ? '+' : '') + cents + 'c';
-    }
-    // Switch-style controls (on/off)
-    if (['PORTAMENTO','SOSTENUTO','SOFT','MONO'].includes(label)) {
-        return val >= 64 ? 'ON' : 'OFF';
     }
     return val;
 }

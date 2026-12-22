@@ -15,7 +15,7 @@ const Mixer = (() => {
 
     let tones = [], byId = new Map(), ready = false, queued = false;
     let favs = load('casioToneFavs', []), recent = load('casioToneRecent', []);
-    let cat = 'PIANO', filter = '', query = '', quick = '';
+    let cat = 'PIANO', filter = '', query = '', quick = '', tab = 'tones', more = false;
     // Mute / solo are live state: never saved, never written to eqState (the real volume is kept there).
     const muted = { U1: false, U2: false, L: false };
     let solo = '';
@@ -91,7 +91,20 @@ const Mixer = (() => {
         paint();
     }
 
+    // Tones | EQ share the space under the layers; opening one never changes the sound.
+    function showTab(t) { tab = t; paint(); }
+
     function paint() {
+        const eq = tab === 'eq';
+        $('mxPanel').className = 'mx-browser mx-' + activePart;
+        [['mxTabTones', !eq], ['mxTabEq', eq]].forEach(([id, on]) => { const b = $(id); b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+        $('mxTabEq').textContent = 'EQ · ' + activePart;
+        $('mxTones').hidden = $('mxToolTones').hidden = eq;
+        $('mxEq').hidden = $('mxToolEq').hidden = !eq;
+        $('eqMore').hidden = !more;
+        $('eqMoreBtn').setAttribute('aria-expanded', more);
+        $('eqMoreBtn').firstElementChild.textContent = more ? 'Fewer controls' : 'More controls';
+        paintEq();
         PARTS.forEach(p => {
             const card = $('card-' + p), t = currentTone[p], on = activePart === p, v = volume(p);
             card.classList.toggle('mx-armed', on);
@@ -102,9 +115,10 @@ const Mixer = (() => {
             const r = card.querySelector('input'); if (Number(r.value) !== v) r.value = v;
             r.style.setProperty('--p', (v / 1.27) + '%');
             card.querySelector('.mx-val').textContent = v;
-            [['mute', muted[p]], ['solo', solo === p]].forEach(([a, s]) => { const b = card.querySelector(`[data-act="${a}"]`); b.classList.toggle('on', s); b.setAttribute('aria-pressed', s); });
+            [['mute', muted[p]], ['solo', solo === p], ['eq', eq && on]].forEach(([a, s]) => { const b = card.querySelector(`[data-act="${a}"]`); b.classList.toggle('on', s); b.setAttribute('aria-pressed', s); });
             card.classList.toggle('mx-silent', silenced(p));
         });
+        if (eq) return; // the tone list is repainted when its tab opens
         const armed = $('mxArmed'); armed.textContent = activePart; armed.className = 'mx-' + activePart;
         $('mxList').querySelectorAll('.mx-row').forEach(row => {
             const id = Number(row.dataset.id), f = favs.includes(id), s = row.querySelector('.mx-star');
@@ -153,7 +167,7 @@ const Mixer = (() => {
             else if (act === 'solo') { solo = solo === p ? '' : p; sendVolumes(); refresh(); }
             else {
                 switchEQ(p);
-                if (act === 'eq') document.querySelector('.eq-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                if (act === 'eq') showTab('eq');
             }
         });
         PARTS.forEach(p => {
@@ -171,6 +185,10 @@ const Mixer = (() => {
                 if (filter === 'fav' && !query.trim()) renderList(); else refresh();
             } else assign(b.dataset.part || activePart, id);
         });
+        $('mxTabTones').addEventListener('click', () => showTab('tones'));
+        $('mxTabEq').addEventListener('click', () => showTab('eq'));
+        $('mxTabs').addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; showTab(tab === 'eq' ? 'tones' : 'eq'); $(tab === 'eq' ? 'mxTabEq' : 'mxTabTones').focus(); });
+        $('eqMoreBtn').addEventListener('click', () => { more = !more; paint(); });
         const clearSearch = () => { query = quick = ''; $('mxSearch').value = ''; };
         // Tapping the active quick search again goes back to the category list.
         $('mxQuick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const w = !query.trim() && quick === b.dataset.q ? '' : b.dataset.q; clearSearch(); filter = ''; quick = w; renderList(true); });
