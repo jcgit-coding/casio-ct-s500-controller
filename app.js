@@ -542,6 +542,8 @@ function initApp() {
     const urlView = new URLSearchParams(window.location.search).get('view');
     if (urlView) {
         activateView(urlView.startsWith('view-') ? urlView : `view-${urlView}`);
+    } else if (Math.min(screen.width, screen.height) < 600 && innerHeight > innerWidth) {
+        activateView('view-library'); // upright phone: song sheets, no Casio; on its side it opens the Mixer
     }
 
     document.querySelectorAll('.nav-tab').forEach(tab => {

@@ -926,9 +926,9 @@ const RepertoireSync = {
             RepertorioApp._songMeta       = meta;
             RepertorioApp._activeVersion  = file;
             RepertorioApp.setSong(meta.title, meta.artist, text, meta.original_key);
-            // Phone: the song sits below the list, so go to it
+            // Phone: go to the song (it sits below the list, or beside it when the phone is on its side)
             const view = document.getElementById('lib-chords-view');
-            if (window.innerWidth <= 768 && !view.classList.contains('fullscreen-song')) view.closest('.main-col')?.scrollIntoView({ block: 'start' });
+            if (matchMedia('(max-width: 768px), (max-height: 500px)').matches && !view.classList.contains('fullscreen-song')) view.closest('.main-col')?.scrollIntoView({ block: 'start' });
 
             // Aplicar tono del evento activo si existe
             const activeEvt = EventsMgr?.getAll?.()?.find?.(e => e.id === EventsMgr.activeEventId);
