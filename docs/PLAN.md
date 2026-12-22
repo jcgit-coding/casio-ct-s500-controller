@@ -645,7 +645,9 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
 - [x] 1. **v371: base común.** Mismos botones, colores, tamaños táctiles (≥44 px) y letra (≥12 px) en todas las pantallas; encabezado en una sola fila; estilos sin uso borrados; EQ en dos filas por debajo de 1400 px. No mueve nada de sitio ni cambia lo que se envía al Casio.
   - **22 dic, JC: "todo debe estar en inglés, por qué cambias el idioma?, además por qué me muestras tamaños de pantalla tan pequeños???"** Regla: toda la interfaz en inglés (también lo que v369 y v370 dejaron en español); no se cambia el idioma sin que lo pida. Probar y mostrar capturas a tamaño de PC (1920×1080); tableta solo como comprobación.
   - Falta: que JC lo vea en su PC y su tableta, y con el Casio conectado.
-- [ ] 2. EQ del Mixer: pestañas Tonos | EQ, capas siempre visibles, 5 controles grandes (Volumen, Brillo, Ataque, Reverb, Chorus) y "Más controles".
+- [ ] 2. EQ del Mixer: pestañas **Tones | EQ**, capas siempre visibles, 5 controles grandes (Volume, Cutoff, Attack, Reverb, Chorus) y "More controls" (Resonance, Expression, vibrato, Echo, Glide, pedales, Mod wheel).
+  - 22 dic, JC: "Haz el mockup" → hecho, interactivo y privado: https://claude.ai/artifact/DiXsfYbJM41pXSiVxabWt1. La app no se tocó. **Falta que JC lo apruebe o pida cambios antes de programarlo (v372).**
+  - Propuestas del mockup: el botón EQ de una capa abre su EQ; una marca muestra el valor propio del tono y cada control tiene "Reset to N"; no cambia ningún mensaje MIDI. Transpose, Octave, Panic, Focus y el estado MIDI quedan como están (el mockup no dibuja los tres últimos).
 - [ ] 3. Modo en vivo en tableta: escenas, capas y teclas grandes a pantalla completa.
 - [ ] 4. Library: letra y acordes cómodos en tableta.
 - [ ] 5. Presets separados de los ajustes técnicos.
