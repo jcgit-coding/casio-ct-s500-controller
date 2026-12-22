@@ -664,6 +664,16 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
 - **22 dic, JC: "para el telefono la usaría sin conexión midi para las notas, pero si lo uso para midi me toca rotar la pantalla porque no tengo soporte para telefono, además rotado me permite un mejor ux"** → **v380**: teléfono vertical abre en Library (primera pestaña); rotado abre en el Mixer, con U1, U2 y L a la izquierda y tonos/EQ a la derecha en una sola pantalla; en Virtual las teclas quedan primero; Library con lista y canción lado a lado. Probado en teléfonos simulados (800×330, 915×412, 667×375, 390×844); PC y tableta sin cambios. Falta: teléfono real con el Casio.
 - [x] 3. Tableta: ajustar **dimensiones y distribución de las pantallas que ya existen**. **22 dic, JC: "live modo???, solo era ajustar las dimensiones y distribuciones de lo que se tenía, reemplazase a focus?, estoy confundido"** → el mockup de "Live mode" queda **descartado** (no hacer pantalla nueva; Focus se queda como está). **v381**, solo CSS y sin cambiar funciones: Mixer, Virtual, Arranger, Library y Trainer caben enteros en 1280×776 y en vertical (solo se desplazan las listas); Harmony muestra los acordes y su teclado lado a lado, el texto de abajo todavía se desplaza; letra de Library a 16 px. Aplica de 1001 a 1400 px de ancho (también laptops); PC 1920 y teléfono sin cambios. Falta: verlo en la tableta de JC. Presets se deja para el paso 5.
 - [ ] 3b. Focus: **22 dic, JC (sobre el mockup descartado): "aunque mira que nos sirve para focus"** → llevar a Focus lo útil de https://claude.ai/artifact/RQipoiGhBxh3bnnFXEw8Pb. Propuesta, **sin aprobar**: Focus abre igual que hoy (solo la canción) y suma dos botones que abren y cierran un panel: *Songs* (canciones del evento, a la izquierda) y *Mixer* (volumen y Mute de U1/U2/L, transpose, octava y Panic, a la derecha). Fuera: teclas en pantalla y sonido por canción.
+  - **22 dic, JC: "revisa a detalle"** → revisado Focus v381 a 1280×776 con el evento "Domingo 8 nov" (sin cambiar la app). Fallos, **sin arreglar**:
+    1. Al pasar de canción no vuelve arriba: tras bajar 565 px, la siguiente abrió en 565.
+    2. Prev/Next no hacen nada ni avisan si no hay evento activo o la canción no es del evento.
+    3. Tocar Next rápido varias veces solo avanza una (`_navSong` parte de la canción ya cargada).
+    4. El cambio de Song transpose se pierde al cambiar de canción (+6 vuelve al +5 del evento).
+    5. No se ve el título ni en qué canción del evento va.
+    6. Botones de arriba de 33 px de alto (mínimo acordado 44); Prev tapa texto.
+    7. YT Play sin video abre la barra de YouTube detrás de Focus: parece que no hace nada (visto en el código).
+    8. La app no pide mantener la pantalla encendida (no hay `wakeLock`).
+  - Espacio: la canción típica mide 51 caracteres de ancho y el 90 % hasta 70; a 1280 px sobra más de la mitad, caben los paneles sin tapar la letra.
 - [ ] 4. Library: letra y acordes cómodos en tableta.
 - [ ] 5. Presets separados de los ajustes técnicos.
 - [ ] 6. Arranger, Harmony y Trainer: revisar si basta con la base común.
