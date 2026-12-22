@@ -140,7 +140,10 @@ const Mixer = (() => {
         $('mxEq').hidden = $('mxToolEq').hidden = !eq;
         $('eqMore').hidden = !more;
         $('eqMoreBtn').setAttribute('aria-expanded', more);
-        $('eqMoreBtn').firstElementChild.textContent = more ? 'Fewer controls' : 'More controls';
+        $('mxEq').classList.toggle('eq-open', more);
+        // Where both groups do not fit, the second one takes the place of the first (style.css, eq-swap).
+        $('eqMoreBtn').innerHTML = !more ? '<b>More controls</b><span>Resonance, expression, vibrato, echo, glide, pedals</span>'
+            : '<b class="eq-both">Fewer controls</b><b class="eq-swap">Main controls</b><span class="eq-swap">Volume, cutoff, attack, reverb, chorus</span>';
         paintEq();
         PARTS.forEach(p => {
             const next = coming?.part === p ? coming : null;

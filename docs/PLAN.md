@@ -688,5 +688,6 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
   - Leer no pide clave; compartir pide el token de GitHub de Presets en ese equipo. Los eventos que solo existían en un equipo no se suben solos: "Only on this device" + *Share with my devices*.
   - Probado con GitHub simulado y dos equipos (21 pruebas). **Falta:** el primer guardado real con el token de JC.
   - **Ojo al hacer push desde el PC:** la app ahora crea commits `chore(events)` en main; hacer `git fetch` antes y no editar `library/events.json` a mano con una copia vieja.
+- [x] 4e. **22 dic, JC: "revisa esos eq, no se ven completos todos"** → **HECHO en v389**: el EQ del Mixer ocupa justo el alto que queda (`@container eq` en style.css) y las barras se lo reparten. Donde no caben los dos grupos, *More controls* muestra el segundo en lugar del primero y *Main controls* vuelve. Medido en 15 tamaños; en teléfono se sigue bajando para ver todo.
 - [ ] 5. Presets separados de los ajustes técnicos.
 - [ ] 6. Arranger, Harmony y Trainer: revisar si basta con la base común.

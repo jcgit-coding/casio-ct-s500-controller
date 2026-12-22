@@ -1229,8 +1229,6 @@ select.search-input { font-size: 14px; font-weight: 600; }
     #mxPanel .mx-main { min-height: 0; display: flex; flex-direction: column; }
     #mxPanel .mx-hint { flex: none; font-size: 13px; margin-bottom: 4px; }
     #mxPanel .mx-list { flex: 1; min-height: 0; max-height: none; }
-    #mxPanel .eq-big { padding: 10px 8px 6px; gap: 6px; }
-    #mxPanel .eq-v { height: clamp(110px, calc(100dvh - 618px), 460px); }
 
     /* Virtual: the keys take the height that is left */
     .mx.vk { gap: 10px; }
@@ -1345,7 +1343,7 @@ select.search-input { font-size: 14px; font-weight: 600; }
     #mxPanel .mx-tabs button { min-width: 58px; padding: 0 8px; font-size: 14px; }
     #mxPanel .mx-tool { flex: 1 1 0; flex-wrap: nowrap; gap: 6px; }
     #mxPanel .mx-tool-eq { overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
-    #mxPanel .mx-tool-eq > * { flex: none; }
+    #mxPanel .mx-tool-eq > button { flex: none; }
     #mxPanel .mx-tool button { padding: 0 8px; font-size: 13px; }
     #mxPanel .mx-bar input { flex: 1 1 60px; padding: 0 8px; }
     #mxPanel .mx-quick { flex-wrap: nowrap; overflow-x: auto; margin-bottom: 6px; scrollbar-width: none; }
@@ -1359,8 +1357,18 @@ select.search-input { font-size: 14px; font-weight: 600; }
     #mxPanel .eq-big h3 { font-size: 13px; }
     #mxPanel .eq-big output { font-size: 18px; }
     #mxPanel .eq-big p { display: none; }
-    #mxPanel .eq-v { width: min(52px, 80%); height: clamp(80px, calc(100dvh - 252px), 160px); }
-    #mxPanel .eq-back { min-height: 36px; font-size: 12px; }
+    #mxPanel .eq-v { width: min(52px, 80%); height: clamp(60px, calc(100dvh - 274px), 160px); }
+    #mxPanel .eq-back { min-height: 36px; font-size: 12px; white-space: nowrap; text-transform: capitalize; }
+    #mxPanel .eq-back span { display: none; }
+    #mxPanel .eq-more-btn { margin-top: 6px; }
+    #mxPanel .mx-tool-eq label { flex: 1 1 0; min-width: 0; font-size: 0; }
+    #mxPanel .mx-tool-eq select { width: 100%; min-width: 0; padding-left: 6px; font-size: 13px; }
+    #mxEq.eq-open .eq-main, #mxEq.eq-open .eq-both { display: none; }
+    #mxEq.eq-open .eq-swap { display: inline; }
+    #mxEq.eq-open .eq-more-btn { margin-top: 0; }
+    .eq-more { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+    .eq-more section { padding: 8px; }
+    .eq-more h3 { font-size: 14px; }
 
     /* Virtual: the keys first, the rest of the panel below */
     .vk-top { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; order: -2; }
@@ -1504,3 +1512,57 @@ body:has(.fullscreen-song) { --fo-t: 60px; --fo-b: 60px; --fo-l: 0px; --fo-r: 0p
 .lib-add-end { flex: none; display: flex; justify-content: space-between; gap: 10px; padding-top: 12px; }
 #lib-evt-sync { flex: none; min-height: 44px; margin: -6px 0; padding: 4px; text-align: left; font-size: 13px; font-weight: 600; line-height: 1.25; background: none; color: var(--text-muted); }
 #lib-evt-sync.warn { color: var(--warn); }
+
+/* ── EQ ── every control whole on screen: the panel takes the height that is left and the bars share it.
+   Where the two groups do not fit together, "More controls" shows the second one in place of the first. */
+.eq-swap { display: none; }
+@media (min-width: 769px) and (min-height: 501px) {
+    #view-mixer.active:has(#mxEq:not([hidden])) { display: flex; flex-direction: column; height: max(520px, calc(100dvh - 97px)); }
+    #view-mixer.active:has(#mxEq:not([hidden])) > .sub-header, #view-mixer:has(#mxEq:not([hidden])) #mxLayers { flex: none; }
+    #view-mixer:has(#mxEq:not([hidden])) .mx { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    #mxPanel:has(#mxEq:not([hidden])) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    #mxPanel:has(#mxEq:not([hidden])) .mx-bar { flex: none; }
+    #mxEq { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; container: eq / size; }
+    .eq-main { flex: 1 1 0; min-height: 0; max-height: 640px; grid-template-rows: minmax(0, 1fr); }
+    .eq-big { min-height: 0; grid-template-rows: auto auto minmax(60px, 1fr) auto auto; padding: 10px 8px 6px; gap: 6px; }
+    .eq-v { height: auto; align-self: stretch; }
+    #mxEq .eq-more-btn, .eq-more { flex: none; }
+}
+@container eq (max-height: 380px) {
+    .eq-big { grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(60px, 1fr) auto; column-gap: 10px; align-items: center; }
+    .eq-big h3 { justify-self: end; font-size: 16px; }
+    .eq-big output { justify-self: start; font-size: 22px; }
+    .eq-v, .eq-back { grid-column: 1 / -1; }
+    .eq-big p { display: none; }
+}
+@container eq (max-height: 272px) {
+    #mxEq .eq-more-btn, .eq-more { margin-top: 6px; }
+    .eq-more section { padding: 4px 14px; }
+    .eq-more h3 { margin-bottom: 0; }
+}
+@container eq (min-width: 900px) { .eq-more { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container eq (max-width: 899px) { .eq-more { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container eq (max-width: 1559px) {
+    .eq-row:not(.eq-row-sw) { position: relative; grid-template-columns: minmax(0, 1fr) auto; align-items: start; min-height: 48px; }
+    .eq-row:not(.eq-row-sw) .eq-name,     .eq-row:not(.eq-row-sw) output { grid-row: 1; pointer-events: none; }
+    .eq-row input[type="range"] { position: absolute; inset: 0; width: 100%; height: 48px; padding-top: 18px; }
+    .eq-row { min-height: 48px; }
+    .eq-row small { display: none; }
+}
+@container eq (min-width: 1100px) and (max-width: 1559px) and (min-height: 330px) {
+    .eq-row, .eq-row:not(.eq-row-sw) { min-height: 64px; }
+    .eq-row small { display: block; }
+    .eq-row:not(.eq-row-sw) small { white-space: nowrap; } /* one line: the bar is right below */
+    .eq-row input[type="range"] { height: 64px; padding-top: 38px; }
+}
+@container eq (max-height: 539px) or ((max-width: 899px) and (max-height: 679px)) {
+    .eq-open .eq-main, .eq-open .eq-both { display: none; }
+    .eq-open .eq-swap { display: inline; }
+}
+@media (max-height: 500px), (max-width: 768px) {
+    .eq-row:not(.eq-row-sw) { position: relative; grid-template-columns: minmax(0, 1fr) auto; align-items: start; min-height: 48px; }
+    .eq-row:not(.eq-row-sw) .eq-name,     .eq-row:not(.eq-row-sw) output { grid-row: 1; pointer-events: none; }
+    .eq-row input[type="range"] { position: absolute; inset: 0; width: 100%; height: 48px; padding-top: 18px; }
+    .eq-row { min-height: 48px; }
+    .eq-row small { display: none; }
+}

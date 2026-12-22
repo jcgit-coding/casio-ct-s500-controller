@@ -1278,7 +1278,7 @@ function paintEq() {
         const def = toneDefault(activePart, ctrl);
         box.style.setProperty('--d', pc(def));
         back.disabled = v === def;
-        back.innerText = v === def ? 'Tone default' : 'Reset to ' + def;
+        back.innerHTML = v === def ? '<span>Tone </span>default' : 'Reset <span>to </span>' + def;
     }));
     EQ_CONTROLS.forEach(ctrl => eqDom(ctrl.cc).switches.forEach(b => b.setAttribute('aria-pressed', b.classList.contains('sus-on'))));
 }
