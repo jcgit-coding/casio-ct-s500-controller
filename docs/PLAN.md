@@ -677,6 +677,7 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
   - **22 dic, JC: "Sí, todo"** → **HECHO en v382** (`focus.js`, nuevo): los ocho fallos arreglados y los dos paneles, *Songs* y *Mixer*, que se abren y cierran. Desde 1200 px caben los dos junto a la letra; de 1000 a 1199 uno a la vez; más pequeño, uno a la vez encima de la letra. El transpose de cada canción se recuerda mientras la app está abierta y no cambia el evento guardado. El tamaño de letra se recuerda en el equipo.
     - Probado en navegador a 1920×1080, 1366×650, 1280×776, 1024×1608, 1024×744, 800×330, 667×375, 390×844 y 360×740. Falta: tableta y teléfono reales con el Casio.
     - Anotado, sin arreglar (ya estaba antes): en teléfonos de 360 px de ancho, Library se sale 16 px a la derecha.
+- [x] 3c. **22 dic, JC: "puedes deshabilitar reiniciar la app con scroll [...] que eso lo haga solo update si hay versiones nuevas reset app si no hay versiones nuevas"** → **HECHO en v383**: deslizar hacia abajo ya no recarga; el botón junto a la versión dice *Update to vN* si hay versión nueva y *Reset app* si no (recarga la misma, también sin internet). Se mantiene la actualización sola al abrir. Falta probar el gesto en la tableta real.
 - [ ] 4. Library: letra y acordes cómodos en tableta.
 - [ ] 5. Presets separados de los ajustes técnicos.
 - [ ] 6. Arranger, Harmony y Trainer: revisar si basta con la base común.

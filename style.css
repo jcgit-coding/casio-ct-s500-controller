@@ -1136,6 +1136,7 @@ button {
 :root { color-scheme: dark; }
 [data-theme="light"] { color-scheme: light; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+html, body { overscroll-behavior-y: none; } /* pulling down never reloads the app; the button by the version does */
 html { touch-action: manipulation; } /* no double-tap zoom while playing; pinch still works */
 body { font-size: 14px; line-height: 1.4; }
 

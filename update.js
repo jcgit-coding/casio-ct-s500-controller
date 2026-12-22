@@ -2,6 +2,7 @@
 //  APP UPDATE (v376): compares this page's version (V, in index.html) with the published one.
 //  Just opened and untouched: reloads by itself. Already in use: only lights up the Update button,
 //  so a push never reloads the app in the middle of a song.
+//  With no new version the button is Reset app: it reloads this one (v383, replaces pulling down to refresh).
 // ======================================================================
 const AppUpdate = (() => {
     const num = v => Number(String(v).replace(/\D/g, ''));
@@ -12,7 +13,8 @@ const AppUpdate = (() => {
     const isNew = () => num(latest) > num(V);
     function paint(msg) {
         clearTimeout(timer);
-        btn.textContent = msg || (isNew() ? 'Update to ' + latest : 'Update');
+        btn.textContent = msg || (isNew() ? 'Update to ' + latest : 'Reset app');
+        btn.title = isNew() ? 'Load the new version' : 'Restart the app. If there is a new version, it loads that one';
         btn.classList.toggle('btn-primary', !msg && isNew());
         if (msg) timer = setTimeout(paint, 2500);
     }
@@ -26,7 +28,7 @@ const AppUpdate = (() => {
     // Resolves to false when the published version could not be read.
     async function check() {
         try {
-            const r = await fetch(location.pathname + '?u=' + Date.now(), { cache: 'no-store' });
+            const r = await fetch(location.pathname + '?u=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(4000) });
             const m = r.ok && (await r.text()).match(/var V='(v\d+)'/);
             if (!m) return false;
             latest = m[1];
@@ -43,11 +45,8 @@ const AppUpdate = (() => {
         paint();
     }
     btn.addEventListener('click', async () => {
-        if (isNew()) return reload();
-        paint('Checking…');
-        const ok = await check();
-        if (ok && isNew()) return reload();
-        paint(ok ? 'Up to date' : 'No connection');
+        if (!isNew()) { paint('Checking…'); await check(); }
+        reload(); // the new version if there is one, this same one if not (also without internet)
     });
     document.addEventListener('visibilitychange', auto);
     setInterval(auto, 5 * 60 * 1000);
