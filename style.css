@@ -1258,6 +1258,91 @@ select.search-input { font-size: 14px; font-weight: 600; }
 @media (max-width: 1360px) { .nav-tab .material-symbols-outlined { display: none; } }
 @media (max-width: 1100px) { .nav-tab { padding: 0 11px; } header h1 .dim { display: none; } }
 
+#appInfo { display: contents; }
+
+/* ── TABLET AND LAPTOP ── every view fits the window and only the lists scroll */
+@media (min-width: 1001px) and (max-width: 1400px) and (min-height: 600px) {
+    .main-console { padding-bottom: 12px; }
+    .app-view { --fit: calc(100dvh - 94px); }
+
+    /* Mixer */
+    #view-mixer.active { height: var(--fit); gap: 10px; }
+    #view-mixer > .sub-header { flex: none; }
+    #view-mixer .mx { flex: 1; min-height: 0; gap: 10px; }
+    #mxLayers { flex: none; }
+    #mxLayers .mx-layer { padding: 10px 12px; }
+    #mxPanel { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 10px 14px; }
+    #mxPanel .mx-bar { flex: none; margin-bottom: 8px; }
+    #mxTones { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    #mxEq { flex: 1; min-height: 0; overflow: auto; }
+    #mxPanel .mx-quick { flex: none; gap: 4px; margin-bottom: 8px; }
+    #mxPanel .mx-quick button { flex: 1 1 auto; padding: 0 5px; font-size: 13px; }
+    #mxPanel .mx-body { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+    #mxPanel .mx-cats { max-height: none; }
+    #mxPanel .mx-main { min-height: 0; display: flex; flex-direction: column; }
+    #mxPanel .mx-hint { flex: none; font-size: 13px; margin-bottom: 4px; }
+    #mxPanel .mx-list { flex: 1; min-height: 0; max-height: none; }
+    #mxPanel .eq-big { padding: 10px 8px 6px; gap: 6px; }
+    #mxPanel .eq-v { height: clamp(110px, calc(100dvh - 618px), 460px); }
+
+    /* Virtual: the keys take the height that is left */
+    .mx.vk { gap: 10px; }
+    .vk-body { padding: 12px 16px; }
+    .vk-btns { grid-template-columns: repeat(4, auto); }
+    .vk-panel { flex-wrap: nowrap; gap: 16px; margin-bottom: 10px; }
+    .vk-lcd { flex-basis: 160px; }
+    .vk-keys { height: clamp(170px, calc(100dvh - 552px), 420px); }
+
+    /* Harmony: the chord buttons and the keyboard they light up, side by side */
+    .harmony-grid { padding-bottom: 0; margin-bottom: 12px !important; }
+    .harmony-grid > div { flex: 1 1 0 !important; width: auto !important; min-width: 128px !important; }
+    #view-harmony .panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; align-content: start; }
+    #view-harmony .panel > :first-child { grid-column: 1 / -1; margin-bottom: 12px !important; }
+    #harm-chords-container { grid-column: 1 / -1; }
+    #harm-bottom-section { display: contents !important; }
+    #harm-all-chords { margin-bottom: 12px !important; }
+    #harm-master-keyboard { padding: 12px !important; min-width: 0 !important; margin-bottom: 12px; }
+    #harm-mode-info { grid-column: 1 / -1; padding: 14px !important; }
+
+    /* Arranger: transport and accompaniment side by side, the rhythm list below */
+    #view-arranger.active { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(280px, 1fr); gap: 10px; min-height: var(--fit); }
+    #view-arranger > .panel { padding: 12px 14px; }
+    #view-arranger > .panel:first-child, #view-arranger > .panel:last-child { grid-column: 1 / -1; }
+    #view-arranger > .panel:last-child { display: flex; flex-direction: column; min-height: 0; }
+    #view-arranger .rhythm-list-wrap { flex: 1 1 120px; min-height: 120px; height: 0; max-height: none; }
+    #view-arranger > .panel:nth-child(2) { display: flex; flex-direction: column; }
+    #view-arranger .arranger-transport { flex: 1; }
+    #view-arranger .panel-title { margin-bottom: 8px; }
+    #view-arranger > .panel:nth-child(3) > div:last-child { gap: 8px !important; }
+    #view-arranger > .panel:nth-child(3) > div:last-child > div { padding: 8px 12px !important; }
+    #view-arranger > .panel:nth-child(3) > div:last-child > div > div:first-child { margin-bottom: 2px !important; }
+    #activeRhythmHUD { padding: 6px 14px !important; margin-bottom: 10px !important; }
+
+    /* Library and Trainer: list and song share the window height */
+    #view-library .app-layout-split { height: var(--fit); flex-wrap: nowrap; gap: 12px; }
+    #view-trainer.active { height: var(--fit); gap: 12px; }
+    #view-trainer .app-layout-split { flex: 1; min-height: 0; flex-wrap: nowrap; gap: 12px; }
+    #view-library .sidebar-col, #view-trainer .sidebar-col { flex: 0 0 34%; min-height: 0; }
+    #view-library .sidebar-col > .panel, #view-trainer .sidebar-col > .panel, #lib-subpanel-songs { min-height: 0; }
+    #cloud-song-list-container, #trainer-song-list-container { flex: 1 1 0 !important; min-height: 0 !important; max-height: none !important; }
+    #view-library .main-col, #view-trainer .main-col { flex: 1 1 0; min-width: 0; min-height: 0; }
+    #lib-chords-view:not(.fullscreen-song) { flex: 1 1 0; height: auto; min-height: 0; font-size: 16px; }
+    #view-trainer .piano-roll-container { flex: 1 1 0; height: auto !important; min-height: 0 !important; }
+    div:has(> #lib-btn-yt) { flex-wrap: wrap; }
+}
+@media (min-width: 1001px) and (max-width: 1199px) and (min-height: 600px) {
+    #mxPanel .mx-quick { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); }
+    .vk-panel { flex-wrap: wrap; gap: 10px 16px; }
+    .vk-btns { flex: 1 0 100%; grid-template-columns: repeat(8, auto); }
+    .vk-btns > * { padding: 0 8px !important; }
+    .vk-keys { height: clamp(140px, calc(100dvh - 612px), 420px); }
+}
+@media (min-width: 1200px) and (max-width: 1400px) and (min-height: 600px) {
+    /* one row of controls: version and Update go to the free corner of the header */
+    #view-mixer > .sub-header { flex-wrap: nowrap !important; }
+    #appInfo { display: flex; align-items: center; gap: 10px; position: absolute; top: 10px; right: 16px; z-index: 5; }
+}
+
 /* ── PHONE ── upright = song sheets (Library first); on its side = controlling the Casio, everything on one screen */
 @media (max-width: 768px) and (min-height: 501px) {
     .nav-tab[data-target="view-library"] { order: -1; }
