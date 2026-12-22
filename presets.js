@@ -84,7 +84,7 @@ async function _syncPushOnce(retried = false) {
         }
         const data = await res.json();
         ghFileSha = data.content.sha;
-        updateSyncStatus('✔ Guardado en GitHub');
+        updateSyncStatus('✔ Saved to GitHub');
     } catch(e) {
         console.error('syncPush:', e);
         updateSyncStatus('Error: ' + e.message);
@@ -101,7 +101,7 @@ async function autoSyncInit() {
     }
     // Show token status in UI
     const tokenEl = document.getElementById('syncTokenDisplay');
-    if (tokenEl) tokenEl.innerText = ghToken() ? '✔ Token configurado' : 'No token (read only)';
+    if (tokenEl) tokenEl.innerText = ghToken() ? '✔ Token configured' : 'No token (read only)';
 }
 
 function initPresets() {
@@ -162,14 +162,14 @@ function initPresets() {
             localStorage.setItem('casioGhToken', trimmed);
             localStorage.setItem('github_pat', trimmed); // legacy key used by library.js, kept in sync (R4)
             const tokenEl = document.getElementById('syncTokenDisplay');
-            if (tokenEl) tokenEl.innerText = '✔ Token configurado';
+            if (tokenEl) tokenEl.innerText = '✔ Token configured';
             await syncPush();
         } else {
             localStorage.removeItem('casioGhToken');
             localStorage.removeItem('github_pat');
             const tokenEl = document.getElementById('syncTokenDisplay');
             if (tokenEl) tokenEl.innerText = 'No token (read only)';
-            updateSyncStatus('Token eliminado');
+            updateSyncStatus('Token removed');
         }
     });
 

@@ -71,14 +71,14 @@ const Mixer = (() => {
 
     function renderList(top) {
         const rows = visible(), showCat = !!query.trim() || !!filter || !cat;
-        const empty = query.trim() ? 'Ningún tono coincide. Prueba otra palabra.'
-            : filter === 'fav' ? 'Aún no tienes favoritos. Toca la estrella de un tono para guardarlo.'
-            : 'Aún no hay tonos recientes. Aparecerán aquí cuando cambies de tono.';
-        $('mxCount').textContent = rows.length + (rows.length === 1 ? ' tono' : ' tonos');
+        const empty = query.trim() ? 'No tones match. Try another word.'
+            : filter === 'fav' ? 'No favorites yet. Tap the star on a tone to save it.'
+            : 'No recent tones yet. They will appear here when you change tones.';
+        $('mxCount').textContent = rows.length + (rows.length === 1 ? ' tone' : ' tones');
         $('mxList').innerHTML = rows.map(t => `<div class="mx-row" data-id="${t.id}">
-            <button type="button" class="mx-star" data-fav aria-label="Favorito: ${esc(t.name)}"><span class="material-symbols-outlined" aria-hidden="true">star</span></button>
+            <button type="button" class="mx-star" data-fav aria-label="Favorite: ${esc(t.name)}"><span class="material-symbols-outlined" aria-hidden="true">star</span></button>
             <button type="button" class="mx-name" data-load><span class="mx-num">${t.id}</span> ${esc(t.name)}${showCat ? `<small>${esc(t.category)}</small>` : ''}</button>
-            ${PARTS.map(p => `<button type="button" class="mx-as mx-${p}" data-part="${p}" aria-label="Cargar ${esc(t.name)} en ${p}">${p}</button>`).join('')}
+            ${PARTS.map(p => `<button type="button" class="mx-as mx-${p}" data-part="${p}" aria-label="Load ${esc(t.name)} on ${p}">${p}</button>`).join('')}
         </div>`).join('') || `<p class="mx-empty">${empty}</p>`;
         if (top) $('mxList').scrollTop = 0;
         paint();
@@ -122,12 +122,12 @@ const Mixer = (() => {
         const counts = new Map();
         tones.forEach(t => counts.set(t.category, (counts.get(t.category) || 0) + 1));
         $('mxLayers').innerHTML = PARTS.map(p => `<div class="mx-layer mx-${p}" id="card-${p}" data-part="${p}">
-            <div class="mx-head"><button type="button" class="mx-badge" data-act="arm" aria-label="Elegir tonos para ${p}">${p}</button>
+            <div class="mx-head"><button type="button" class="mx-badge" data-act="arm" aria-label="Choose tones for ${p}">${p}</button>
             <div class="mx-title"><div class="mx-tone"></div><div class="mx-cat"></div></div></div>
-            <div class="mx-ctl"><label class="mx-vol">Vol <input type="range" id="mxVol-${p}" min="0" max="127" aria-label="Volumen ${p}"><b class="mx-val"></b></label>
-            <div class="mx-btns"><button type="button" data-act="prev" aria-label="Tono anterior en ${p}"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button><button type="button" data-act="next" aria-label="Tono siguiente en ${p}"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button><button type="button" data-act="mute">Mute</button><button type="button" data-act="solo">Solo</button><button type="button" data-act="eq">EQ</button></div></div>
+            <div class="mx-ctl"><label class="mx-vol">Vol <input type="range" id="mxVol-${p}" min="0" max="127" aria-label="${p} volume"><b class="mx-val"></b></label>
+            <div class="mx-btns"><button type="button" data-act="prev" aria-label="Previous tone on ${p}"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button><button type="button" data-act="next" aria-label="Next tone on ${p}"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button><button type="button" data-act="mute">Mute</button><button type="button" data-act="solo">Solo</button><button type="button" data-act="eq">EQ</button></div></div>
         </div>`).join('');
-        $('mxCats').innerHTML = [['', 'Todos', tones.length], ...[...counts].map(([c, n]) => [c, c, n])]
+        $('mxCats').innerHTML = [['', 'All', tones.length], ...[...counts].map(([c, n]) => [c, c, n])]
             .map(([k, l, n]) => `<button type="button" data-cat="${esc(k)}"><span>${esc(l)}</span><span>${n}</span></button>`).join('');
 
         $('mxLayers').addEventListener('click', e => {

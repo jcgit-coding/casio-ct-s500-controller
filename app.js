@@ -253,7 +253,7 @@ function initMIDI() {
 
     function onError(err) {
         console.error('[MIDI] error:', err.name, err.message);
-        setStatus("MIDI blocked: Click 'Reconnect' or grant permissions in Chrome", false);
+        setStatus("MIDI blocked: tap to retry", false);
         const warn = document.getElementById('midiPermissionWarn');
         if (warn) warn.style.display = 'block';
     }
@@ -605,7 +605,7 @@ function initApp() {
     if (btnBypass) {
         const paintBypass = () => {
             btnBypass.classList.toggle('btn-primary', eqBypass);
-            btnBypass.textContent = eqBypass ? 'BYPASS: ON' : 'BYPASS EQ';
+            btnBypass.textContent = eqBypass ? 'Bypass: on' : 'Bypass EQ';
         };
         paintBypass();
         btnBypass.addEventListener('click', () => {
@@ -963,11 +963,11 @@ function initArranger() {
     document.getElementById('chkMidiClock')?.addEventListener('change', e => {
         if (e.target.checked) {
             startClock();
-            setClockBadge(isPlaying ? 'CLOCK: RUNNING (PLAY)' : 'CLOCK: RUNNING (FREE)');
+            setClockBadge(isPlaying ? 'Clock: playing' : 'Clock: tempo only');
         } else {
             if (!isPlaying) {
                 stopClock();
-                setClockBadge('CLOCK: STANDBY');
+                setClockBadge('Clock: standby');
             }
         }
     });
@@ -981,20 +981,20 @@ function initArranger() {
             startClock();
             midiOutput.send([0xFA]); // Start
             btnSS.querySelector('.icon').innerHTML = '<span class="material-symbols-outlined">stop</span>';
-            btnSS.querySelector('.text').innerText = 'STOP';
+            btnSS.querySelector('.text').innerText = 'Stop';
             btnSS.classList.add('btn-stop');
             btnSS.classList.remove('btn-start');
-            setClockBadge('CLOCK: RUNNING (PLAY)');
+            setClockBadge('Clock: playing');
         } else {
             if (!document.getElementById('chkMidiClock')?.checked) {
                 stopClock();
-                setClockBadge('CLOCK: STOPPED');
+                setClockBadge('Clock: stopped');
             } else {
-                setClockBadge('CLOCK: RUNNING (FREE)');
+                setClockBadge('Clock: tempo only');
             }
             midiOutput.send([0xFC]); // Stop
             btnSS.querySelector('.icon').innerHTML = '<span class="material-symbols-outlined">play_arrow</span>';
-            btnSS.querySelector('.text').innerText = 'START / STOP';
+            btnSS.querySelector('.text').innerText = 'Start / Stop';
             btnSS.classList.remove('btn-stop');
             btnSS.classList.add('btn-start');
         }
@@ -1005,7 +1005,7 @@ function initArranger() {
         if (!midiOutput) return;
         midiOutput.send([0xFA]); // Synchro Start
         startClock();
-        setClockBadge('CLOCK: ARMED (SYNC)');
+        setClockBadge('Clock: ready to sync');
     });
 
     // ── ACCOMPANIMENT MULTI-CHANNEL MIXER ───────────────────────
@@ -1036,7 +1036,7 @@ function initArranger() {
             if (accompMute[groupKey]) {
                 accompMute[groupKey] = false;
                 muteBtn?.classList.remove('muted');
-                if (muteBtn) muteBtn.innerText = 'MUTE';
+                if (muteBtn) muteBtn.innerText = 'Mute';
             }
             sendAccompanimentCC(ACCOMP_CHANNELS[groupKey], v);
         });
@@ -1048,14 +1048,14 @@ function initArranger() {
                 slider.value = 0;
                 if (valSpan) valSpan.innerText = 0;
                 muteBtn.classList.add('muted');
-                muteBtn.innerText = 'MUTED';
+                muteBtn.innerText = 'Muted';
                 sendAccompanimentCC(ACCOMP_CHANNELS[groupKey], 0);
             } else {
                 const restored = savedVol[groupKey] || 100;
                 slider.value = restored;
                 if (valSpan) valSpan.innerText = restored;
                 muteBtn.classList.remove('muted');
-                muteBtn.innerText = 'MUTE';
+                muteBtn.innerText = 'Mute';
                 sendAccompanimentCC(ACCOMP_CHANNELS[groupKey], restored);
             }
         });
@@ -1080,7 +1080,7 @@ function initArranger() {
 
         const dialTipEl = document.getElementById('activeRhythmDialTip');
         if (dialTipEl) {
-            dialTipEl.innerHTML = `👉 Pon en la rueda del Casio: <span style="font-size:15px; background:rgba(0,0,0,0.3); padding:2px 6px; border-radius:4px; border:1px solid var(--accent);">${String(r.id).padStart(3, '0')}</span>`;
+            dialTipEl.innerHTML = `Set on the Casio dial: <span style="font-size:15px; background:var(--input-bg); padding:2px 6px; border-radius:4px; border:1px solid var(--accent);">${String(r.id).padStart(3, '0')}</span>`;
         }
 
         const sugVal = document.getElementById('suggestedBpmVal');
@@ -1261,7 +1261,7 @@ let spessaSynth = null;
 
 async function sf2Init(source, name) {
     const statusEl = document.getElementById('sf2-status');
-    if (statusEl) statusEl.innerHTML = '<span style="color:var(--accent);">Cargando sonido del PC…</span>';
+    if (statusEl) statusEl.innerHTML = '<span style="color:var(--accent);">Loading PC sound…</span>';
     try {
         // Local bundle on purpose: the CDN build pulled the latest spessasynth_core and broke the synth (v368).
         const { WorkletSynthesizer } = await import('./spessasynth_lib.min.js');
@@ -1334,13 +1334,13 @@ async function sf2Init(source, name) {
         if (statusEl) {
             statusEl.dataset.sf2loaded = '1';
             const sp = document.createElement('span'); sp.style.color = 'var(--l)';
-            sp.textContent = 'Listo: ' + (name || 'soundfont.sf2'); // textContent avoids XSS from user filename
+            sp.textContent = 'Ready: ' + (name || 'soundfont.sf2'); // textContent avoids XSS from user filename
             statusEl.innerHTML = ''; statusEl.appendChild(sp);
         }
         return true;
     } catch(err) {
         console.error('SF2 init error:', err);
-        if (statusEl) statusEl.innerHTML = '<span style="color:var(--text-muted);">No se pudo cargar el sonido del PC</span>';
+        if (statusEl) statusEl.innerHTML = '<span style="color:var(--text-muted);">Could not load the PC sound</span>';
         return false;
     }
 }
@@ -1351,7 +1351,7 @@ async function sf2Init(source, name) {
     const cached = await sf2LoadCache();
     if (cached && await sf2Init(cached.buffer, cached.name)) return;
     try {
-        if (statusEl) statusEl.innerHTML = '<span style="color:var(--accent);">Descargando sonido del PC…</span>';
+        if (statusEl) statusEl.innerHTML = '<span style="color:var(--accent);">Downloading PC sound…</span>';
         const res = await fetch('./soundfont.sf2');
         if (!res.ok) throw new Error('SF2 fetch failed: ' + res.status);
         const buffer = await res.arrayBuffer();
@@ -1359,7 +1359,7 @@ async function sf2Init(source, name) {
         await sf2Init(buffer, 'soundfont.sf2');
         return;
     } catch(err) { console.error('SF2 load error:', err); }
-    if (statusEl && !statusEl.dataset.sf2loaded) statusEl.innerHTML = '<span style="color:var(--text-muted);">No se pudo cargar el sonido del PC</span>';
+    if (statusEl && !statusEl.dataset.sf2loaded) statusEl.innerHTML = '<span style="color:var(--text-muted);">Could not load the PC sound</span>';
 })();
 
 document.getElementById('sf2-file')?.addEventListener('change', async e => {

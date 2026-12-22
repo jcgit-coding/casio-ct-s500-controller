@@ -122,7 +122,7 @@
             'background:#15181d;color:#fff;border:1px solid var(--accent);box-shadow:0 8px 24px rgba(0,0,0,0.5);font-family:sans-serif;';
         // name y labels salen de tablas fijas, no del texto de la canción
         pop.innerHTML = `<div style="font-size:14px;font-weight:800;text-align:center;margin-bottom:6px;">${chord.name}` +
-            (chord.exact ? '' : ' <span style="font-weight:400;font-size:11px;opacity:0.7;">(base triad only)</span>') +
+            (chord.exact ? '' : ' <span style="font-weight:400;font-size:12px;opacity:0.7;">(base triad only)</span>') +
             `</div>${keyboardSVG(chord.notes, 280)}`;
         // En pantalla completa solo se ve lo que está dentro del elemento en pantalla completa
         (document.fullscreenElement || document.body).appendChild(pop);

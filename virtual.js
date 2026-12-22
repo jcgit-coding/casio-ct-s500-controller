@@ -14,13 +14,13 @@ const Virtual = (() => {
     const WHITES = []; for (let m = LOW; m <= HIGH; m++) if (!isBlack(m)) WHITES.push(m);
     const W = 100 / WHITES.length;
     const left = m => WHITES.filter(x => x < m).length * W;
-    const OUTS = [['pc', 'PC'], ['casio', 'Casio'], ['both', 'Ambos']];
-    const KNOBS = [[74, 'Brillo'], [73, 'Ataque'], [91, 'Reverb'], [93, 'Chorus']];
+    const OUTS = [['pc', 'PC'], ['casio', 'Casio'], ['both', 'Both']];
+    const KNOBS = [[74, 'Cutoff'], [73, 'Attack'], [91, 'Reverb'], [93, 'Chorus']];
     const SCENES = {
         'Piano':       { U1: 1,   U2: 8,   L: 212, on: ['U1'] },
-        'Piano y pad': { U1: 1,   U2: 490, L: 271, on: ['U1', 'U2', 'L'] },
-        'Órgano':      { U1: 92,  U2: 517, L: 215, on: ['U1', 'U2', 'L'] },
-        'Cuerdas':     { U1: 271, U2: 517, L: 266, on: ['U1', 'U2', 'L'] },
+        'Piano + pad': { U1: 1,   U2: 490, L: 271, on: ['U1', 'U2', 'L'] },
+        'Organ':       { U1: 92,  U2: 517, L: 215, on: ['U1', 'U2', 'L'] },
+        'Strings':     { U1: 271, U2: 517, L: 266, on: ['U1', 'U2', 'L'] },
     };
     const PC_KEYS = ['KeyA', 'KeyW', 'KeyS', 'KeyE', 'KeyD', 'KeyF', 'KeyT', 'KeyG', 'KeyY', 'KeyH', 'KeyU', 'KeyJ', 'KeyK', 'KeyO', 'KeyL', 'KeyP', 'Semicolon'];
 
@@ -129,24 +129,24 @@ const Virtual = (() => {
         const notes = [...new Set([...pressed.keys(), ...sounding.keys(), ...casio.keys()])].sort((a, b) => a - b);
         document.querySelectorAll('#vkKeys button').forEach(k => k.classList.toggle('dn', notes.includes(Number(k.dataset.m))));
         const text = notes.map(name).join('  '), problem = notes.length ? '' : outputProblem();
-        $('vkChord').textContent = chordName(notes) || (notes.length ? text : 'Toca una tecla');
+        $('vkChord').textContent = chordName(notes) || (notes.length ? text : 'Play a key');
         const tr = globalTranspose, moved = [];
-        if (globalOctave) moved.push('Octava ' + (globalOctave > 0 ? '+' : '−') + Math.abs(globalOctave));
-        if (tr) moved.push('Transponer ' + (tr > 0 ? '+' : '−') + Math.abs(tr) + (chordName(notes) ? ': suena ' + chordName(notes.map(m => m + tr + 24)) : ''));
+        if (globalOctave) moved.push('Octave ' + (globalOctave > 0 ? '+' : '−') + Math.abs(globalOctave));
+        if (tr) moved.push('Transpose ' + (tr > 0 ? '+' : '−') + Math.abs(tr) + (chordName(notes) ? ': sounds ' + chordName(notes.map(m => m + tr + 24)) : ''));
         $('vkNotes').textContent = problem || [text, moved.join(' · ')].filter(Boolean).join('   ');
     }
     function outputProblem() {
-        if (!PARTS.some(p => st.on[p])) return 'Activa U1, U2 o L para que suene.';
-        if (st.out === 'casio' && !midiOutput) return 'El Casio no está conectado. Conéctalo o elige PC.';
-        if (st.out !== 'casio' && !window.pcSynth) return 'El sonido del PC aún no está listo.';
+        if (!PARTS.some(p => st.on[p])) return 'Turn on U1, U2 or L to hear sound.';
+        if (st.out === 'casio' && !midiOutput) return 'The Casio is not connected. Connect it or choose PC.';
+        if (st.out !== 'casio' && !window.pcSynth) return 'The PC sound is not ready yet.';
         return '';
     }
     function range(p) {
-        if (!st.on[p]) return 'Apagada';
-        if (!Mixer.gate(p, 1)) return 'En silencio desde el Mixer';
+        if (!st.on[p]) return 'Off';
+        if (!Mixer.gate(p, 1)) return 'Muted in the Mixer';
         const upper = st.on.U1 || st.on.U2;
-        if (!st.on.L || !upper) return 'Todo el teclado';
-        return p === 'L' ? `${name(LOW)} a ${name(st.split - 1)}` : `${name(st.split)} a ${name(HIGH)}`;
+        if (!st.on.L || !upper) return 'Whole keyboard';
+        return p === 'L' ? `${name(LOW)} to ${name(st.split - 1)}` : `${name(st.split)} to ${name(HIGH)}`;
     }
     const press01 = (el, on) => { el.classList.toggle('on', on); el.setAttribute('aria-pressed', on); };
     function paint() {
@@ -175,7 +175,7 @@ const Virtual = (() => {
             k.className = (isBlack(m) ? 'vk-b' : 'vk-w') + ' mx-' + p;
             k.textContent = isBlack(m) ? '' : m % 12 === 0 ? name(m) : st.labels ? NAMES[m % 12] : '';
         });
-        $('vkTarget').textContent = 'Perillas: ' + activePart; $('vkTarget').className = 'on mx-' + activePart;
+        $('vkTarget').textContent = 'Knobs: ' + activePart; $('vkTarget').className = 'on mx-' + activePart;
         KNOBS.forEach(([cc]) => {
             const v = eqState[activePart][cc] ?? 64, k = $('vkKnob-' + cc);
             k.querySelector('input').value = v;
@@ -302,13 +302,13 @@ const Virtual = (() => {
         $('vkScenes').innerHTML = Object.keys(SCENES).map(s => `<button type="button" data-scene="${s}">${s}</button>`).join('');
         $('vkOuts').innerHTML = OUTS.map(([k, l]) => `<button type="button" data-out="${k}">${l}</button>`).join('');
         $('vkLayers').innerHTML = PARTS.map(p => `<div class="mx-layer mx-${p}" id="vkLayer-${p}" data-part="${p}">
-            <div class="mx-head"><button type="button" class="mx-badge" aria-label="Activar capa ${p}">${p}</button>
+            <div class="mx-head"><button type="button" class="mx-badge" aria-label="Turn layer ${p} on or off">${p}</button>
             <div class="mx-title"><div class="mx-tone"></div><div class="mx-cat"></div></div>
-            <button type="button" class="vk-change" aria-label="Cambiar el tono de ${p} en el Mixer">Cambiar</button></div>
-            <label class="mx-vol">Vol <input type="range" id="mctrl-vol-${p}" min="0" max="127" aria-label="Volumen ${p}"><b class="mx-val" id="mctrl-vol-${p}-val"></b></label>
+            <button type="button" class="vk-change" aria-label="Change the ${p} tone in the Mixer">Change</button></div>
+            <label class="mx-vol">Vol <input type="range" id="mctrl-vol-${p}" min="0" max="127" aria-label="${p} volume"><b class="mx-val" id="mctrl-vol-${p}-val"></b></label>
         </div>`).join('');
         $('vkKnobs').innerHTML = KNOBS.map(([cc, l]) => `<div class="vk-knobbox" id="vkKnob-${cc}"><label class="vk-knob"><i></i><input type="range" min="0" max="127" aria-label="${l}"></label>${l}<output></output></div>`).join('');
-        $('vkProgs').innerHTML = PARTS.map(p => `<label>${p} <select id="sf2-prog-${p}"><option value="-1">Automático, según el tono</option>${GM_INSTRUMENTS.map(g => `<optgroup label="${g.name}">${g.programs.map(([n, t]) => `<option value="${n}">${t}</option>`).join('')}</optgroup>`).join('')}</select></label>`).join('');
+        $('vkProgs').innerHTML = PARTS.map(p => `<label>${p} <select id="sf2-prog-${p}"><option value="-1">Automatic, from the tone</option>${GM_INSTRUMENTS.map(g => `<optgroup label="${g.name}">${g.programs.map(([n, t]) => `<option value="${n}">${t}</option>`).join('')}</optgroup>`).join('')}</select></label>`).join('');
         initKeys();
         initTyping();
 

@@ -640,3 +640,13 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
 
 **22 dic, JC: "por qué lo haces para telefono?, principalmente uso pc para pruebas y tablet para tocar en vivo"** → prioridad: tableta (en vivo) y PC (pruebas); teléfono de último. Los pendientes de 375 px bajan de prioridad.
 - [ ] VIRTUAL en tableta: a 1280×800 el teclado cabe entero (blancas de 33 px); a 1024×768 queda 16 px por debajo de la pantalla. Propuesta sin aprobar: modo en vivo a pantalla completa, solo escenas, capas y teclas grandes.
+
+**22 dic, JC: "pero entonces debemos actualizar toda la ui y ux de la app?" → "sí"** al orden propuesto (una versión por paso, publicada y probada; mockup antes de los pasos 2 a 5; textos en inglés, ver abajo; sin tocar lo que se envía al Casio, canciones ni presets):
+- [x] 1. **v371: base común.** Mismos botones, colores, tamaños táctiles (≥44 px) y letra (≥12 px) en todas las pantallas; encabezado en una sola fila; estilos sin uso borrados; EQ en dos filas por debajo de 1400 px. No mueve nada de sitio ni cambia lo que se envía al Casio.
+  - **22 dic, JC: "todo debe estar en inglés, por qué cambias el idioma?, además por qué me muestras tamaños de pantalla tan pequeños???"** Regla: toda la interfaz en inglés (también lo que v369 y v370 dejaron en español); no se cambia el idioma sin que lo pida. Probar y mostrar capturas a tamaño de PC (1920×1080); tableta solo como comprobación.
+  - Falta: que JC lo vea en su PC y su tableta, y con el Casio conectado.
+- [ ] 2. EQ del Mixer: pestañas Tonos | EQ, capas siempre visibles, 5 controles grandes (Volumen, Brillo, Ataque, Reverb, Chorus) y "Más controles".
+- [ ] 3. Modo en vivo en tableta: escenas, capas y teclas grandes a pantalla completa.
+- [ ] 4. Library: letra y acordes cómodos en tableta.
+- [ ] 5. Presets separados de los ajustes técnicos.
+- [ ] 6. Arranger, Harmony y Trainer: revisar si basta con la base común.

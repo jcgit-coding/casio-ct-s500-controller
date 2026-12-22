@@ -11,46 +11,46 @@ const EQ_DESC = {
 
 const EQ_SECTIONS = [
     {
-        title: 'Volume & Panning',
+        title: 'Volume',
         controls: [
             { label: 'Volume',  cc: 7,  def: 100, tip: 'Volume' },
-            { label: 'EXPRESSION',  cc: 11, def: 127, tip: 'EXPRESSION (dynamics)' },
+            { label: 'Expression',  cc: 11, def: 127, tip: 'EXPRESSION (dynamics)' },
         ]
     },
     {
         title: 'Filters',
         controls: [
-            { label: 'CUTOFF', cc: 74, def: 64, tip: 'Filter Cutoff Frequency' },
-            { label: 'RESONANCE',   cc: 71, def: 64, tip: 'Filter Resonance' },
+            { label: 'Cutoff', cc: 74, def: 64, tip: 'Filter Cutoff Frequency' },
+            { label: 'Resonance',   cc: 71, def: 64, tip: 'Filter Resonance' },
         ]
     },
     {
         title: 'Envelope',
         controls: [
-            { label: 'ATTACK',  cc: 73, def: 64, tip: 'Attack Time (hammer strike / bow)' },
+            { label: 'Attack',  cc: 73, def: 64, tip: 'Attack Time (hammer strike / bow)' },
         ]
     },
     {
         title: 'Vibrato (LFO)',
         controls: [
-            { label: 'RATE',  cc: 76, def: 64, tip: 'Vibrato Rate' },
-            { label: 'DEPTH', cc: 77, def: 64, tip: 'Vibrato Depth' },
-            { label: 'DELAY', cc: 78, def: 64, tip: 'Vibrato Delay' },
+            { label: 'Rate',  cc: 76, def: 64, tip: 'Vibrato Rate' },
+            { label: 'Depth', cc: 77, def: 64, tip: 'Vibrato Depth' },
+            { label: 'Delay', cc: 78, def: 64, tip: 'Vibrato Delay' },
         ]
     },
     {
         title: 'Spatial Effects',
         controls: [
-            { label: 'REVERB', cc: 91, def: 40, tip: 'Reverb Send' },
-            { label: 'CHORUS', cc: 93, def: 0,  tip: 'Chorus Send' },
-            { label: 'ECHO',    cc: 94, def: 0,  tip: 'Delay Send' },
+            { label: 'Reverb', cc: 91, def: 40, tip: 'Reverb Send' },
+            { label: 'Chorus', cc: 93, def: 0,  tip: 'Chorus Send' },
+            { label: 'Echo',    cc: 94, def: 0,  tip: 'Delay Send' },
         ]
     },
     {
         title: 'Modulation',
         controls: [
-            { label: 'MODULATION', cc: 1,   def: 0, tip: 'Modulation Wheel' },
-            { label: 'PORT. TIME', cc: 5,   def: 30, tip: 'Portamento Time (glide)' },
+            { label: 'Modulation', cc: 1,   def: 0, tip: 'Modulation Wheel' },
+            { label: 'Glide time', cc: 5,   def: 30, tip: 'Portamento Time (glide)' },
         ]
     },
     {
@@ -1232,7 +1232,7 @@ function buildEQ() {
                 sWrap.style.gap = '4px';
                 
                 const sLbl = document.createElement('span');
-                sLbl.style.fontSize = '8.5px';
+                sLbl.style.fontSize = '13px';
                 sLbl.style.fontWeight = 'bold';
                 sLbl.style.color = 'var(--text-muted)';
                 sLbl.innerText = ctrl.label;
@@ -1243,8 +1243,6 @@ function buildEQ() {
                 btn.title = ctrl.tip;
                 btn.innerText = ctrl.def > 63 ? 'ON' : 'OFF';
                 if (ctrl.def > 63) btn.classList.add('sus-on');
-                btn.style.padding = '4px 12px';
-                btn.style.fontSize = '10px';
                 
                 btn.addEventListener('click', () => {
                     const currentVal = eqState[activePart][ctrl.cc] || 0;

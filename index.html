@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <script>
-    var V='v370';
+    var V='v371';
     (function(){
         if(localStorage.getItem('_cv')!==V){
             localStorage.setItem('_cv',V);
@@ -21,7 +21,7 @@
     <title>Casio CT-S500 Pro Controller</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
-    <link rel="stylesheet" href="style.css?v370">
+    <link rel="stylesheet" href="style.css?v371">
 
 </head>
 <body>
@@ -33,14 +33,14 @@
             
             <!-- VIEW NAVIGATION -->
             <div class="view-nav">
-                <button class="nav-tab active" data-target="view-mixer"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">tune</span> MIXER</button>
-                <button class="nav-tab" data-target="view-arranger"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">queue_music</span> ARRANGER</button>
-                <button class="nav-tab" data-target="view-settings"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">settings</span> PRESETS</button>
-                <button class="nav-tab" data-target="view-harmony"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">music_note</span> HARMONY</button>
-                <button class="nav-tab" data-target="view-synth"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">piano</span> VIRTUAL</button>
-                <button class="nav-tab" data-target="view-library"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">library_music</span> LIBRARY</button>
-                <button class="nav-tab" data-target="view-trainer"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">model_training</span> TRAINER</button>
-                <button class="nav-tab nav-tab-external" id="btnOpenGraphs" title="Architecture Graph — abre en ventana del navegador"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">hub</span> GRAPHS</button>
+                <button class="nav-tab active" data-target="view-mixer"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">tune</span>Mixer</button>
+                <button class="nav-tab" data-target="view-arranger"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">queue_music</span>Arranger</button>
+                <button class="nav-tab" data-target="view-settings"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">settings</span>Presets</button>
+                <button class="nav-tab" data-target="view-harmony"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">music_note</span>Harmony</button>
+                <button class="nav-tab" data-target="view-synth"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">piano</span>Virtual</button>
+                <button class="nav-tab" data-target="view-library"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">library_music</span>Library</button>
+                <button class="nav-tab" data-target="view-trainer"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">model_training</span>Trainer</button>
+                <button class="nav-tab nav-tab-external" id="btnOpenGraphs" title="Architecture graph: opens in a browser window"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">hub</span>Graphs</button>
             </div>
 
         </div>
@@ -58,7 +58,7 @@
                  Aspecto original del Mixer (.global-bar / .step-btn / "Reset"), IDs sin cambio. -->
             <div class="pitch-wrap" id="pitchBar" title="Global for U1, U2 and L">
                 <div class="global-bar">
-                    <span class="global-label">TRANSPOSE</span>
+                    <span class="global-label">Transpose</span>
                     <div class="step-btns">
                         <button class="step-btn" id="gTrnMinus" title="Transpose -1 (Alt+Down)">-</button>
                         <span class="step-val" id="gTrnVal">0</span>
@@ -67,7 +67,7 @@
                     <button class="btn-reset-small" id="gTrnReset" title="Reset transpose to 0">Reset</button>
                 </div>
                 <div class="global-bar">
-                    <span class="global-label">OCTAVE</span>
+                    <span class="global-label">Octave</span>
                     <div class="step-btns">
                         <button class="step-btn" id="gOctMinus" title="Octave -1 (Shift+Alt+Down)">-</button>
                         <span class="step-val" id="gOctVal">-1</span>
@@ -78,14 +78,14 @@
             </div>
 
             <div style="display: flex; align-items: center; gap: 10px;">
-                <button id="btnThemeToggle" class="btn" style="padding: 6px 12px; font-size: 16px;" title="Toggle Theme"><span class="material-symbols-outlined" style="font-size:inherit; vertical-align:middle;">light_mode</span></button>
-                <button id="btnPanic" class="btn" style="padding: 6px 10px; font-size: 11px; font-weight: 800; letter-spacing: 0.5px; color: #ff3366; border: 1px solid rgba(255,51,102,0.35); background: rgba(255,51,102,0.08);" title="MIDI Panic (All Sound Off / Stop Hanging Notes)">PANIC</button>
-                <button id="btnMixerToFullLib" class="btn" style="padding: 6px 12px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; color: var(--accent); border: 1px solid rgba(var(--accent-rgb,0,255,204),0.35); background: rgba(var(--accent-rgb,0,255,204),0.08);" title="Ir directo a Library en pantalla completa"><span class="material-symbols-outlined" style="font-size:15px; vertical-align:middle; margin-right:4px;">fullscreen</span>FOCUS</button>
-                <div class="status-badge" id="btnConnectMidi">
+                <button id="btnThemeToggle" class="btn" title="Toggle theme" aria-label="Toggle theme"><span class="material-symbols-outlined" style="font-size:inherit; vertical-align:middle;">light_mode</span></button>
+                <button id="btnPanic" class="btn btn-danger" title="MIDI Panic (All Sound Off / Stop Hanging Notes)">Panic</button>
+                <button id="btnMixerToFullLib" class="btn" title="Open the Library in full screen"><span class="material-symbols-outlined" style="font-size:15px; vertical-align:middle; margin-right:4px;">fullscreen</span>Focus</button>
+                <div class="status-badge" id="btnConnectMidi" title="Tap to reconnect the Casio">
                     <div class="status-indicator" id="statusIndicator"></div>
-                    <span id="statusText">Searching MIDI...</span>
+                    <span id="statusText">Searching MIDI…</span>
                 </div>
-                <span id="appVersionBadge" style="font-size: 12px; color: var(--text-muted); font-weight: 600; opacity: 0.5; padding-left: 5px; cursor: default;" title="App Version">v370</span>
+                <span id="appVersionBadge" style="font-size:13px; color: var(--text-muted); font-weight: 600; opacity: 0.5; padding-left: 5px; cursor: default;" title="App Version">v371</span>
                 <script>
                 (function(){
                     var el=document.getElementById('appVersionBadge');
@@ -116,19 +116,19 @@
 
 
             <!-- CAPAS U1 / U2 / L + LISTA ÚNICA DE TONOS (mixer.js) -->
-            <div class="mx" lang="es">
+            <div class="mx">
                 <div class="mx-layers" id="mxLayers"></div>
-                <section class="mx-browser" aria-label="Tonos">
+                <section class="mx-browser" aria-label="Tones">
                     <div class="mx-bar">
-                        <h2>Tonos</h2>
-                        <input type="search" id="mxSearch" placeholder="Buscar por nombre o número" aria-label="Buscar tono" autocomplete="off">
-                        <button type="button" data-mxfilter="fav">Favoritos</button>
-                        <button type="button" data-mxfilter="rec">Recientes</button>
+                        <h2>Tones</h2>
+                        <input type="search" id="mxSearch" placeholder="Search by name or number" aria-label="Search tones" autocomplete="off">
+                        <button type="button" data-mxfilter="fav">Favorites</button>
+                        <button type="button" data-mxfilter="rec">Recent</button>
                     </div>
                     <div class="mx-body">
-                        <div class="mx-cats" id="mxCats" role="group" aria-label="Categorías"></div>
+                        <div class="mx-cats" id="mxCats" role="group" aria-label="Categories"></div>
                         <div class="mx-main">
-                            <p class="mx-hint"><span id="mxCount" aria-live="polite"></span>. Toca el nombre para cargarlo en <b id="mxArmed">U1</b>, o elige U1, U2 o L en la fila.</p>
+                            <p class="mx-hint"><span id="mxCount" aria-live="polite"></span>. Tap a name to load it on <b id="mxArmed">U1</b>, or pick U1, U2 or L in its row.</p>
                             <div class="mx-list" id="mxList"></div>
                         </div>
                     </div>
@@ -152,16 +152,16 @@
                     </div>
                 </div>
                 <div style="margin: 10px 0; border-bottom: 1px solid var(--border); padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
-                    <span style="font-size:12px; color:var(--muted); font-weight:bold;">Acoustic Profile:</span>
+                    <span style="font-size:13px; color:var(--muted); font-weight:bold;">Acoustic profile</span>
                     <div class="env-selector-wrap" style="margin-right: 0; display: flex; align-items: center; gap: 8px;">
             <span class="material-symbols-outlined" style="font-size: 18px; color: var(--accent);">stadium</span>
-            <select id="envSelector" class="search-input" style="min-height: 30px; font-size: 11px; font-weight: bold; padding: 4px 10px; width: auto; cursor: pointer; text-transform: uppercase;">
+            <select id="envSelector" class="search-input" style="width: auto; cursor: pointer">
                 <option value="Studio">Studio (Dry)</option>
                 <option value="Live">Live (Bright)</option>
                 <option value="Hall">Concert Hall</option>
                 <option value="Jazz">Jazz Club (Intimate)</option>
             </select>
-            <button id="btnEqBypass" class="btn" style="padding:4px 10px; font-size:11px; font-weight:700;" title="Compare the tone with no profile: relative CCs at 64, reverb 40, chorus 0, delay 0">BYPASS EQ</button>
+            <button id="btnEqBypass" class="btn" title="Compare the tone with no profile: relative CCs at 64, reverb 40, chorus 0, delay 0">Bypass EQ</button>
         </div>
                 </div>
                 <div class="eq-faders" id="eqFaders"></div>
@@ -177,17 +177,17 @@
                 <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" id="arrangerHelpToggle">
                     <div style="display:flex; align-items:center; gap:8px;">
                         <span class="material-symbols-outlined" style="color:var(--accent); font-size:20px;">info</span>
-                        <span style="font-weight:700; font-size:12px; letter-spacing:0.5px; text-transform:uppercase;">Casio CT-S500 Setup Guide</span>
+                        <span style="font-weight:700; font-size:13px; letter-spacing:0.5px; ">Casio CT-S500 Setup Guide</span>
                     </div>
                     <span class="material-symbols-outlined" id="arrangerHelpIcon" style="font-size:20px; color:var(--text-muted); transition:transform 0.2s;">expand_more</span>
                 </div>
-                <div id="arrangerHelpContent" style="display:none; margin-top:10px; font-size:12px; line-height:1.5; color:var(--text-muted); border-top:1px solid rgba(255,255,255,0.08); padding-top:10px;">
-                    <div style="margin-bottom:6px;"><strong style="color:var(--text);">Para controlar Transporte y Tempo desde la app:</strong></div>
+                <div id="arrangerHelpContent" style="display:none; margin-top:10px; font-size:13px; line-height:1.5; color:var(--text-muted); border-top:1px solid var(--line); padding-top:10px;">
+                    <div style="margin-bottom:6px;"><strong style="color:var(--text);">To control transport and tempo from the app:</strong></div>
                     <div style="margin-left:8px; display:flex; flex-direction:column; gap:4px;">
-                        <span>1. En el Casio presiona <b>MENU</b> &rarr; <b>MIDI</b>.</span>
-                        <span>2. <b>MIDI In Clock:</b> ponlo en <code>ON</code> o <code>AUTO</code> (para obedecer el tempo BPM de la app).</span>
-                        <span>3. <b>MIDI In Start/Stop:</b> ponlo en <code>ON</code> (para iniciar/detener ritmos con el bot&oacute;n START/STOP).</span>
-                        <span>4. <i>(Firmware 1.06+)</i> Usa las <b>Registraciones (Bancos 1&ndash;16)</b> para cambiar ritmos, variaciones, splits y sonidos completos directamente desde la pantalla.</span>
+                        <span>1. On the Casio press <b>MENU</b> &rarr; <b>MIDI</b>.</span>
+                        <span>2. <b>MIDI In Clock:</b> set it to <code>ON</code> or <code>AUTO</code> (so it follows the app tempo).</span>
+                        <span>3. <b>MIDI In Start/Stop:</b> set it to <code>ON</code> (so Start / Stop controls the rhythm).</span>
+                        <span>4. <i>(Firmware 1.06+)</i> Use <b>Registrations (Banks 1&ndash;16)</b> to change rhythms, variations, splits and full sounds from the screen.</span>
                     </div>
                 </div>
             </div>
@@ -200,37 +200,37 @@
                         <span class="material-symbols-outlined" style="vertical-align:middle;">speed</span>
                         <span>Transport &amp; Realtime Tempo</span>
                     </div>
-                    <span id="clockStatusBadge" style="font-size:10px; font-weight:700; color:var(--text-muted);">CLOCK: STANDBY</span>
+                    <span id="clockStatusBadge" style="font-size:13px; font-weight:700; color:var(--text-muted);">Clock: standby</span>
                 </div>
 
                 <!-- Tempo & Tap row -->
                 <div class="arranger-row" style="margin-bottom:16px; justify-content:space-between;">
                     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                        <span class="arranger-label">TEMPO</span>
+                        <span class="arranger-label">Tempo</span>
                         <div class="step-btns">
-                            <button class="step-btn" id="bpmMinus5" style="width:38px;height:42px;font-size:14px;font-weight:700;" title="BPM -5">-5</button>
-                            <button class="step-btn" id="bpmMinus" style="width:38px;height:42px;font-size:20px;">-</button>
+                            <button class="step-btn" id="bpmMinus5" title="BPM -5">-5</button>
+                            <button class="step-btn" id="bpmMinus">-</button>
                             <span class="step-val" id="bpmVal" style="min-width:64px;font-size:22px;font-weight:800;color:var(--accent);">120</span>
-                            <button class="step-btn" id="bpmPlus" style="width:38px;height:42px;font-size:20px;">+</button>
-                            <button class="step-btn" id="bpmPlus5" style="width:38px;height:42px;font-size:14px;font-weight:700;" title="BPM +5">+5</button>
+                            <button class="step-btn" id="bpmPlus">+</button>
+                            <button class="step-btn" id="bpmPlus5" title="BPM +5">+5</button>
                         </div>
-                        <button class="btn" id="btnTapTempo" style="height:42px; padding:0 14px; font-weight:800; font-size:12px; letter-spacing:0.5px; border-color:var(--accent); color:var(--accent);" title="Tap repeatedly to set BPM">TAP TEMPO</button>
+                        <button class="btn" id="btnTapTempo" title="Tap repeatedly to set BPM">Tap tempo</button>
                     </div>
 
                     <label class="clock-toggle" title="Continuous MIDI Clock output">
-                        <input type="checkbox" id="chkMidiClock"> MIDI CLOCK
+                        <input type="checkbox" id="chkMidiClock"> MIDI clock
                     </label>
                 </div>
 
                 <!-- Transport buttons -->
                 <div class="arranger-transport">
-                    <button class="btn-giant btn-start" id="btnStartStop" style="flex:2;">
+                    <button class="btn-giant btn-start" id="btnStartStop" style="flex:2">
                         <div class="icon"><span class="material-symbols-outlined" style="font-size:inherit; vertical-align:middle;">play_arrow</span></div>
-                        <div class="text">START / STOP</div>
+                        <div class="text">Start / Stop</div>
                     </button>
-                    <button class="btn-giant" id="btnSyncStart" style="flex:1;">
+                    <button class="btn-giant" id="btnSyncStart" style="flex:1">
                         <div class="icon"><span class="material-symbols-outlined" style="font-size:inherit; vertical-align:middle;">hourglass_empty</span></div>
-                        <div class="text">SYNC START</div>
+                        <div class="text">Sync start</div>
                     </button>
                 </div>
             </div>
@@ -247,55 +247,55 @@
                 <!-- Faders Grid -->
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px;">
                     <!-- Master Accompaniment -->
-                    <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px;">
+                    <div style="background:var(--input-bg); border:1px solid var(--line); border-radius:10px; padding:12px;">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                            <span style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--accent);">ARRANGER MASTER</span>
-                            <button class="btn-reset-small btn-mute" id="muteAccompMaster" style="padding:2px 8px; font-size:10px;">MUTE</button>
+                            <span style="font-size:13px; font-weight:800; color:var(--accent);">Master</span>
+                            <button class="btn-reset-small btn-mute" id="muteAccompMaster">Mute</button>
                         </div>
                         <div style="display:flex; align-items:center; gap:10px;">
                             <input type="range" id="rhythmVol" min="0" max="127" value="100" style="flex:1;">
                             <span class="step-val" id="rhythmVolVal" style="min-width:36px; font-size:15px; font-weight:700;">100</span>
                         </div>
-                        <span style="font-size:9px; color:var(--text-muted); margin-top:4px; display:block;">Channels 9&ndash;16 (All accompaniment)</span>
+                        <span style="font-size:13px; color:var(--text-muted); margin-top:4px; display:block;">Channels 9&ndash;16 (All accompaniment)</span>
                     </div>
 
                     <!-- Drums & Perc -->
-                    <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px;">
+                    <div style="background:var(--input-bg); border:1px solid var(--line); border-radius:10px; padding:12px;">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                            <span style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--text);">DRUMS &amp; PERC</span>
-                            <button class="btn-reset-small btn-mute" id="muteAccompDrums" style="padding:2px 8px; font-size:10px;">MUTE</button>
+                            <span style="font-size:13px; font-weight:800; color:var(--text);">Drums &amp; percussion</span>
+                            <button class="btn-reset-small btn-mute" id="muteAccompDrums">Mute</button>
                         </div>
                         <div style="display:flex; align-items:center; gap:10px;">
                             <input type="range" id="volAccompDrums" min="0" max="127" value="100" style="flex:1;">
                             <span class="step-val" id="volAccompDrumsVal" style="min-width:36px; font-size:15px; font-weight:700;">100</span>
                         </div>
-                        <span style="font-size:9px; color:var(--text-muted); margin-top:4px; display:block;">Channels 9 &amp; 10 (Rhythm / Drums)</span>
+                        <span style="font-size:13px; color:var(--text-muted); margin-top:4px; display:block;">Channels 9 &amp; 10 (Rhythm / Drums)</span>
                     </div>
 
                     <!-- Bass -->
-                    <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px;">
+                    <div style="background:var(--input-bg); border:1px solid var(--line); border-radius:10px; padding:12px;">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                            <span style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--text);">BASS</span>
-                            <button class="btn-reset-small btn-mute" id="muteAccompBass" style="padding:2px 8px; font-size:10px;">MUTE</button>
+                            <span style="font-size:13px; font-weight:800; color:var(--text);">Bass</span>
+                            <button class="btn-reset-small btn-mute" id="muteAccompBass">Mute</button>
                         </div>
                         <div style="display:flex; align-items:center; gap:10px;">
                             <input type="range" id="volAccompBass" min="0" max="127" value="100" style="flex:1;">
                             <span class="step-val" id="volAccompBassVal" style="min-width:36px; font-size:15px; font-weight:700;">100</span>
                         </div>
-                        <span style="font-size:9px; color:var(--text-muted); margin-top:4px; display:block;">Channel 11 (Accompaniment Bass)</span>
+                        <span style="font-size:13px; color:var(--text-muted); margin-top:4px; display:block;">Channel 11 (Accompaniment Bass)</span>
                     </div>
 
                     <!-- Chords & Pads -->
-                    <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px;">
+                    <div style="background:var(--input-bg); border:1px solid var(--line); border-radius:10px; padding:12px;">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                            <span style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--text);">CHORDS &amp; PADS</span>
-                            <button class="btn-reset-small btn-mute" id="muteAccompChords" style="padding:2px 8px; font-size:10px;">MUTE</button>
+                            <span style="font-size:13px; font-weight:800; color:var(--text);">Chords &amp; pads</span>
+                            <button class="btn-reset-small btn-mute" id="muteAccompChords">Mute</button>
                         </div>
                         <div style="display:flex; align-items:center; gap:10px;">
                             <input type="range" id="volAccompChords" min="0" max="127" value="100" style="flex:1;">
                             <span class="step-val" id="volAccompChordsVal" style="min-width:36px; font-size:15px; font-weight:700;">100</span>
                         </div>
-                        <span style="font-size:9px; color:var(--text-muted); margin-top:4px; display:block;">Channels 12&ndash;16 (Chord Harmony)</span>
+                        <span style="font-size:13px; color:var(--text-muted); margin-top:4px; display:block;">Channels 12&ndash;16 (Chord Harmony)</span>
                     </div>
                 </div>
             </div>
@@ -312,15 +312,15 @@
                 <!-- HUD Card for Selected Rhythm -->
                 <div id="activeRhythmHUD" style="background:linear-gradient(135deg, rgba(0,255,204,0.1), rgba(59,130,246,0.1)); border:1px solid var(--accent); border-radius:10px; padding:12px 16px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                     <div>
-                        <div style="font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;">RITMO SELECCIONADO</div>
-                        <div id="activeRhythmTitle" style="font-size:16px; font-weight:800; color:var(--text); margin:2px 0;">[001] 8 Beat 1 <span style="font-size:12px; color:var(--accent); font-weight:600;">(8 Beat)</span></div>
-                        <div id="activeRhythmDialTip" style="font-size:12px; color:var(--accent); font-weight:700;">ðŸ‘‰ Pon en la rueda del Casio: <span style="font-size:15px; background:rgba(0,0,0,0.3); padding:2px 6px; border-radius:4px; border:1px solid var(--accent);">001</span></div>
+                        <div style="font-size:13px; font-weight:700; color:var(--text-muted); letter-spacing:1px;">Selected rhythm</div>
+                        <div id="activeRhythmTitle" style="font-size:16px; font-weight:800; color:var(--text); margin:2px 0;">[001] 8 Beat 1 <span style="font-size:13px; color:var(--accent); font-weight:600;">(8 Beat)</span></div>
+                        <div id="activeRhythmDialTip" style="font-size:13px; color:var(--accent); font-weight:700;">Set on the Casio dial: <span style="font-size:15px; background:rgba(0,0,0,0.3); padding:2px 6px; border-radius:4px; border:1px solid var(--accent);">001</span></div>
                     </div>
-                    <button class="btn btn-accent" id="btnApplySuggestedBpm" style="font-size:12px; padding:8px 14px;">APLICAR BPM SUGERIDO (<span id="suggestedBpmVal">120</span>)</button>
+                    <button class="btn btn-accent" id="btnApplySuggestedBpm">Use suggested tempo (<span id="suggestedBpmVal">120</span>)</button>
                 </div>
 
                 <div class="arranger-search-row">
-                    <select id="rhythmCatFilter" class="search-input" style="flex:0 0 auto;width:auto;min-height:44px;font-size:15px;"></select>
+                    <select id="rhythmCatFilter" class="search-input" style="flex:0 0 auto; width:auto"></select>
                     <input type="text" id="rhythmSearch" class="search-input" placeholder="Search rhythm..." autocomplete="off">
                 </div>
                 <div class="rhythm-list-wrap">
@@ -338,14 +338,14 @@
                 <div class="panel-title">Cloud Sync</div>
                 <div style="display:flex; flex-direction:column; gap:16px;">
                     <p style="font-size:14px; color:var(--text-muted); line-height:1.5;">
-                        Token de GitHub para sincronización de la biblioteca. Se guarda <b>localmente</b> en este dispositivo.
+                        GitHub token used to sync the library. It is saved <b>only on this device</b>.
                     </p>
                     <div>
-                        <label style="display:block; font-size:12px; font-weight:bold; margin-bottom:4px; color:var(--accent);">GitHub PAT (Cloud Sync)</label>
-                        <input type="password" id="api-key-github" class="search-input" placeholder="github_pat_..." style="width:100%;" />
+                        <label style="display:block; font-size:13px; font-weight:bold; margin-bottom:4px; color:var(--accent);">GitHub PAT (Cloud Sync)</label>
+                        <input type="password" id="api-key-github" class="search-input" placeholder="github_pat_..." style="width:100%" />
                     </div>
                     <div style="display:flex; justify-content:flex-end;">
-                        <button id="btnSaveApiKeys" class="btn btn-primary" style="padding:10px 24px;">Save</button>
+                        <button id="btnSaveApiKeys" class="btn btn-primary">Save</button>
                     </div>
                 </div>
             </div>
@@ -361,49 +361,49 @@
                         3. If you denied permission before: tap the lock icon next to the URL &rarr; Permissions &rarr; <b>MIDI &rarr; Allow</b>.
                     </p>
                     <div id="midiPermissionWarn" style="display:none; margin-top:12px; padding:14px 16px; background:rgba(255,51,102,0.12); border:1px solid rgba(255,51,102,0.45); border-radius:10px; font-size:14px; line-height:1.6;">
-                        <b style="color:#ff3366;">MIDI Permission Blocked</b><br>
+                        <b style="color:var(--danger);">MIDI Permission Blocked</b><br>
                         Chrome saved your previous denial. To reset it:<br>
                         1. Tap the <b>lock</b> icon next to the site URL.<br>
                         2. Go to <b>Permissions</b> and enable <b>MIDI Devices &rarr; Allow</b>.<br>
                         3. If it does not appear, use <b>Reset permissions</b>, reload and accept the prompt.
                     </div>
-                    <button id="connectBtn" class="btn btn-primary" style="padding:16px 28px; font-size:16px; white-space:nowrap;">Reconnect MIDI</button>
+                    <button id="connectBtn" class="btn btn-primary" style="white-space:nowrap">Reconnect MIDI</button>
                     <div style="flex-basis:100%; display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:10px;">
-                        <span class="pitch-label" style="font-size:10px;">CONEXIÓN</span>
-                        <select id="midiTransport" class="search-input" style="min-height:auto; padding:6px 10px; font-size:12px;" title="Auto: cable USB primero, Bluetooth si no hay cable">
-                            <option value="auto">Auto (cable primero)</option>
-                            <option value="wired">Solo cable USB</option>
-                            <option value="ble">Solo Bluetooth (WU-BT10)</option>
+                        <span class="pitch-label" style="font-size:13px;">Connection</span>
+                        <select id="midiTransport" class="search-input" title="Auto: USB cable first, Bluetooth if there is no cable">
+                            <option value="auto">Auto (cable first)</option>
+                            <option value="wired">USB cable only</option>
+                            <option value="ble">Bluetooth only (WU-BT10)</option>
                         </select>
-                        <code id="midiTransportInfo" style="flex:1; min-width:240px; font-size:11px; color:var(--text-muted); font-family:var(--font-mono);">—</code>
+                        <code id="midiTransportInfo" style="flex:1; min-width:240px; font-size:13px; color:var(--text-muted); font-family:var(--font-mono);">—</code>
                     </div>
-                    <p style="flex-basis:100%; font-size:12px; color:var(--text-muted); line-height:1.5; margin:6px 0 0;">
-                        <b>Bluetooth en Windows:</b> el WU-BT10 solo empareja como <i>audio</i>; su MIDI por Bluetooth no funciona en Windows (Casio lo limita a Android/iOS con Chordana). Para MIDI en el PC usa el <b>cable USB</b> o un adaptador BLE MIDI estándar. Esta opción solo sirve si Windows llega a exponer un puerto Bluetooth MIDI.
+                    <p style="flex-basis:100%; font-size:13px; color:var(--text-muted); line-height:1.5; margin:6px 0 0;">
+                        <b>Bluetooth on Windows:</b> the WU-BT10 only pairs as <i>audio</i>; its Bluetooth MIDI does not work on Windows (Casio limits it to Android/iOS with Chordana). For MIDI on the PC use the <b>USB cable</b> or a standard BLE MIDI adapter. This option only helps if Windows exposes a Bluetooth MIDI port.
                     </p>
                     <div style="flex-basis:100%; margin-top:14px; padding-top:12px; border-top:1px solid var(--panel-border); display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                        <span class="pitch-label" style="font-size:10px;">PITCH</span>
-                        <code id="pitchDiag" style="flex:1; min-width:240px; font-size:11px; color:var(--text-muted); font-family:var(--font-mono); line-height:1.6; white-space:pre-line;">—</code>
-                        <button id="pitchResync" class="btn" style="padding:6px 12px; font-size:12px;">Re-sync</button>
-                        <button id="pitchSelftest" class="btn" style="padding:6px 12px; font-size:12px;">Selftest</button>
-                        <button id="pitchCheck" class="btn" style="padding:6px 12px; font-size:12px;" title="Plays Middle C on U1, then U2, then L, then all three together. With the SAME tone on the three parts they must sound at the same pitch; different tones can differ by their own recommended octave (the Casio sets a recommended octave shift per tone).">Pitch check</button>
+                        <span class="pitch-label" style="font-size:13px;">Pitch</span>
+                        <code id="pitchDiag" style="flex:1; min-width:240px; font-size:13px; color:var(--text-muted); font-family:var(--font-mono); line-height:1.6; white-space:pre-line;">—</code>
+                        <button id="pitchResync" class="btn">Re-sync</button>
+                        <button id="pitchSelftest" class="btn">Selftest</button>
+                        <button id="pitchCheck" class="btn" title="Plays Middle C on U1, then U2, then L, then all three together. With the SAME tone on the three parts they must sound at the same pitch; different tones can differ by their own recommended octave (the Casio sets a recommended octave shift per tone).">Pitch check</button>
                     </div>
                     <div style="flex-basis:100%; margin-top:14px; padding-top:12px; border-top:1px solid var(--panel-border); display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                        <span class="pitch-label" style="font-size:10px;">SUSTAIN TEST</span>
-                        <span style="flex-basis:100%; font-size:12px; color:var(--text-muted); line-height:1.5;">Turn on the Casio's own sustain (no pedal needed), play a chord, press ONE button, and note which one cuts the sound. Needs the Casio connected. The log also shows whether the Casio reports its sustain as CC64.</span>
-                        <button class="btn" id="susT1" style="padding:6px 10px; font-size:12px;" title="Re-sends the current Cutoff value on U1 (no audible change)">1 CC</button>
-                        <button class="btn" id="susT2" style="padding:6px 10px; font-size:12px;" title="Re-sends all current EQ values on U1 (no audible change)">EQ burst U1</button>
-                        <button class="btn" id="susT3" style="padding:6px 10px; font-size:12px;" title="Re-sends the current tone (Bank + Program Change) on U1">Same tone U1</button>
-                        <button class="btn" id="susT4" style="padding:6px 10px; font-size:12px;" title="Re-sends OCTAVE/TRANSPOSE to the 3 channels">Pitch RPN</button>
-                        <button class="btn" id="susT5" style="padding:6px 10px; font-size:12px;" title="Re-applies the profile (all EQ values) on U1, U2 and L">Profile, 3 parts</button>
-                        <button class="btn" id="susT6" style="padding:6px 10px; font-size:12px;" title="Cutoff on U1 +8 for half a second, then back to the current value">Cutoff +8, back</button>
-                        <button class="btn" id="susT7" style="padding:6px 10px; font-size:12px;" title="Re-sends the current Reverb value on U1">Reverb same, U1</button>
-                        <button class="btn" id="susT8" style="padding:6px 10px; font-size:12px;" title="Sends CC64 = 127 on U1 (sustain on over MIDI)">CC64 on U1</button>
-                        <button class="btn" id="susT9" style="padding:6px 10px; font-size:12px;" title="Sends CC64 = 0 on U1 (sustain off over MIDI)">CC64 off U1</button>
-                        <button class="btn" id="susT10" style="padding:6px 10px; font-size:12px;" title="Sends a raw CC72 (Release) on U1. The app no longer sends CC72 because it overwrites the Casio's own sustain; this button is only to confirm that">CC72 raw U1</button>
-                        <button class="btn" id="susT11" style="padding:6px 10px; font-size:12px;" title="Re-applies the full profile on U1 only (12 msgs)">Profile U1 only</button>
-                        <button class="btn" id="susT12" style="padding:6px 10px; font-size:12px;" title="Re-applies the full profile on U2 only (12 msgs)">Profile U2 only</button>
-                        <button class="btn" id="susT13" style="padding:6px 10px; font-size:12px;" title="Re-applies the full profile on L only (12 msgs)">Profile L only</button>
-                        <code id="susLog" style="flex-basis:100%; font-size:11px; color:var(--text-muted); font-family:var(--font-mono); line-height:1.6; white-space:pre-line;">—</code>
+                        <span class="pitch-label" style="font-size:13px;">Sustain test</span>
+                        <span style="flex-basis:100%; font-size:13px; color:var(--text-muted); line-height:1.5;">Turn on the Casio's own sustain (no pedal needed), play a chord, press ONE button, and note which one cuts the sound. Needs the Casio connected. The log also shows whether the Casio reports its sustain as CC64.</span>
+                        <button class="btn" id="susT1" title="Re-sends the current Cutoff value on U1 (no audible change)">1 CC</button>
+                        <button class="btn" id="susT2" title="Re-sends all current EQ values on U1 (no audible change)">EQ burst U1</button>
+                        <button class="btn" id="susT3" title="Re-sends the current tone (Bank + Program Change) on U1">Same tone U1</button>
+                        <button class="btn" id="susT4" title="Re-sends OCTAVE/TRANSPOSE to the 3 channels">Pitch RPN</button>
+                        <button class="btn" id="susT5" title="Re-applies the profile (all EQ values) on U1, U2 and L">Profile, 3 parts</button>
+                        <button class="btn" id="susT6" title="Cutoff on U1 +8 for half a second, then back to the current value">Cutoff +8, back</button>
+                        <button class="btn" id="susT7" title="Re-sends the current Reverb value on U1">Reverb same, U1</button>
+                        <button class="btn" id="susT8" title="Sends CC64 = 127 on U1 (sustain on over MIDI)">CC64 on U1</button>
+                        <button class="btn" id="susT9" title="Sends CC64 = 0 on U1 (sustain off over MIDI)">CC64 off U1</button>
+                        <button class="btn" id="susT10" title="Sends a raw CC72 (Release) on U1. The app no longer sends CC72 because it overwrites the Casio's own sustain; this button is only to confirm that">CC72 raw U1</button>
+                        <button class="btn" id="susT11" title="Re-applies the full profile on U1 only (12 msgs)">Profile U1 only</button>
+                        <button class="btn" id="susT12" title="Re-applies the full profile on U2 only (12 msgs)">Profile U2 only</button>
+                        <button class="btn" id="susT13" title="Re-applies the full profile on L only (12 msgs)">Profile L only</button>
+                        <code id="susLog" style="flex-basis:100%; font-size:13px; color:var(--text-muted); font-family:var(--font-mono); line-height:1.6; white-space:pre-line;">—</code>
                     </div>
                 </div>
             </div>
@@ -414,16 +414,16 @@
                   <div class="panel-title" style="font-size:13px; margin-bottom:12px;"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">cloud_sync</span> Presets on GitHub</div>
                   <div style="display:flex; flex-direction:column; gap:10px;">
                       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                          <span id="syncAutoStatus" style="font-size:12px; color:var(--muted);">Loading...</span>
-                          <span id="syncTokenDisplay" style="font-size:11px; color:var(--muted);">ï¿½</span>
-                          <a href="#" id="btnSyncCreate" style="font-size:11.5px; color:var(--cat-color); font-weight:bold; text-decoration:none; margin-left:auto;">Configure token</a>
+                          <span id="syncAutoStatus" style="font-size:13px; color:var(--muted);">Loading...</span>
+                          <span id="syncTokenDisplay" style="font-size:13px; color:var(--muted);">—</span>
+                          <a href="#" id="btnSyncCreate" style="font-size:13px; color:var(--cat-color); font-weight:bold; text-decoration:none; margin-left:auto;">Configure token</a>
                       </div>
                       <div style="display:flex; gap:8px;">
                           <input type="text" id="syncToken" style="display:none;">
-                          <button class="btn btn-accent" id="btnSyncPull" style="font-size:11px; padding:4px 10px;">Refresh</button>
-                          <button class="btn" id="btnSyncPush" style="font-size:11px; padding:4px 10px;">Save now</button>
+                          <button class="btn btn-accent" id="btnSyncPull">Refresh</button>
+                          <button class="btn" id="btnSyncPush">Save now</button>
                       </div>
-                      <p style="font-size:11px; color:var(--muted); line-height:1.4; margin:0;">Presets are automatically loaded from GitHub upon opening the app. To save changes you need a <a href="https://github.com/settings/tokens/new?scopes=public_repo&description=CasioController" target="_blank" style="color:var(--cat-color);">GitHub token</a> (scope: <code>public_repo</code>) ï¿½ configure it once per device.</p>
+                      <p style="font-size:13px; color:var(--muted); line-height:1.4; margin:0;">Presets are automatically loaded from GitHub upon opening the app. To save changes you need a <a href="https://github.com/settings/tokens/new?scopes=public_repo&description=CasioController" target="_blank" style="color:var(--cat-color);">GitHub token</a> (scope: <code>public_repo</code>) — configure it once per device.</p>
                   </div>
               </div>
 
@@ -436,8 +436,8 @@
                 </div>
                 
                 <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-                    <button class="btn" id="btnExportPresets" style="flex:1; padding: 8px; font-size: 13px;"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px; font-size:16px;">download</span> Export Library (.json)</button>
-                    <button class="btn" id="btnImportPresets" style="flex:1; padding: 8px; font-size: 13px;"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px; font-size:16px;">upload</span> Import (.json)</button>
+                    <button class="btn" id="btnExportPresets" style="flex:1"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px; font-size:16px;">download</span> Export Library (.json)</button>
+                    <button class="btn" id="btnImportPresets" style="flex:1"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px; font-size:16px;">upload</span> Import (.json)</button>
                     <input type="file" id="fileImportPresets" accept=".json" style="display:none;">
                 </div>
                 <div class="presets-list" id="presetsList"></div>
@@ -446,33 +446,33 @@
 
               <!-- Consola PA -->
               <div class="panel">
-                  <div class="panel-title" style="font-size:13px; margin-bottom:14px;"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">speaker</span> Consola PA &mdash; Casio CT-S500</div>
-                  <div style="background:rgba(255,80,80,.08); border:1px solid rgba(255,80,80,.3); border-radius:8px; padding:10px 14px; margin-bottom:12px; font-size:12.5px; line-height:1.6; color:#ff6b6b;">
-                      <b>&#9888; Saturaci&oacute;n:</b> la causa #1 es el GAIN demasiado alto. Con entrada LINE el Casio ya llega fuerte &mdash; b&aacute;jalo primero.
+                  <div class="panel-title" style="font-size:13px; margin-bottom:14px;"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">speaker</span> PA console &mdash; Casio CT-S500</div>
+                  <div style="background:rgba(255,80,80,.08); border:1px solid rgba(255,80,80,.3); border-radius:8px; padding:10px 14px; margin-bottom:12px; font-size:13px; line-height:1.6; color:var(--danger);">
+                      <b>&#9888; Distortion:</b> the main cause is GAIN set too high. On a LINE input the Casio already arrives loud &mdash; lower it first.
                   </div>
                   <table style="width:100%; border-collapse:collapse; font-size:13px;">
                       <colgroup><col style="width:110px"><col style="width:130px"><col></colgroup>
                       <thead>
-                          <tr style="color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.6px; border-bottom:1px solid var(--border);">
+                          <tr style="color:var(--muted); font-size:13px; letter-spacing:.6px; border-bottom:1px solid var(--border);">
                               <th style="text-align:left; padding:4px 8px 6px 0;">Control</th>
                               <th style="text-align:left; padding:4px 8px 6px;">Valor</th>
                               <th style="text-align:left; padding:4px 0 6px;">Nota</th>
                           </tr>
                       </thead>
                       <tbody>
-                          <tr style="border-bottom:1px solid var(--border);"><td style="padding:7px 8px 7px 0; font-weight:700;">Entrada</td><td style="padding:7px 8px; color:var(--accent);">LINE (jack)</td><td style="padding:7px 0; color:var(--muted); font-size:12px;">No XLR mic &mdash; nivel de l&iacute;nea (~-10 dBV)</td></tr>
-                          <tr style="border-bottom:1px solid var(--border);"><td style="padding:7px 8px 7px 0; font-weight:700;">GAIN</td><td style="padding:7px 8px; color:#ff6b6b; font-weight:700;">7&ndash;9 o'clock &#9888;</td><td style="padding:7px 0; color:var(--muted); font-size:12px;">M&iacute;nimo funcional. LED CLIP nunca debe encenderse</td></tr>
-                          <tr style="border-bottom:1px solid var(--border);"><td style="padding:7px 8px 7px 0; font-weight:700;">LOW CUT</td><td style="padding:7px 8px; color:#ff6b6b; font-weight:700;">OFF &#9888;</td><td style="padding:7px 0; color:var(--muted); font-size:12px;">No cortar graves al teclado</td></tr>
-                          <tr style="border-bottom:1px solid var(--border);"><td style="padding:7px 8px 7px 0; font-weight:700;">HIGH 12K</td><td style="padding:7px 8px; color:var(--accent);">0 (plano)</td><td style="padding:7px 0; color:var(--muted); font-size:12px;">Punto de partida</td></tr>
-                          <tr style="border-bottom:1px solid var(--border);"><td style="padding:7px 8px 7px 0; font-weight:700;">MID</td><td style="padding:7px 8px; color:#ffa726;">-2 a -3 dB</td><td style="padding:7px 0; color:var(--muted); font-size:12px;">Reduce digital/nasal en 1&ndash;2 kHz (FREQ a 9&ndash;10 o'clock)</td></tr>
-                          <tr style="border-bottom:1px solid var(--border);"><td style="padding:7px 8px 7px 0; font-weight:700;">LOW 80</td><td style="padding:7px 8px; color:var(--accent);">0 o +2 dB</td><td style="padding:7px 0; color:var(--muted); font-size:12px;">Leve boost si el sonido se siente delgado</td></tr>
-                          <tr style="border-bottom:1px solid var(--border);"><td style="padding:7px 8px 7px 0; font-weight:700;">EFX</td><td style="padding:7px 8px; color:#ffa726;">0 (off)</td><td style="padding:7px 0; color:var(--muted); font-size:12px;">Casio ya env&iacute;a efectos por MIDI &mdash; no duplicar</td></tr>
-                          <tr style="border-bottom:1px solid var(--border);"><td style="padding:7px 8px 7px 0; font-weight:700;">PAN</td><td style="padding:7px 8px; color:var(--accent);">Centro</td><td style="padding:7px 0; color:var(--muted); font-size:12px;">O L/R si conectas est&eacute;reo (2 canales)</td></tr>
-                          <tr><td style="padding:7px 8px 7px 0; font-weight:700;">Fader</td><td style="padding:7px 8px; color:var(--accent);">Unity (0 dB)</td><td style="padding:7px 0; color:var(--muted); font-size:12px;">L&iacute;nea marcada "0" en el canal</td></tr>
+                          <tr style="border-bottom:1px solid var(--border);"><td style="padding:7px 8px 7px 0; font-weight:700;">Input</td><td style="padding:7px 8px; color:var(--accent);">LINE (jack)</td><td style="padding:7px 0; color:var(--muted); font-size:13px;">Not the XLR mic input &mdash; line level (~-10 dBV)</td></tr>
+                          <tr style="border-bottom:1px solid var(--border);"><td style="padding:7px 8px 7px 0; font-weight:700;">GAIN</td><td style="padding:7px 8px; color:var(--danger); font-weight:700;">7&ndash;9 o'clock &#9888;</td><td style="padding:7px 0; color:var(--muted); font-size:13px;">Lowest that works. The CLIP LED must never light up</td></tr>
+                          <tr style="border-bottom:1px solid var(--border);"><td style="padding:7px 8px 7px 0; font-weight:700;">LOW CUT</td><td style="padding:7px 8px; color:var(--danger); font-weight:700;">OFF &#9888;</td><td style="padding:7px 0; color:var(--muted); font-size:13px;">Do not cut the low end of the keyboard</td></tr>
+                          <tr style="border-bottom:1px solid var(--border);"><td style="padding:7px 8px 7px 0; font-weight:700;">HIGH 12K</td><td style="padding:7px 8px; color:var(--accent);">0 (flat)</td><td style="padding:7px 0; color:var(--muted); font-size:13px;">Starting point</td></tr>
+                          <tr style="border-bottom:1px solid var(--border);"><td style="padding:7px 8px 7px 0; font-weight:700;">MID</td><td style="padding:7px 8px; color:var(--warn);">-2 to -3 dB</td><td style="padding:7px 0; color:var(--muted); font-size:13px;">Reduces the digital/nasal sound at 1&ndash;2 kHz (FREQ at 9&ndash;10 o'clock)</td></tr>
+                          <tr style="border-bottom:1px solid var(--border);"><td style="padding:7px 8px 7px 0; font-weight:700;">LOW 80</td><td style="padding:7px 8px; color:var(--accent);">0 or +2 dB</td><td style="padding:7px 0; color:var(--muted); font-size:13px;">Slight boost if the sound feels thin</td></tr>
+                          <tr style="border-bottom:1px solid var(--border);"><td style="padding:7px 8px 7px 0; font-weight:700;">EFX</td><td style="padding:7px 8px; color:var(--warn);">0 (off)</td><td style="padding:7px 0; color:var(--muted); font-size:13px;">The Casio already has its own effects &mdash; do not double them</td></tr>
+                          <tr style="border-bottom:1px solid var(--border);"><td style="padding:7px 8px 7px 0; font-weight:700;">PAN</td><td style="padding:7px 8px; color:var(--accent);">Center</td><td style="padding:7px 0; color:var(--muted); font-size:13px;">Or L/R if you connect in stereo (2 channels)</td></tr>
+                          <tr><td style="padding:7px 8px 7px 0; font-weight:700;">Fader</td><td style="padding:7px 8px; color:var(--accent);">Unity (0 dB)</td><td style="padding:7px 0; color:var(--muted); font-size:13px;">The line marked "0" on the channel</td></tr>
                       </tbody>
                   </table>
-                  <div style="margin-top:12px; padding:9px 13px; background:rgba(79,195,247,.07); border:1px solid rgba(79,195,247,.25); border-radius:7px; font-size:11.5px; color:var(--accent); line-height:1.6;">
-                      &#128161; <b>Flujo correcto:</b> sube GAIN (canal en mute) hasta ~0 dB en pasajes fuertes &rarr; fader a unity &rarr; master fader para volumen en sala.
+                  <div style="margin-top:12px; padding:9px 13px; background:rgba(79,195,247,.07); border:1px solid rgba(79,195,247,.25); border-radius:7px; font-size:13px; color:var(--accent); line-height:1.6;">
+                      &#128161; <b>Right order:</b> raise GAIN (channel muted) to ~0 dB on loud passages &rarr; fader at unity &rarr; master fader for the room volume.
                   </div>
               </div>
         </div>
@@ -481,46 +481,46 @@
         
         <!-- VIEW: VIRTUAL (teclado virtual; id view-synth) -->
         <div class="app-view" id="view-synth">
-            <div class="mx vk" lang="es">
+            <div class="mx vk">
                 <div class="vk-top">
-                    <h2>Teclado virtual</h2>
-                    <div class="vk-group" id="vkScenes" role="group" aria-label="Escenas" title="Cambian los tonos de U1, U2 y L, también en el Casio"></div>
-                    <div class="vk-group vk-right"><b>Suena en</b><span class="vk-group" id="vkOuts" role="group" aria-label="Suena en"></span></div>
+                    <h2>Virtual keyboard</h2>
+                    <div class="vk-group" id="vkScenes" role="group" aria-label="Scenes" title="They change the U1, U2 and L tones, on the Casio too"></div>
+                    <div class="vk-group vk-right"><b>Play on</b><span class="vk-group" id="vkOuts" role="group" aria-label="Play on"></span></div>
                 </div>
                 <div class="mx-layers" id="vkLayers"></div>
-                <section class="vk-body" aria-label="Instrumento">
+                <section class="vk-body" aria-label="Instrument">
                     <div class="vk-panel">
                         <div class="vk-lcd" aria-live="polite"><div id="vkChord"></div><div id="vkNotes"></div></div>
                         <div class="vk-knobs" id="vkKnobs"></div>
                         <div class="vk-btns">
-                            <button type="button" id="vkTarget" aria-label="Cambiar la capa que ajustan las perillas"></button>
+                            <button type="button" id="vkTarget" aria-label="Change the layer the knobs control"></button>
                             <button type="button" id="vkSustain">Sustain</button>
-                            <button type="button" id="vkLabels">Notas</button>
-                            <select id="vkVelocity" aria-label="Fuerza de las teclas">
-                                <option value="touch">Fuerza: al tocar</option>
-                                <option value="45">Fuerza: suave</option>
-                                <option value="90">Fuerza: media</option>
-                                <option value="120">Fuerza: fuerte</option>
+                            <button type="button" id="vkLabels">Note names</button>
+                            <select id="vkVelocity" aria-label="Key velocity">
+                                <option value="touch">Velocity: by touch</option>
+                                <option value="45">Velocity: soft</option>
+                                <option value="90">Velocity: medium</option>
+                                <option value="120">Velocity: hard</option>
                             </select>
-                            <button type="button" id="vkSplitDown" aria-label="Bajar el punto de división">Split −</button>
-                            <button type="button" id="vkSplitUp" aria-label="Subir el punto de división">Split +</button>
-                            <button type="button" id="vkLeft" class="vk-slide">◀ Graves</button>
-                            <button type="button" id="vkRight" class="vk-slide">Agudos ▶</button>
+                            <button type="button" id="vkSplitDown" aria-label="Lower the split point">Split −</button>
+                            <button type="button" id="vkSplitUp" aria-label="Raise the split point">Split +</button>
+                            <button type="button" id="vkLeft" class="vk-slide">◀ Lower</button>
+                            <button type="button" id="vkRight" class="vk-slide">Higher ▶</button>
                         </div>
                     </div>
                     <div class="vk-scroll" id="vkScroll"><div class="vk-wide">
                         <div class="vk-zones" id="vkZones" aria-hidden="true"></div>
-                        <div class="vk-keys" id="vkKeys" role="group" aria-label="Teclas, de C2 a C7"></div>
+                        <div class="vk-keys" id="vkKeys" role="group" aria-label="Keys, C2 to C7"></div>
                     </div></div>
                 </section>
-                <p class="vk-help">Con el teclado del PC: A S D F G H J K L son las teclas blancas desde <b id="vkPcBase">C4</b>, W E T Y U O P las negras. Z y X cambian de octava, espacio es sustain.</p>
+                <p class="vk-help">With the PC keyboard: A S D F G H J K L are the white keys from <b id="vkPcBase">C4</b>, W E T Y U O P the black ones. Z and X change octave, space is sustain.</p>
                 <details class="mx-browser vk-more">
-                    <summary>Sonido del PC <span id="sf2-status">Cargando…</span></summary>
-                    <label class="vk-check"><input type="checkbox" id="pcSynthToggle" autocomplete="off"> Lo que toco en el Casio suena también en el PC</label>
-                    <p>El PC tiene 128 instrumentos. En automático usa el más parecido al tono del Casio; también puedes fijar uno:</p>
+                    <summary>PC sound <span id="sf2-status">Loading…</span></summary>
+                    <label class="vk-check"><input type="checkbox" id="pcSynthToggle" autocomplete="off"> What I play on the Casio also sounds on the PC</label>
+                    <p>The PC has 128 instruments. On automatic it uses the closest one to the Casio tone; you can also pick one:</p>
                     <div class="vk-progs" id="vkProgs"></div>
-                    <label class="vk-file">Cargar otro archivo de sonidos (.sf2) <input type="file" id="sf2-file" accept=".sf2"></label>
-                    <p><b>Videollamadas (Zoom, OBS):</b> usa Voicemeeter para llevar el audio del navegador a la llamada. Si prefieres plugins (Kontakt, Keyscape), elige LoopMIDI como salida MIDI, toca con "Suena en: Casio" y recibe las notas en el plugin.</p>
+                    <label class="vk-file">Load another sound file (.sf2) <input type="file" id="sf2-file" accept=".sf2"></label>
+                    <p><b>Video calls (Zoom, OBS):</b> use Voicemeeter to send the browser audio to the call. If you prefer plugins (Kontakt, Keyscape), choose LoopMIDI as the MIDI output, play with "Play on: Casio" and receive the notes in the plugin.</p>
                 </details>
             </div>
         </div>
@@ -532,7 +532,7 @@
                     <h2>Harmonic Circle</h2>
                     <div style="display:flex; gap:10px; align-items:center;">
                         <span class="dim">Key:</span>
-                        <select id="harm-key" class="search-input" style="width:80px; font-weight:bold;">
+                        <select id="harm-key" class="search-input" style="width:80px">
                             <option value="C">C</option>
                             <option value="C#">C# / Db</option>
                             <option value="D">D</option>
@@ -546,7 +546,7 @@
                             <option value="A#">A# / Bb</option>
                             <option value="B">B</option>
                         </select>
-                        <select id="harm-mode" class="search-input" style="width:145px;">
+                        <select id="harm-mode" class="search-input" style="width:145px">
                             <option value="ionian">Ionian (Major)</option>
                             <option value="dorian">Dorian</option>
                             <option value="phrygian">Phrygian</option>
@@ -584,55 +584,55 @@
                     <div class="panel" style="flex: 1; display:flex; flex-direction:column; gap:12px;">
                         
                         <!-- Sub-Tabs Navigation -->
-                        <div style="display:flex; gap:6px; background:rgba(0,0,0,0.2); padding:4px; border-radius:8px; border:1px solid rgba(255,255,255,0.06);">
-                            <button id="lib-tab-btn-songs" class="btn active-tab" style="flex:1; padding:6px 12px; font-size:12px; font-weight:bold;">SONGS</button>
-                            <button id="lib-tab-btn-events" class="btn" style="flex:1; padding:6px 12px; font-size:12px; font-weight:bold;">EVENTS</button>
+                        <div style="display:flex; gap:6px; background:var(--input-bg); padding:4px; border-radius:8px; border:1px solid var(--line);">
+                            <button id="lib-tab-btn-songs" class="btn active-tab" style="flex:1">Songs</button>
+                            <button id="lib-tab-btn-events" class="btn" style="flex:1">Events</button>
                         </div>
 
                         <!-- SUB-PANEL: SONGS -->
                         <div id="lib-subpanel-songs" style="display:flex; flex-direction:column; gap:10px; flex:1; min-height:0;">
                             <div style="display:flex; gap:6px; align-items:center;">
-                                <input type="text" id="lib-song-search-filter" class="search-input" placeholder="Filter by title, artist or lyrics..." style="padding: 8px 12px; font-size: 13px; flex:1;">
-                                <button id="lib-btn-import" title="Importar artista de lacuerda.net"
+                                <input type="text" id="lib-song-search-filter" class="search-input" placeholder="Filter by title, artist or lyrics..." style="flex:1">
+                                <button id="lib-btn-import" title="Import an artist from lacuerda.net"
                                         onclick="LacuerdaImport.openPanel()"
-                                        style="padding:8px 10px; background:rgba(var(--accent-rgb,0,255,204),0.1); border:1px solid rgba(var(--accent-rgb,0,255,204),0.25); border-radius:8px; cursor:pointer; color:var(--accent); font-size:18px; line-height:1; flex-shrink:0;"
+                                        style="min-width:44px; min-height:44px; padding:8px 10px; background:rgba(var(--accent-rgb,0,255,204),0.1); border:1px solid rgba(var(--accent-rgb,0,255,204),0.25); border-radius:8px; cursor:pointer; color:var(--accent); font-size:18px; line-height:1; flex-shrink:0;"
                                         onmouseover="this.style.background='rgba(var(--accent-rgb,0,255,204),0.2)'"
                                         onmouseout="this.style.background='rgba(var(--accent-rgb,0,255,204),0.1)'">
                                     <span class="material-symbols-outlined" style="font-size:18px; vertical-align:middle;">download</span>
                                 </button>
                             </div>
                             <div id="cloud-song-list-container" class="song-list-scroll" style="overflow-y:auto; flex:1; min-height:0; max-height:calc(100vh - 180px); position:relative; padding-right:24px; scrollbar-width:thin; scrollbar-color:var(--accent) rgba(255,255,255,0.06);">
-                                <div style="color:var(--text-muted); font-size:12px; padding:10px;">Loading song library...</div>
+                                <div style="color:var(--text-muted); font-size:13px; padding:10px;">Loading song library...</div>
                             </div>
                         </div>
 
-                        <!-- MODAL: Importar artista de lacuerda.net -->
+                        <!-- MODAL: Import an artist from lacuerda.net -->
                         <div id="lacuerda-import-panel" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.6); align-items:center; justify-content:center;">
                             <div style="background:var(--panel-bg,#1a1a2e); border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:24px; width:min(420px,90vw); display:flex; flex-direction:column; gap:14px;">
                                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                                    <span style="font-size:14px; font-weight:800; color:var(--text); letter-spacing:0.05em;">IMPORTAR DE LACUERDA.NET</span>
-                                    <button onclick="LacuerdaImport.closePanel()" style="background:none; border:none; cursor:pointer; color:var(--text-muted); font-size:20px; line-height:1;">?</button>
+                                    <span style="font-size:14px; font-weight:800; color:var(--text); letter-spacing:0.05em;">Import from lacuerda.net</span>
+                                    <button onclick="LacuerdaImport.closePanel()" style="background:none; border:none; cursor:pointer; color:var(--text-muted); font-size:20px; line-height:1;">✕</button>
                                 </div>
                                 <div style="display:flex; flex-direction:column; gap:8px;">
-                                    <label style="font-size:11px; font-weight:700; color:var(--text-muted); letter-spacing:0.06em;">ARTISTA (slug en lacuerda.net) *</label>
-                                    <input id="lacuerda-input-artist" class="search-input" placeholder="ej: marco_barrientos" style="padding:8px 12px; font-size:13px;">
+                                    <label style="font-size:13px; font-weight:700; color:var(--text-muted); letter-spacing:0.06em;">Artist (slug on lacuerda.net) *</label>
+                                    <input id="lacuerda-input-artist" class="search-input" placeholder="e.g. marco_barrientos">
                                 </div>
                                 <div style="display:flex; gap:8px;">
                                     <div style="display:flex; flex-direction:column; gap:8px; flex:1;">
-                                        <label style="font-size:11px; font-weight:700; color:var(--text-muted); letter-spacing:0.06em;">NOMBRE A MOSTRAR (opcional)</label>
-                                        <input id="lacuerda-input-displayname" class="search-input" placeholder="ej: Marco Barrientos" style="padding:8px 12px; font-size:13px;">
+                                        <label style="font-size:13px; font-weight:700; color:var(--text-muted); letter-spacing:0.06em;">Display name (optional)</label>
+                                        <input id="lacuerda-input-displayname" class="search-input" placeholder="e.g. Marco Barrientos">
                                     </div>
                                     <div style="display:flex; flex-direction:column; gap:8px; flex:1;">
-                                        <label style="font-size:11px; font-weight:700; color:var(--text-muted); letter-spacing:0.06em;">ID CARPETA (opcional)</label>
-                                        <input id="lacuerda-input-artistid" class="search-input" placeholder="ej: marco_barrientos" style="padding:8px 12px; font-size:13px;">
+                                        <label style="font-size:13px; font-weight:700; color:var(--text-muted); letter-spacing:0.06em;">Folder ID (optional)</label>
+                                        <input id="lacuerda-input-artistid" class="search-input" placeholder="e.g. marco_barrientos">
                                     </div>
                                 </div>
-                                <div id="lacuerda-import-log" style="display:none; background:rgba(0,0,0,0.3); border-radius:8px; padding:10px; font-size:11px; font-family:monospace; color:var(--text-muted); max-height:160px; overflow-y:auto; white-space:pre-wrap;"></div>
+                                <div id="lacuerda-import-log" style="display:none; background:rgba(0,0,0,0.3); border-radius:8px; padding:10px; font-size:13px; font-family:monospace; color:var(--text-muted); max-height:160px; overflow-y:auto; white-space:pre-wrap;"></div>
                                 <div style="display:flex; gap:8px; justify-content:flex-end; align-items:center;">
-                                    <span id="lacuerda-import-status" style="font-size:11px; color:var(--text-muted); flex:1;"></span>
+                                    <span id="lacuerda-import-status" style="font-size:13px; color:var(--text-muted); flex:1;"></span>
                                     <button id="lacuerda-btn-import" onclick="LacuerdaImport.run()"
-                                            style="padding:9px 20px; font-size:13px; font-weight:700; background:var(--accent); color:#000; border:none; border-radius:8px; cursor:pointer;">
-                                        Importar
+                                            style="padding:9px 20px; font-size:13px; font-weight:700; background:var(--accent); color:var(--on-accent); border:none; border-radius:8px; cursor:pointer;">
+                                        Import
                                     </button>
                                 </div>
                             </div>
@@ -641,12 +641,12 @@
                         <!-- SUB-PANEL: EVENTS -->
                         <div id="lib-subpanel-events" style="display:none; flex-direction:column; gap:12px; flex:1; min-height:0;">
                             <div style="display: flex; gap: 8px;">
-                                <input type="date" id="lib-date-picker" class="search-input" style="flex: 1;" title="Filtrar por fecha (vacío = todos los eventos)">
-                                <button class="btn" id="lib-btn-clear-date" title="Mostrar todos los eventos" style="padding: 0 12px; font-size: 11px;">Todos</button>
-                                <button class="btn" id="lib-btn-add-event" style="padding: 0 14px;"><span class="material-symbols-outlined">add</span></button>
+                                <input type="date" id="lib-date-picker" class="search-input" style="flex: 1" title="Filter by date (empty = all events)">
+                                <button class="btn" id="lib-btn-clear-date" title="Show all events">All</button>
+                                <button class="btn" id="lib-btn-add-event"><span class="material-symbols-outlined">add</span></button>
                             </div>
                             <div id="lib-event-list" class="song-list-scroll" style="overflow-y:auto; flex:1; min-height:0; max-height:calc(100vh - 290px); scrollbar-width:thin; scrollbar-color:var(--accent) rgba(255,255,255,0.06);">
-                                <div class="event-list-empty" style="padding:20px; text-align:center; color:var(--text-muted); font-size:12px;">
+                                <div class="event-list-empty" style="padding:20px; text-align:center; color:var(--text-muted); font-size:13px;">
                                     No events scheduled.<br>Select a date above.
                                 </div>
                             </div>
@@ -664,15 +664,15 @@
                             <div style="display:flex; align-items:center; gap:8px;">
                                 <span id="lib-song-artist" style="color: var(--text-muted); font-weight: 600; font-family: var(--main-font);">Select a song or search above</span>
                                 <a id="lib-song-source-link" href="#" target="_blank" rel="noopener"
-                                   style="display:none; font-size:11px; color:var(--accent); text-decoration:none; opacity:0.75;"
-                                   title="Ver en lacuerda.net">? lacuerda.net</a>
+                                   style="display:none; font-size:13px; color:var(--accent); text-decoration:none; opacity:0.75;"
+                                   title="View on lacuerda.net">↗ lacuerda.net</a>
                             </div>
                         </div>
 
                         <div style="display: flex; gap: 12px; align-items: center;">
                             <!-- Transpose Control -->
                             <div class="global-bar">
-                                <span class="global-label">TRANSPOSE</span>
+                                <span class="global-label">Transpose</span>
                                 <div class="step-btns">
                                     <button class="step-btn" id="lib-transpose-down">-</button>
                                     <span class="step-val" id="lib-transpose-label" style="min-width:40px;">0</span>
@@ -682,40 +682,40 @@
                             </div>
 
                             <!-- Action Buttons -->
-                            <button class="btn" id="lib-btn-save-cloud" style="padding: 8px 16px; font-weight: 600; color: #33cc66; border-color: rgba(51, 204, 102, 0.4); display: none;">
+                            <button class="btn" id="lib-btn-save-cloud" style="color: #33cc66; border-color: rgba(51, 204, 102, 0.4); display: none">
                                 Save to Cloud
                             </button>
-                            <button class="btn" id="lib-btn-yt" style="padding: 8px 14px; font-weight: 600; color: #ff4d4d; border-color: rgba(255, 77, 77, 0.35);" title="Sincronizar con YouTube">
+                            <button class="btn" id="lib-btn-yt" style="color: #ff4d4d; border-color: rgba(255, 77, 77, 0.35)" title="Sync with YouTube">
                                 YouTube
                             </button>
-                            <button class="btn" id="lib-btn-fullscreen" style="padding: 8px 16px; font-weight: 600;">
+                            <button class="btn" id="lib-btn-fullscreen">
                                 Focus
                             </button>
                         </div>
                     </div>
 
                     <!-- YouTube Sync Bar -->
-                    <div id="lib-yt-bar" style="display:none; margin-bottom:14px; padding:12px; border-radius:10px; background:rgba(0,0,0,0.22); border:1px solid rgba(255,255,255,0.08); flex-wrap:wrap; gap:12px; align-items:center;">
+                    <div id="lib-yt-bar" style="display:none; margin-bottom:14px; padding:12px; border-radius:10px; background:var(--input-bg); border:1px solid var(--line); flex-wrap:wrap; gap:12px; align-items:center;">
                         <div id="lib-yt-tracks" style="display:none; width:100%; gap:6px; flex-wrap:wrap;"></div>
                         <div style="display:flex; flex-direction:column; gap:8px; flex:1; min-width:220px;">
                             <div style="display:flex; gap:6px; align-items:center;">
-                                <input type="text" id="lib-yt-input" class="search-input" placeholder="Pega link o ID de YouTube..." style="flex:1; padding:6px 10px; font-size:12px; min-height:auto;">
-                                <button class="btn" id="lib-yt-load" style="padding:6px 12px; font-size:12px; font-weight:700;">Cargar</button>
+                                <input type="text" id="lib-yt-input" class="search-input" placeholder="Paste a YouTube link or ID" style="flex:1">
+                                <button class="btn" id="lib-yt-load">Load</button>
                             </div>
                             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                                <button class="btn" id="lib-yt-play" style="padding:6px 14px; font-size:12px; font-weight:700; color:var(--accent); border-color:rgba(var(--accent-rgb,0,255,204),0.35);">Play</button>
-                                <label style="display:flex; align-items:center; gap:5px; font-size:12px; color:var(--text-muted); cursor:pointer; user-select:none;">
+                                <button class="btn" id="lib-yt-play" style="color:var(--accent); border-color:rgba(var(--accent-rgb,0,255,204),0.35)">Play</button>
+                                <label style="display:flex; align-items:center; gap:5px; font-size:13px; color:var(--text-muted); cursor:pointer; user-select:none;">
                                     <input type="checkbox" id="lib-yt-sync" checked> Sync Scroll
                                 </label>
-                                <div class="step-btns" style="transform:scale(0.88);" title="Velocidad del auto-scroll (útil si cantas solo una parte)">
+                                <div class="step-btns" style="transform:scale(0.88);" title="Auto-scroll speed (useful if you only sing one part)">
                                     <button class="step-btn" id="lib-yt-spd-down">-</button>
-                                    <span class="step-val" id="lib-yt-spd-val" style="min-width:34px; font-size:11px;">1.0x</span>
+                                    <span class="step-val" id="lib-yt-spd-val" style="min-width:34px; font-size:13px;">1.0x</span>
                                     <button class="step-btn" id="lib-yt-spd-up">+</button>
                                 </div>
-                                <span id="lib-yt-time" style="font-size:11px; font-family:monospace; color:var(--text-muted);">0:00 / 0:00</span>
-                                <span id="lib-yt-key-info" style="display:none; padding:2px 6px; border:1px solid transparent; border-radius:4px; font-size:11px; font-weight:700;"></span>
-                                <button class="btn" id="lib-yt-match-key" style="display:none; padding:4px 10px; font-size:11px; font-weight:700; color:#633900; background:#fff7e6; border-color:#8a5200;">Match chart</button>
-                                <button class="btn" id="lib-yt-match-casio" style="display:none; padding:4px 10px; font-size:11px; font-weight:700; color:#075f52; border-color:rgba(var(--accent-rgb,0,255,204),0.65);" title="Transpose the Casio CT-S500 to the video's key while reading your current chart">Match Casio</button>
+                                <span id="lib-yt-time" style="font-size:13px; font-family:monospace; color:var(--text-muted);">0:00 / 0:00</span>
+                                <span id="lib-yt-key-info" style="display:none; padding:2px 6px; border:1px solid transparent; border-radius:4px; font-size:13px; font-weight:700;"></span>
+                                <button class="btn" id="lib-yt-match-key" style="display:none; color:#633900; background:#fff7e6; border-color:#8a5200">Match chart</button>
+                                <button class="btn" id="lib-yt-match-casio" style="display:none; color:#075f52; border-color:rgba(var(--accent-rgb,0,255,204),0.65)" title="Transpose the Casio CT-S500 to the video's key while reading your current chart">Match Casio</button>
                             </div>
                         </div>
                         <div id="lib-yt-player-wrap" style="width:220px; height:124px; border-radius:8px; overflow:hidden; background:#000; flex-shrink:0;">
@@ -737,9 +737,9 @@
             
             <!-- Toolbar: Quick Search and Import -->
             <div class="panel panel-toolbar" style="align-items: center; gap: 12px;">
-                <input type="text" id="trainer-search-input" class="search-input" placeholder="Search piece or composer (e.g. Chopin, Mozart, Interstellar)..." style="flex:1; font-family: var(--main-font);">
+                <input type="text" id="trainer-search-input" class="search-input" placeholder="Search piece or composer (e.g. Chopin, Mozart, Interstellar)..." style="flex:1">
                 
-                <label for="trainer-file-import" class="btn" style="display:flex; align-items:center; gap:8px; cursor:pointer; background:var(--accent-dim); color:var(--accent); border-color:var(--accent); padding: 8px 18px; font-weight:600; white-space:nowrap;">
+                <label for="trainer-file-import" class="btn" style="display:flex; align-items:center; gap:8px; cursor:pointer; background:var(--accent-dim); color:var(--accent); border-color:var(--accent); white-space:nowrap">
                     <span class="material-symbols-outlined">file_upload</span> Import Local MIDI
                 </label>
                 <input type="file" id="trainer-file-import" accept=".mid,.midi" style="display:none;">
@@ -752,16 +752,16 @@
                     <div class="panel" style="flex: 1; display:flex; flex-direction:column; gap:12px;">
                         
                         <!-- Difficulty Filter Chips -->
-                        <div style="display:flex; gap:4px; background:rgba(0,0,0,0.25); padding:4px; border-radius:8px; border:1px solid rgba(255,255,255,0.06); overflow-x:auto;">
-                            <button class="btn trainer-filter-btn active-tab" data-diff="all" style="flex:1; padding:6px 6px; font-size:11px; font-weight:bold;">ALL</button>
-                            <button class="btn trainer-filter-btn" data-diff="beginner" style="flex:1; padding:6px 6px; font-size:11px; font-weight:bold;">EASY</button>
-                            <button class="btn trainer-filter-btn" data-diff="intermediate" style="flex:1; padding:6px 6px; font-size:11px; font-weight:bold;">MID</button>
-                            <button class="btn trainer-filter-btn" data-diff="advanced" style="flex:1; padding:6px 6px; font-size:11px; font-weight:bold;">ADV</button>
+                        <div style="display:flex; gap:4px; background:var(--input-bg); padding:4px; border-radius:8px; border:1px solid var(--line); overflow-x:auto;">
+                            <button class="btn trainer-filter-btn active-tab" data-diff="all" style="flex:1">All</button>
+                            <button class="btn trainer-filter-btn" data-diff="beginner" style="flex:1">Easy</button>
+                            <button class="btn trainer-filter-btn" data-diff="intermediate" style="flex:1">Medium</button>
+                            <button class="btn trainer-filter-btn" data-diff="advanced" style="flex:1">Hard</button>
                         </div>
 
                         <!-- Pieces List Container -->
                         <div id="trainer-song-list-container" class="song-list-scroll" style="overflow-y:auto; flex:1; min-height:480px; max-height:calc(100vh - 290px); display:flex; flex-direction:column; gap:6px;">
-                            <div style="color:var(--text-muted); font-size:12px; padding:10px;">Loading trainer pieces...</div>
+                            <div style="color:var(--text-muted); font-size:13px; padding:10px;">Loading trainer pieces...</div>
                         </div>
 
                     </div>
@@ -775,7 +775,7 @@
                             <h2 id="trainer-current-song-title" style="margin: 0 0 4px 0; font-size: 24px; font-family: var(--main-font); color: var(--text);">No Piece Selected</h2>
                             <div style="display:flex; align-items:center; gap:10px;">
                                 <span id="trainer-current-song-artist" style="color: var(--text-muted); font-weight: 600; font-family: var(--main-font);">Choose a piece from the catalog or import a MIDI file</span>
-                                <span id="trainer-current-song-diff" class="tone-badge" style="display:none; font-size:11px; font-weight:bold; padding:2px 8px; border-radius:4px;"></span>
+                                <span id="trainer-current-song-diff" class="tone-badge" style="display:none; font-size:13px; font-weight:bold; padding:2px 8px; border-radius:4px;"></span>
                             </div>
                         </div>
                     </div>
@@ -784,13 +784,13 @@
                     <div class="daw-transport-bar" style="margin-bottom:0;">
                         
                         <div class="daw-btn-group">
-                            <button class="btn daw-btn-play" id="trainer-btn-play" style="display:flex; align-items:center; gap:5px;">
+                            <button class="btn daw-btn-play" id="trainer-btn-play" style="display:flex; align-items:center; gap:5px">
                                 <span class="material-symbols-outlined">play_arrow</span> Play
                             </button>
-                            <button class="btn daw-btn-stop" id="trainer-btn-stop" style="display:flex; align-items:center; gap:5px;">
+                            <button class="btn daw-btn-stop" id="trainer-btn-stop" style="display:flex; align-items:center; gap:5px">
                                 <span class="material-symbols-outlined">stop</span> Stop
                             </button>
-                            <button class="btn" id="trainer-btn-wait" style="display:flex; align-items:center; gap:5px;">
+                            <button class="btn" id="trainer-btn-wait" style="display:flex; align-items:center; gap:5px">
                                 <span class="material-symbols-outlined">front_hand</span> Wait Mode
                             </button>
                         </div>
@@ -801,8 +801,8 @@
                                 <span class="daw-control-label">Tempo</span>
                                 <div class="daw-stepper">
                                     <button id="trainer-tempo-minus">-</button>
-                                    <input type="text" id="trainer-tempo-val" class="search-input" value="120" style="border: none; padding: 4px; width: 45px; text-align:center; font-weight:bold; min-height:auto; color: var(--text);">
-                                    <span style="font-size: 11px; color: var(--text-muted); padding-right: 8px;">BPM</span>
+                                    <input type="text" id="trainer-tempo-val" class="search-input" value="120" style="border: none; padding: 4px; width: 45px; text-align:center; color: var(--text)">
+                                    <span style="font-size:13px; color: var(--text-muted); padding-right: 8px;">BPM</span>
                                     <button id="trainer-tempo-plus">+</button>
                                 </div>
                             </div>
@@ -812,8 +812,8 @@
                                 <span class="daw-control-label">Pitch</span>
                                 <div class="daw-stepper">
                                     <button id="trainer-pitch-minus">-</button>
-                                    <input type="text" id="trainer-pitch-val" class="search-input" value="0" style="border: none; padding: 4px; width: 35px; text-align:center; font-weight:bold; color: var(--accent); min-height:auto;">
-                                    <span style="font-size: 11px; color: var(--text-muted); padding-right: 8px;">Semi</span>
+                                    <input type="text" id="trainer-pitch-val" class="search-input" value="0" style="border: none; padding: 4px; width: 35px; text-align:center; color: var(--accent)">
+                                    <span style="font-size:13px; color: var(--text-muted); padding-right: 8px;">Semi</span>
                                     <button id="trainer-pitch-plus">+</button>
                                 </div>
                             </div>
@@ -844,16 +844,16 @@
 
     <script src="raw_tones.js"></script>
     <script src="raw_rhythms.js"></script>
-    <script src="eq.js?v370"></script>
-    <script src="pitch.js?v370"></script>
-    <script src="presets.js?v370"></script>
-    <script src="mixer.js?v370"></script>
-    <script src="virtual.js?v370"></script>
-    <script src="app.js?v370"></script>
-    <script src="chords.js?v370"></script>
-    <script src="harmony.js?v370"></script>
-    <script src="library.js?v370"></script>
-    <script src="trainer.js?v370"></script>
+    <script src="eq.js?v371"></script>
+    <script src="pitch.js?v371"></script>
+    <script src="presets.js?v371"></script>
+    <script src="mixer.js?v371"></script>
+    <script src="virtual.js?v371"></script>
+    <script src="app.js?v371"></script>
+    <script src="chords.js?v371"></script>
+    <script src="harmony.js?v371"></script>
+    <script src="library.js?v371"></script>
+    <script src="trainer.js?v371"></script>
 </body>
 </html>
 

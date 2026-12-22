@@ -261,7 +261,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const extTitle = document.createElement('div');
             extTitle.textContent = 'Suggested extensions:';
-            extTitle.style.cssText = 'font-size: 12px; color: var(--text-muted); margin-top: 4px;';
+            extTitle.style.cssText = 'font-size:13px; color: var(--text-muted); margin-top: 4px;';
             card.appendChild(extTitle);
 
             const tagsContainer = document.createElement('div');
@@ -272,9 +272,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 tag.textContent = ext;
                 tag.style.cssText = `
                     background: var(--bg);
-                    padding: 4px 10px;
+                    padding: 11px 12px;
                     border-radius: 12px;
-                    font-size: 12px;
+                    font-size:13px;
                     font-weight: 600;
                     color: var(--text);
                     border: 1px solid var(--border);
@@ -299,7 +299,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
 
                     tag.style.background = 'var(--accent)';
-                    tag.style.color = '#000';
+                    tag.style.color = 'var(--on-accent)';
                     globalActiveTag = tag;
 
                     const intervals = EXT_INTERVALS[ext] || [];
@@ -324,7 +324,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderAllChords() {
         const key = harmKeySelect.value;
-        allSection.innerHTML = '<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">All chords on the selected key:</div>';
+        allSection.innerHTML = '<div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">All chords on the selected key:</div>';
         const wrap = document.createElement('div');
         wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;';
         Object.keys(window.ChordDict.TYPES).sort((a, b) => /^\d+$/.test(a) - /^\d+$/.test(b)).forEach(type => {
@@ -333,7 +333,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.textContent = chord.name;
-            btn.style.cssText = 'background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer;';
+            btn.style.cssText = 'background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;min-height:44px;padding:0 13px;font-size:14px;font-weight:600;cursor:pointer;';
             btn.addEventListener('click', () => {
                 const svg = document.getElementById('harm-keyboard-svg');
                 document.getElementById('harm-keyboard-title').textContent = chord.name + ' (' + chord.notes.map(n => n.label).join('-') + ')';

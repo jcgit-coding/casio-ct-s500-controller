@@ -92,12 +92,12 @@ const Pitch = (() => {
     function updateDiag() {
         const el = document.getElementById('pitchDiag');
         if (!el) return;
-        const out = hasOutput() ? 'ch 0,1,2' : 'sin salida MIDI';
+        const out = hasOutput() ? 'ch 0,1,2' : 'no MIDI output';
         const when = last ? Math.round((Date.now() - last.at) / 100) / 10 + 's' : '—';
         el.textContent =
             `OCTAVE ${globalOctave} · TRANSPOSE ${globalTranspose >= 0 ? '+' + globalTranspose : globalTranspose}` +
             ` → RPN ${rpnValue()} (${out})` +
-            (last ? ` · ${last.reason} hace ${when}` : '');
+            (last ? ` · ${last.reason}, ${when} ago` : '');
     }
 
     function flush(reason) {
@@ -288,15 +288,15 @@ const Pitch = (() => {
                 await sleep(PITCH_CHANNEL_GAP * 3 + 20);
                 const chans = readChannels();
                 const ok = [0, 1, 2].every(ch => chans[ch] === expected);
-                results.push({ name, ok, detail: `esperado ${expected} · enviado ${JSON.stringify(chans)}` });
+                results.push({ name, ok, detail: `expected ${expected} · sent ${JSON.stringify(chans)}` });
             };
 
-            await run('neutro (oct 0, trn 0)',   () => { globalOctave = 0;  globalTranspose = 0;  }, 64);
-            await run('octava +1',               () => { globalOctave = 1;  globalTranspose = 0;  }, 76);
-            await run('octava +2, transpose -3', () => { globalOctave = 2;  globalTranspose = -3; }, 85);
+            await run('neutral (oct 0, trn 0)',   () => { globalOctave = 0;  globalTranspose = 0;  }, 64);
+            await run('octave +1',               () => { globalOctave = 1;  globalTranspose = 0;  }, 76);
+            await run('octave +2, transpose -3', () => { globalOctave = 2;  globalTranspose = -3; }, 85);
             await run('transpose +12',           () => { globalOctave = 0;  globalTranspose = 12; }, 76);
-            await run('octava -2 (limite)',        () => { globalOctave = -2; globalTranspose = 0;  }, 40);
-            await run('trn +12 y octava +2 -> octava recorta a +1 (total 24)', () => { api.setOctave(0); api.setTranspose(12); api.setOctave(2); }, 88);
+            await run('octave -2 (limit)',        () => { globalOctave = -2; globalTranspose = 0;  }, 40);
+            await run('trn +12 and octave +2 -> octave is cut to +1 (total 24)', () => { api.setOctave(0); api.setTranspose(12); api.setOctave(2); }, 88);
             await run('clamp (oct 9, trn -99)',  () => { api.setTranspose(0); api.setOctave(9); api.setTranspose(-99); }, 76);
             await run('NaN -> 0',                () => { api.setOctave(0); api.setTranspose('abc'); }, 64);
 
@@ -308,7 +308,7 @@ const Pitch = (() => {
             await sleep(PITCH_DEBOUNCE_MS + PITCH_CHANNEL_GAP * 3 + 40);
             const chans = readChannels();
             const debounceOk = [0, 1, 2].every(ch => chans[ch] === 66);
-            results.push({ name: 'debounce (solo el último)', ok: debounceOk, detail: `esperado 66 · enviado ${JSON.stringify(chans)}` });
+            results.push({ name: 'debounce (last one only)', ok: debounceOk, detail: `expected 66 · sent ${JSON.stringify(chans)}` });
 
             // Restore the real state and output.
             globalOctave = savedOct;

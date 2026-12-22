@@ -36,7 +36,7 @@ const TrainerApp = {
                 <div style="background:rgba(255,255,255,0.08); border-radius:6px; overflow:hidden; height:6px; width:100%; max-width:480px; margin-bottom:10px;">
                     <div id="trainer-progress-bar" style="height:100%; width:0%; background:var(--accent); border-radius:6px; transition:width 0.2s;"></div>
                 </div>
-                <div id="trainer-time-display" style="font-size:11px; color:var(--text-muted); margin-bottom:8px; font-weight:600;">00:00 / 00:00</div>
+                <div id="trainer-time-display" style="font-size:12px; color:var(--text-muted); margin-bottom:8px; font-weight:600;">00:00 / 00:00</div>
                 <div style="font-size:12px; color:var(--text-muted);">
                     Select a piece and press <strong style="color:var(--accent);">Play ▶</strong> to start MIDI playback.<br>
                     Import a <code>.mid</code> file with the button above, or pieces with a MIDI file available will load automatically.
@@ -183,30 +183,35 @@ const TrainerApp = {
             return `
                 <div class="trainer-song-item" data-id="${s.id}"
                     style="padding:10px 12px; border-radius:8px;
-                           background:${isSelected ? 'rgba(0,230,118,0.12)' : 'rgba(255,255,255,0.04)'};
-                           border:1px solid ${isSelected ? 'var(--accent)' : 'rgba(255,255,255,0.06)'};
+                           background:${isSelected ? 'var(--accent-dim)' : 'var(--input-bg)'};
+                           border:1px solid ${isSelected ? 'var(--accent)' : 'var(--line)'};
                            cursor:pointer; transition:all .2s;
                            display:flex; justify-content:space-between; align-items:center;"
                     onclick="TrainerApp.selectSong('${s.id}')">
                     <div style="flex:1; min-width:0; padding-right:8px;">
                         <div style="font-weight:600; font-size:13px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${s.title}</div>
-                        <div style="font-size:11px; color:var(--text-muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${s.artist || "Unknown Composer"}</div>
+                        <div style="font-size:12px; color:var(--text-muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${s.artist || "Unknown Composer"}</div>
                     </div>
-                    <span style="font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.5px; ${diffCss}">
-                        ${s.difficulty || "MID"}
+                    <span style="font-size:12px; font-weight:700; padding:2px 6px; border-radius:4px; ${diffCss}">
+                        ${this._diffName(s.difficulty)}
                     </span>
                 </div>
             `;
         }).join('');
     },
 
+    _diffName(diff) {
+        const d = (diff || '').toLowerCase();
+        return /beg|easy/.test(d) ? 'Easy' : /exp/.test(d) ? 'Expert' : /adv/.test(d) ? 'Hard' : 'Medium';
+    },
+
     _diffStyle(diff) {
         const d = (diff || '').toLowerCase();
         if (d.includes('beg') || d.includes('easy'))
-            return 'background:rgba(46,204,113,0.2); color:#2ecc71; border:1px solid rgba(46,204,113,0.4);';
+            return 'color:var(--ok); border:1px solid currentColor;';
         if (d.includes('adv') || d.includes('exp'))
-            return 'background:rgba(231,76,60,0.2); color:#e74c3c; border:1px solid rgba(231,76,60,0.4);';
-        return 'background:rgba(243,156,18,0.2); color:#f39c12; border:1px solid rgba(243,156,18,0.4);';
+            return 'color:var(--danger); border:1px solid currentColor;';
+        return 'color:var(--warn); border:1px solid currentColor;';
     },
 
     async selectSong(id) {
@@ -232,8 +237,8 @@ const TrainerApp = {
         if (titleEl)  titleEl.innerText  = this.currentSong.title;
         if (artistEl) artistEl.innerText = this.currentSong.artist || "Classical Repertoire";
         if (diffEl) {
-            diffEl.innerText   = this.currentSong.difficulty || "INTERMEDIATE";
-            diffEl.style.cssText = `display:inline-block; font-size:11px; font-weight:bold; padding:2px 8px; border-radius:4px; ${this._diffStyle(this.currentSong.difficulty)}`;
+            diffEl.innerText   = this._diffName(this.currentSong.difficulty);
+            diffEl.style.cssText = `display:inline-block; font-size:12px; font-weight:bold; padding:2px 8px; border-radius:4px; ${this._diffStyle(this.currentSong.difficulty)}`;
         }
 
         // Attempt to fetch MIDI file
@@ -269,8 +274,8 @@ const TrainerApp = {
             if (titleEl)  titleEl.innerText  = cleanName;
             if (artistEl) artistEl.innerText = 'Imported MIDI';
             if (diffEl) {
-                diffEl.innerText   = 'CUSTOM';
-                diffEl.style.cssText = 'display:inline-block; font-size:11px; font-weight:bold; padding:2px 8px; border-radius:4px; background:rgba(0,230,118,0.2); color:var(--accent); border:1px solid var(--accent);';
+                diffEl.innerText   = 'Custom';
+                diffEl.style.cssText = 'display:inline-block; font-size:12px; font-weight:bold; padding:2px 8px; border-radius:4px; background:rgba(0,230,118,0.2); color:var(--accent); border:1px solid var(--accent);';
             }
             this.currentSong = { id: '_local', title: cleanName, artist: 'Imported MIDI' };
 
@@ -291,7 +296,7 @@ const TrainerApp = {
         // SpessaSynth must be initialized (PC Synth toggle ON + SF2 loaded)
         const synth = window.spessaSynth;
         if (!synth) {
-            this._showMidiStatus('Enable PC Synth in the Mixer tab and load an SF2 file first.', 'warn');
+            this._showMidiStatus('The PC sound is not ready. Check it in Virtual, PC sound.', 'warn');
             return;
         }
 
