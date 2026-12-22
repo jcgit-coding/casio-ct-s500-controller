@@ -1413,7 +1413,8 @@ async function sf2Init(source, name) {
     const statusEl = document.getElementById('sf2-status');
     if (statusEl) statusEl.innerHTML = '<span style="color:var(--accent);">Loading SpessaSynth...</span>';
     try {
-        const { WorkletSynthesizer } = await import('https://esm.sh/spessasynth_lib@4.3.14');
+        // Local bundle on purpose: the CDN build pulled the latest spessasynth_core and broke the synth (v368).
+        const { WorkletSynthesizer } = await import('./spessasynth_lib.min.js');
 
         if (!spessaCtx) spessaCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (!spessaCtx._workletAdded) {
@@ -1435,6 +1436,9 @@ async function sf2Init(source, name) {
             sf2Buffer = await res.arrayBuffer();
         }
 
+        // The synth never answers for a damaged file, so reject it here (RIFF header + complete length).
+        const head = sf2Buffer.byteLength > 12 ? new DataView(sf2Buffer) : null;
+        if (!head || head.getUint32(0) !== 0x52494646 || head.getUint32(4, true) + 8 > sf2Buffer.byteLength) throw new Error('Invalid or incomplete SF2 file');
         await spessaSynth.soundBankManager.addSoundBank(sf2Buffer, 'main');
         await spessaSynth.isReady;
 
@@ -1472,6 +1476,7 @@ async function sf2Init(source, name) {
                 window.pcSynth.applyCC(ctrl.cc, v !== undefined ? v : ctrl.def, CHANNEL[part]);
             });
         });
+        ['U1','U2','L'].forEach(part => window.pcSynth.programChange(CHANNEL[part], pcPartProgram[part]));
         window.sf2Ready = true;
         if (statusEl) {
             statusEl.dataset.sf2loaded = '1';
@@ -1479,34 +1484,28 @@ async function sf2Init(source, name) {
             sp.textContent = '✔ SF2: ' + (name || 'soundfont.sf2'); // textContent avoids XSS from user filename
             statusEl.innerHTML = ''; statusEl.appendChild(sp);
         }
+        return true;
     } catch(err) {
         console.error('SF2 init error:', err);
         if (statusEl) statusEl.innerHTML = '<span style="color:var(--text-muted);">Error: Could not load SF2</span>';
+        return false;
     }
 }
 
-// Auto-load SF2: IndexedDB cache -> GeneralUser GS CDN -> local fallback
+// Auto-load SF2: IndexedDB cache -> local soundfont.sf2
 (async () => {
     const statusEl = document.getElementById('sf2-status');
     const cached = await sf2LoadCache();
-    if (cached) {
-        await sf2Init(cached.buffer, cached.name);
+    if (cached && await sf2Init(cached.buffer, cached.name)) return;
+    try {
+        if (statusEl) statusEl.innerHTML = '<span style="color:var(--accent);">Downloading soundfont.sf2...</span>';
+        const res = await fetch('./soundfont.sf2');
+        if (!res.ok) throw new Error('SF2 fetch failed: ' + res.status);
+        const buffer = await res.arrayBuffer();
+        await sf2SaveCache('soundfont.sf2', buffer); // before sf2Init: the synth takes ownership of the buffer
+        await sf2Init(buffer, 'soundfont.sf2');
         return;
-    }
-    const GUGS_URL = 'https://cdn.jsdelivr.net/gh/mrbumpy409/GeneralUser-GS@main/GeneralUser-GS.sf2';
-    const LOCAL_URL = './soundfont.sf2';
-
-    for (const [url, name] of [[GUGS_URL, 'GeneralUser GS'], [LOCAL_URL, 'soundfont.sf2']]) {
-        try {
-            if (statusEl) statusEl.innerHTML = `<span style="color:var(--accent);">Downloading ${name}...</span>`;
-            const res = await fetch(url);
-            if (!res.ok) throw new Error('not found');
-            const buffer = await res.arrayBuffer();
-            sf2SaveCache(name, buffer);
-            await sf2Init(buffer, name);
-            return;
-        } catch { /* try next */ }
-    }
+    } catch(err) { console.error('SF2 load error:', err); }
     if (statusEl && !statusEl.dataset.sf2loaded) statusEl.innerHTML = '<span style="color:var(--text-muted);">Error: Could not load SF2</span>';
 })();
 
@@ -1538,10 +1537,10 @@ function initMidiController() {
                 const v = parseInt(volSlider.value);
                 if (volVal) volVal.innerText = v;
                 eqState[part][7] = v;
+                if (window.pcSynth?.applyCC) window.pcSynth.applyCC(7, v, CHANNEL[part]);
                 if (!mctrlEnabled) return; // EXT MIDI off: nothing is sent, so it is not a hand-made volume
                 markVolumeManual(part, v);
                 if (midiOutput) midiOutput.send([0xB0 | CHANNEL[part], 7, v]);
-                if (window.pcSynth?.applyCC) window.pcSynth.applyCC(7, v, CHANNEL[part]);
             });
         }
 
@@ -1552,9 +1551,9 @@ function initMidiController() {
                 const v = parseInt(rvbSlider.value);
                 if (rvbVal) rvbVal.innerText = v;
                 eqState[part][91] = v;
+                if (window.pcSynth?.applyCC) window.pcSynth.applyCC(91, v, CHANNEL[part]);
                 if (!mctrlEnabled) return;
                 if (midiOutput) midiOutput.send([0xB0 | CHANNEL[part], 91, v]);
-                if (window.pcSynth?.applyCC) window.pcSynth.applyCC(91, v, CHANNEL[part]);
             });
         }
 
@@ -1684,6 +1683,23 @@ function vkNoteOff(midiNote) {
     if (pcSynthEnabled && window.pcSynth) window.pcSynth.noteOff(entry.ch, entry.shiftedNote);
 }
 
+// Release every held virtual key on both outputs, whatever the toggles say now.
+function vkReleaseAll() {
+    for (const note in vkActiveKeys) {
+        const { ch, shiftedNote } = vkActiveKeys[note];
+        if (midiOutput) try { midiOutput.send([0x80 | ch, parseInt(note), 0]); } catch(e) {}
+        if (window.pcSynth) try { window.pcSynth.noteOff(ch, shiftedNote); } catch(e) {}
+        delete vkActiveKeys[note];
+    }
+    document.querySelectorAll('.vk-white, .vk-black').forEach(k => k.classList.remove('vk-active'));
+}
+
+// The rack is dimmed only when nothing can sound.
+function updateRackDim() {
+    const rack = document.getElementById('mctrl-rack-content');
+    if (rack) rack.style.opacity = (mctrlEnabled || pcSynthEnabled) ? '' : '0.4';
+}
+
 function getMidiNote(keyEl) {
     const oct = parseInt(keyEl.dataset.oct);
     const n = parseInt(keyEl.dataset.note);
@@ -1723,29 +1739,16 @@ document.getElementById('pcSynthToggle')?.addEventListener('change', e => {
         }
         for (const k in pcActiveNotes) delete pcActiveNotes[k];
         Object.values(CHANNEL).forEach(ch => { try { window.pcSynth.applyCC(64, 0, ch); } catch(e) {} });
-        // Stop any held virtual keyboard notes (use captured channel, not current vkActivePart)
-        for (const note in vkActiveKeys) {
-            try { window.pcSynth.noteOff(vkActiveKeys[note], parseInt(note)); } catch(e) {}
-        }
-        for (const k in vkActiveKeys) delete vkActiveKeys[k];
+        vkReleaseAll();
     }
+    updateRackDim();
 });
 
 // VIRTUAL ON/OFF toggle
 document.getElementById('mctrlToggle')?.addEventListener('change', e => {
     mctrlEnabled = e.target.checked;
-    const rack = document.getElementById('mctrl-rack-content');
-    if (rack) rack.style.opacity = mctrlEnabled ? '' : '0.4';
-    if (!mctrlEnabled) {
-        // Stop any held virtual keyboard notes (use captured channel, not current vkActivePart)
-        for (const note in vkActiveKeys) {
-            const ch = vkActiveKeys[note];
-            if (midiOutput) try { midiOutput.send([0x80 | ch, parseInt(note), 0]); } catch(e) {}
-            if (window.pcSynth) try { window.pcSynth.noteOff(ch, parseInt(note)); } catch(e) {}
-        }
-        for (const k in vkActiveKeys) delete vkActiveKeys[k];
-        document.querySelectorAll('.vk-white, .vk-black').forEach(k => k.classList.remove('vk-active'));
-    }
+    updateRackDim();
+    if (!mctrlEnabled) vkReleaseAll();
 });
 
 // Build GM instrument selectors (script runs after body -- DOM elements exist)
@@ -1766,8 +1769,7 @@ buildGMSelectors();
 (function syncMctrlUI() {
     const t = document.getElementById('mctrlToggle');
     if (t) t.checked = mctrlEnabled;
-    const rack = document.getElementById('mctrl-rack-content');
-    if (rack) rack.style.opacity = mctrlEnabled ? '' : '0.4';
+    updateRackDim();
 })();
 
 // Sync checkbox UI with pcSynthEnabled initial state (script runs after DOM)

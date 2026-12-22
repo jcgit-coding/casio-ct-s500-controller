@@ -602,15 +602,19 @@ Pedido (palabras de JC): "revises toda la ui y ux, que podríamos mejorar"; "que
 
 Mockup interactivo (sin sonido): https://claude.ai/artifact/WWdgnpvXqVmGYpk5TxxP3L
 
-**Hallazgos (22 dic, v367, revisados en navegador; nada corregido todavía)**
-- [ ] **V-1, el SF2 interno no carga (causa confirmada).** `app.js` importa `spessasynth_lib@4.3.14` desde esm.sh; esa librería pide `spessasynth_core: latest`, que ya va por 4.4.16 y quitó `KeyModifier`. Arreglo probado en navegador: `?deps=spessasynth_core@4.3.20` → carga en ~2 s y hay señal en piano, cuerdas y pad. Mejor aún: copiar la librería al repo para no depender de esm.sh.
-- [ ] **V-2:** jsDelivr rechaza GeneralUser GS (403, límite de 20 MB); siempre se usa el `soundfont.sf2` local. Quitar ese intento.
+**Hallazgos (22 dic, v367, revisados en navegador; V-1, V-2 y V-4 corregidos en v368)**
+- [x] (v368) **V-1, el SF2 interno no carga (causa confirmada).** `app.js` importa `spessasynth_lib@4.3.14` desde esm.sh; esa librería pide `spessasynth_core: latest`, que ya va por 4.4.16 y quitó `KeyModifier`. Arreglo probado en navegador: `?deps=spessasynth_core@4.3.20` → carga en ~2 s y hay señal en piano, cuerdas y pad. Mejor aún: copiar la librería al repo para no depender de esm.sh.
+- [x] (v368) **V-2:** jsDelivr rechaza GeneralUser GS (403, límite de 20 MB); siempre se usa el `soundfont.sf2` local. Quitar ese intento.
 - [ ] **V-3:** el SF2 se carga con `programChange` sin banco: solo hay 128 sonidos GM, no los 764 tonos del Casio.
-- [ ] **V-4:** al apagar EXT MIDI o INTERNAL SF2 con una tecla pulsada, `vkActiveKeys[note]` es `{ch, shiftedNote}` pero se usa como número de canal: puede quedar una nota colgada (visto en el código, no reproducido).
+- [x] (v368) **V-4:** al apagar EXT MIDI o INTERNAL SF2 con una tecla pulsada, `vkActiveKeys[note]` es `{ch, shiftedNote}` pero se usa como número de canal: puede quedar una nota colgada (visto en el código, no reproducido).
 - [ ] **V-5:** el teclado tiene 2 octavas, velocidad fija, sin glissando, y las etiquetas C3/C4 no cambian con OCTAVE.
 - [ ] **U-1, móvil (375 px):** la página mide 692 px de ancho (scroll lateral); los chips miden 19 px de alto; Mixer necesita 2617 px de scroll.
 - [ ] **U-2, Mixer:** 69 chips (23 repetidos ×3), unos 5 tonos visibles por lista, y la fila de categoría dice PIANO aunque el chip sea Strings/Pad.
 - [ ] **U-3:** PRESETS mezcla token de GitHub, conexión MIDI, pruebas técnicas y presets; el texto mezcla inglés y español.
 
-**Orden propuesto:** 1) V-1, V-2 y V-4; 2) Mixer unificado; 3) Virtual nuevo (61 teclas, zonas, velocidad, sustain, acorde); 4) sonidos mejores (piano muestreado Salamander, CC-BY 3.0) y pad continuo; 5) U-1 y U-3.
+**v368 (JC: "Arregla el sonido"):** librería local `spessasynth_lib.min.js` (lib 4.3.14 + core 4.3.20, solo `WorkletSynthesizer`, hecha con esbuild; debe corresponder a `spessasynth_processor.min.js`). Cierra también L10 y R5. Además: el SF2 se guarda en caché antes de entregarlo al sintetizador; un archivo dañado se rechaza y se usa el del repo; los instrumentos elegidos se envían al cargar; VOL y RVB de VIRTUAL actúan sobre el sonido interno con EXT MIDI apagado; el botón INTERNAL SF2 muestra su estado real al recargar.
+Verificado en navegador midiendo señal: tecla, volumen, cambio de instrumento, SF2 propio, notas soltadas al apagar, caché dañada, `mix-volume-selftest` 9/9 y `Pitch.selftest` 9/9. **Pendiente revisar JC:** oírlo en el PC, y en tablet o teléfono.
+- [ ] La copia `salvavidas-v325/` conserva el fallo V-1 (su sonido interno no carga). No se tocó porque es una copia congelada; decide JC.
+
+**Orden propuesto:** 1) ~~V-1, V-2 y V-4~~ ✅ v368; 2) Mixer unificado; 3) Virtual nuevo (61 teclas, zonas, velocidad, sustain, acorde); 4) sonidos mejores (piano muestreado Salamander, CC-BY 3.0) y pad continuo; 5) U-1 y U-3.
 **Falta de JC:** aprobar o corregir el mockup.

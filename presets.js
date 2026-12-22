@@ -413,7 +413,10 @@ function loadAppState() {
         if (saved.pcSynthEnabled !== undefined) {
             pcSynthEnabled = saved.pcSynthEnabled;
             const pcToggle = document.getElementById('pcSynthToggle');
-            if (pcToggle) pcToggle.checked = pcSynthEnabled;
+            if (pcToggle) {
+                pcToggle.checked = pcSynthEnabled;
+                pcToggle.dispatchEvent(new Event('change')); // refreshes the ON/OFF label and the rack
+            }
         }
 
         resetMixHierarchy(); // the saved CC7 belongs to the previous tones, not to the startup ones
