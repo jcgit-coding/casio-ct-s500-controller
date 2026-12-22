@@ -5,6 +5,9 @@
 // ======================================================================
 const Mixer = (() => {
     const PARTS = ['U1', 'U2', 'L'];
+    // Quick searches: [button, words]; '|' means any of the words, in the tone name or its category.
+    const QUICK = [['Piano'], ['Organ'], ['Accordion'], ['Guitar'], ['Strings', 'string'], ['Brass'], ['Sax'], ['Reed'], ['Pipe'], ['Choir'], ['Pad'], ['Lead'], ['Bass'], ['Clavi'],
+        ['Perc', 'vib|marimba|xylophone|celesta|glockenspiel|bell'], ['Harp'], ['EDM'], ['World', 'indian|indonesian|arabic|chinese|brazilian|ethnic'], ['Pop'], ['Rock'], ['Solo'], ['Adv']];
     const $ = id => document.getElementById(id);
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v.filter(Number.isInteger) : d; } catch (e) { return d; } };
@@ -12,7 +15,7 @@ const Mixer = (() => {
 
     let tones = [], byId = new Map(), ready = false, queued = false;
     let favs = load('casioToneFavs', []), recent = load('casioToneRecent', []);
-    let cat = 'PIANO', filter = '', query = '';
+    let cat = 'PIANO', filter = '', query = '', quick = '';
     // Mute / solo are live state: never saved, never written to eqState (the real volume is kept there).
     const muted = { U1: false, U2: false, L: false };
     let solo = '';
@@ -57,27 +60,31 @@ const Mixer = (() => {
         store('casioToneRecent', recent);
         if (filter === 'rec') renderList(); else refresh();
     }
+    // A tone can be on one layer only (list, name and arrows). Presets and scenes load as saved.
+    const usedBy = (id, part) => PARTS.find(p => p !== part && currentTone[p]?.id === id);
     function step(part, dir) {
-        const i = tones.findIndex(t => t.id === currentTone[part]?.id);
-        assign(part, tones[(i + dir + tones.length) % tones.length].id);
+        let i = tones.findIndex(t => t.id === currentTone[part]?.id);
+        do i = (i + dir + tones.length) % tones.length; while (usedBy(tones[i].id, part));
+        assign(part, tones[i].id);
     }
 
     function visible() {
         const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
         if (words.length) return tones.filter(t => words.every(w => t.text.includes(w)));
+        if (quick) return tones.filter(t => quick.split('|').some(w => (t.name + ' ' + t.category).toLowerCase().includes(w)));
         if (filter) return (filter === 'fav' ? favs : recent).map(id => byId.get(id)).filter(Boolean);
         return cat ? tones.filter(t => t.category === cat) : tones;
     }
 
     function renderList(top) {
-        const rows = visible(), showCat = !!query.trim() || !!filter || !cat;
+        const rows = visible(), showCat = !!query.trim() || !!quick || !!filter || !cat;
         const empty = query.trim() ? 'No tones match. Try another word.'
             : filter === 'fav' ? 'No favorites yet. Tap the star on a tone to save it.'
             : 'No recent tones yet. They will appear here when you change tones.';
         $('mxCount').textContent = rows.length + (rows.length === 1 ? ' tone' : ' tones');
         $('mxList').innerHTML = rows.map(t => `<div class="mx-row" data-id="${t.id}">
             <button type="button" class="mx-star" data-fav aria-label="Favorite: ${esc(t.name)}"><span class="material-symbols-outlined" aria-hidden="true">star</span></button>
-            <button type="button" class="mx-name" data-load><span class="mx-num">${t.id}</span> ${esc(t.name)}${showCat ? `<small>${esc(t.category)}</small>` : ''}</button>
+            <button type="button" class="mx-name" data-load><span class="mx-num">${t.id}</span> ${esc(t.name)}${showCat ? `<small>${esc(t.category)}</small>` : ''}<small class="mx-used"></small></button>
             ${PARTS.map(p => `<button type="button" class="mx-as mx-${p}" data-part="${p}" aria-label="Load ${esc(t.name)} on ${p}">${p}</button>`).join('')}
         </div>`).join('') || `<p class="mx-empty">${empty}</p>`;
         if (top) $('mxList').scrollTop = 0;
@@ -102,11 +109,15 @@ const Mixer = (() => {
         $('mxList').querySelectorAll('.mx-row').forEach(row => {
             const id = Number(row.dataset.id), f = favs.includes(id), s = row.querySelector('.mx-star');
             s.classList.toggle('on', f); s.setAttribute('aria-pressed', f);
-            row.querySelectorAll('.mx-as').forEach(b => { const on = currentTone[b.dataset.part]?.id === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+            row.querySelectorAll('.mx-as').forEach(b => { const on = currentTone[b.dataset.part]?.id === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.disabled = !!usedBy(id, b.dataset.part); });
+            const used = PARTS.filter(p => currentTone[p]?.id === id);
+            row.querySelector('.mx-name').disabled = !!usedBy(id, activePart);
+            row.querySelector('.mx-used').textContent = used.length ? 'In use on ' + used.join(', ') : '';
         });
         const q = !!query.trim();
-        document.querySelectorAll('#mxCats button').forEach(b => { const on = !q && !filter && b.dataset.cat === cat; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+        document.querySelectorAll('#mxCats button').forEach(b => { const on = !q && !quick && !filter && b.dataset.cat === cat; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
         document.querySelectorAll('[data-mxfilter]').forEach(b => { const on = !q && filter === b.dataset.mxfilter; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+        document.querySelectorAll('#mxQuick button').forEach(b => { const on = !q && quick === b.dataset.q; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     }
     // Coalesced repaint: app.js / eq.js call it on every tone, volume or part change.
     function refresh() {
@@ -129,6 +140,8 @@ const Mixer = (() => {
         </div>`).join('');
         $('mxCats').innerHTML = [['', 'All', tones.length], ...[...counts].map(([c, n]) => [c, c, n])]
             .map(([k, l, n]) => `<button type="button" data-cat="${esc(k)}"><span>${esc(l)}</span><span>${n}</span></button>`).join('');
+
+        $('mxQuick').innerHTML = QUICK.map(([l, w]) => `<button type="button" data-q="${w || l.toLowerCase()}">${l}</button>`).join('');
 
         $('mxLayers').addEventListener('click', e => {
             const p = e.target.closest('.mx-layer')?.dataset.part;
@@ -158,10 +171,12 @@ const Mixer = (() => {
                 if (filter === 'fav' && !query.trim()) renderList(); else refresh();
             } else assign(b.dataset.part || activePart, id);
         });
-        const clearSearch = () => { query = ''; $('mxSearch').value = ''; };
+        const clearSearch = () => { query = quick = ''; $('mxSearch').value = ''; };
+        // Tapping the active quick search again goes back to the category list.
+        $('mxQuick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const w = !query.trim() && quick === b.dataset.q ? '' : b.dataset.q; clearSearch(); filter = ''; quick = w; renderList(true); });
         $('mxCats').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cat = b.dataset.cat; filter = ''; clearSearch(); renderList(true); });
         document.querySelectorAll('[data-mxfilter]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.mxfilter; filter = !query.trim() && filter === k ? '' : k; clearSearch(); renderList(true); }));
-        $('mxSearch').addEventListener('input', e => { query = e.target.value; renderList(true); });
+        $('mxSearch').addEventListener('input', e => { query = e.target.value; quick = ''; renderList(true); });
         // Do not leave the keyboard silent if the page is closed with a part muted.
         window.addEventListener('pagehide', () => { if (solo || PARTS.some(p => muted[p])) { solo = ''; PARTS.forEach(p => { muted[p] = false; }); sendVolumes(); refresh(); } });
         ready = true;
