@@ -182,20 +182,21 @@ const RepertorioApp = {
         requestAnimationFrame(() => this._tocPlace?.()); // the rows above the song may have changed
     },
 
-    // Row of the active event: place of the song in it, or the button that adds it.
+    // Row above the song: its place in the active event, and the button that adds it to any event.
     paintEvent() {
-        const evt = EventsMgr.getAll().find(e => e.id === EventsMgr.activeEventId), id = this.currentSong?._id;
+        const id = this.currentSong?._id;
         let banner = document.getElementById('_evt-add-banner');
-        if (!evt || !id) { if (banner) banner.hidden = true; return; }
+        if (!id) { if (banner) banner.hidden = true; return; }
         if (!banner) {
             banner = document.createElement('div');
             banner.id = '_evt-add-banner';
             document.getElementById('lib-song-head').appendChild(banner);
         }
         banner.hidden = false;
-        const list = evt.songs || [], i = list.findIndex(s => (s.id || s) === id);
-        banner.innerHTML = `<span>Active event: ${escHtml(evt.name)}${i < 0 ? '' : ` · Song ${i + 1} of ${list.length}`}</span>`
-            + (i < 0 ? '<button type="button" class="btn btn-primary" onclick="EventsMgr.addSong(RepertorioApp.currentSong?._id)">+ Add</button>' : '');
+        const evt = EventsMgr.getAll().find(e => e.id === EventsMgr.activeEventId);
+        const list = evt?.songs || [], i = list.findIndex(s => (s.id || s) === id);
+        banner.innerHTML = `<span>${evt ? 'Active event: ' + escHtml(evt.name) : 'No active event'}${i < 0 ? '' : ` · Song ${i + 1} of ${list.length}`}</span>
+            <button type="button" class="btn btn-primary" onclick="EventsMgr.askAdd(RepertorioApp.currentSong?._id)">+ Add</button>`;
     },
 
     // The open song stands out in the lists.
@@ -687,8 +688,6 @@ const RepertoireSync = {
         this._clearAlphaIndex();
         wrap.style.paddingRight = '';
 
-        const hasActive = typeof EventsMgr !== 'undefined' && EventsMgr.activeEventId;
-
         wrap.innerHTML = `
             <div style="display:flex;align-items:center;gap:8px;padding:0 0 10px;border-bottom:1px solid var(--line);margin-bottom:8px;position:sticky;top:0;background:var(--card-bg);z-index:2;">
                 <button type="button" class="btn" onclick="RepertoireSync._backToArtists()">‹ Artists</button>
@@ -700,7 +699,7 @@ const RepertoireSync = {
                 : songs.map(s => `
                     <div class="lib-pair">
                         <button type="button" class="lib-row" data-song="${escHtml(s.id)}" onclick="RepertoireSync.openSong('${jsArg(s.id)}')"><b>${escHtml(s.title)}</b></button>
-                        ${hasActive ? `<button type="button" class="btn" title="Add to event" aria-label="Add to event" onclick="EventsMgr.addSong('${jsArg(s.id)}')">+</button>` : ''}
+                        <button type="button" class="btn" title="Add to an event" aria-label="Add to an event" onclick="EventsMgr.askAdd('${jsArg(s.id)}')">+</button>
                     </div>`).join('')}`;
         RepertorioApp.markOpen();
     },
@@ -886,7 +885,11 @@ const EventsMgr = {
                 if (Array.isArray(cloud)) {
                     // Cloud es fuente de verdad; solo agregar locales que no existen en cloud
                     const local = this.getAll();
-                    const merged = [...cloud];
+                    // ... and songs added on this device to a published event (marked 'added') stay until that event brings them
+                    const merged = cloud.map(ce => {
+                        const mine = (local.find(le => le.id === ce.id)?.songs || []).filter(s => s.added && !(ce.songs || []).some(c => (c.id || c) === s.id));
+                        return mine.length ? { ...ce, songs: [...(ce.songs || []), ...mine] } : ce;
+                    });
                     local.forEach(le => { if (le.id && !merged.find(ce => ce.id === le.id)) merged.push(le); });
                     localStorage.setItem('casio_events', JSON.stringify(merged));
                     this.render();
@@ -922,11 +925,12 @@ const EventsMgr = {
         const today = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
         const date = document.getElementById('lib-date-picker')?.value || today;
         const name = prompt(`Event name (${date}):`);
-        if (!name || !name.trim()) return;
-        const events = this.getAll();
-        events.push({ id: 'evt_' + Date.now(), name: name.trim(), date, songs: [] });
+        if (!name || !name.trim()) return null;
+        const events = this.getAll(), id = 'evt_' + Date.now();
+        events.push({ id, name: name.trim(), date, songs: [] });
         this.save(events);
         this.render();
+        return id;
     },
 
     render() {
@@ -977,7 +981,7 @@ const EventsMgr = {
                 </div>
                 ${isActive ? `<div style="padding:8px;">${songsHTML}
                     <div style="margin-top:6px;padding:6px;text-align:center;font-size:12px;color:var(--text-muted);border:1px dashed rgba(255,255,255,0.12);border-radius:6px;">
-                        Open a song in Songs and tap <b style="color:var(--accent);">+</b> to add it here
+                        Open a song in Songs and tap <b style="color:var(--accent);">+ Add</b>
                     </div>
                 </div>` : ''}
             </div>`;
@@ -1000,22 +1004,67 @@ const EventsMgr = {
         Focus.paint();
     },
 
-    addSong(songId, versionFile) {
+    // Asks which event gets the song: the active one first, then from the newest to the oldest.
+    askAdd(songId) {
         if (!songId) return;
-        if (!this.activeEventId) return alert('Select an event in the EVENTS tab first.');
-        const events = this.getAll();
-        const evt = events.find(e => e.id === this.activeEventId);
-        if (!evt) return;
-        if (!evt.songs) evt.songs = [];
-        // songs now stored as objects: {id, versionFile, transpose}
-        const alreadyIn = evt.songs.find(s => (s.id || s) === songId);
-        if (alreadyIn) { alert('This song is already in the event.'); return; }
-        const meta = RepertorioApp._songMeta;
-        const file = versionFile || meta?.versions?.[0]?.file || null;
-        evt.songs.push({ id: songId, versionFile: file, transpose: 0 });
+        let box = document.getElementById('lib-add-dialog');
+        if (!box) {
+            box = document.createElement('dialog');
+            box.id = 'lib-add-dialog';
+            box.setAttribute('aria-labelledby', 'lib-add-title');
+            document.body.appendChild(box);
+            box.addEventListener('click', e => {
+                if (e.target === box || e.target.closest('[data-close]')) return box.close();
+                const b = e.target.closest('[data-evt], [data-new]');
+                if (!b || box.dataset.done) return;
+                const id = b.dataset.evt || this.promptCreate();
+                if (!id || !this.addSong(box.dataset.song, id)) return;
+                box.dataset.done = '1';
+                this._paintAdd(box, id);
+                setTimeout(() => box.close(), 900); // long enough to see the check mark
+            });
+        }
+        box.dataset.song = songId;
+        delete box.dataset.done;
+        this._paintAdd(box);
+        box.showModal();
+        box.querySelector('.lib-add-list').scrollTop = 0;
+    },
+
+    _paintAdd(box, addedTo) {
+        const song = box.dataset.song, how = this._howItLooks(song), t = how.transpose;
+        const events = this.getAll().sort((a, b) => (b.id === this.activeEventId) - (a.id === this.activeEventId) || b.date.localeCompare(a.date) || a.name.localeCompare(b.name));
+        box.innerHTML = `<div>
+            <h2 id="lib-add-title">Add to event</h2>
+            <p>${escHtml(RepertoireSync.allSongs.find(s => s.id === song)?.title || song)}${t ? ` · Transpose ${t > 0 ? '+' + t : t}` : ''}</p>
+            <div class="lib-add-list">${events.map(e => {
+                const has = (e.songs || []).some(s => (s.id || s) === song), n = (e.songs || []).length;
+                return `<button type="button" class="lib-row lib-two${e.id === addedTo ? ' on' : ''}" data-evt="${escHtml(e.id)}"${has ? ' disabled' : ''}>
+                    <span><b>${escHtml(e.name)}</b><small>${e.id === this.activeEventId ? 'Active · ' : ''}${escHtml(e.date)} · ${n} ${n === 1 ? 'song' : 'songs'}</small></span>${has ? `<em>✓ ${e.id === addedTo ? 'Added' : 'Already in'}</em>` : ''}
+                </button>`;
+            }).join('') || '<p>No events yet.</p>'}</div>
+            <div class="lib-add-end"><button type="button" class="btn" data-new>+ New event</button><button type="button" class="btn" data-close>Cancel</button></div>
+        </div>`;
+    },
+
+    // The open song is saved as it looks now (version and transpose); any other one, as it comes.
+    _howItLooks(songId) {
+        const open = RepertorioApp.currentSong?._id === songId;
+        return { versionFile: open ? RepertorioApp._activeVersion || null : null, transpose: open ? RepertorioApp._semitoneShift || 0 : 0 };
+    },
+
+    addSong(songId, eventId) {
+        const events = this.getAll(), evt = events.find(e => e.id === eventId);
+        if (!songId || !evt) return false;
+        evt.songs = evt.songs || [];
+        if (evt.songs.some(s => (s.id || s) === songId)) return false;
+        evt.songs.push({ id: songId, ...this._howItLooks(songId), added: true });
         this.save(events);
+        RepertorioApp._shifts.delete(eventId + '|' + songId);
         this.render();
         RepertorioApp.paintEvent();
+        Focus.paint();
+        return true;
     },
 
     setSongTranspose(eventId, songId, semitones) {
