@@ -637,3 +637,6 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
 - [x] (v370) V-5. V-3 en parte: el PC sigue teniendo 128 sonidos, pero elige solo el más parecido.
 - [ ] JC: probar v370 de oído en el PC, con el Casio real y en tableta/teléfono (retardo y varios dedos).
 - [ ] Falta del mockup: pad continuo (va con los sonidos mejores, paso 4).
+
+**22 dic, JC: "por qué lo haces para telefono?, principalmente uso pc para pruebas y tablet para tocar en vivo"** → prioridad: tableta (en vivo) y PC (pruebas); teléfono de último. Los pendientes de 375 px bajan de prioridad.
+- [ ] VIRTUAL en tableta: a 1280×800 el teclado cabe entero (blancas de 33 px); a 1024×768 queda 16 px por debajo de la pantalla. Propuesta sin aprobar: modo en vivo a pantalla completa, solo escenas, capas y teclas grandes.
