@@ -67,6 +67,8 @@ const RepertorioApp = {
                 if (panelSongs) panelSongs.style.display = 'none';
                 if (panelEvents) panelEvents.style.display = 'flex';
                 EventsMgr.render();
+                const on = document.getElementById('lib-event-on'), list = document.getElementById('lib-event-list');
+                if (on) list.scrollTop += on.getBoundingClientRect().top - list.getBoundingClientRect().top; // the active event in sight
                 syncLibUrl({ tab: 'events' });
             });
 
@@ -175,27 +177,31 @@ const RepertorioApp = {
         const btnSave = document.getElementById('lib-btn-save-cloud');
         if (btnSave) btnSave.style.display = 'inline-block';
 
-        // Show "add to event" banner if an event is active
+        this.paintEvent();
+        this.markOpen();
+        requestAnimationFrame(() => this._tocPlace?.()); // the rows above the song may have changed
+    },
+
+    // Row of the active event: place of the song in it, or the button that adds it.
+    paintEvent() {
+        const evt = EventsMgr.getAll().find(e => e.id === EventsMgr.activeEventId), id = this.currentSong?._id;
         let banner = document.getElementById('_evt-add-banner');
-        if (typeof EventsMgr !== 'undefined' && EventsMgr.activeEventId) {
-            const events = EventsMgr.getAll();
-            const evt = events.find(e => e.id === EventsMgr.activeEventId);
-            if (evt) {
-                if (!banner) {
-                    banner = document.createElement('div');
-                    banner.id = '_evt-add-banner';
-                    const viewer = document.getElementById('lib-chords-view');
-                    viewer?.parentNode?.insertBefore(banner, viewer);
-                }
-                banner.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-radius:8px;background:rgba(var(--accent-rgb,0,255,204),0.1);border:1px solid var(--accent);margin-bottom:10px;gap:10px;';
-                const songId = this.currentSong?._id || '';
-                banner.innerHTML = `<span style="font-size:12px;font-weight:600;color:var(--accent);">Active event: ${escHtml(evt.name)}</span>
-                    <button style="font-size:12px;font-weight:700;padding:4px 12px;border-radius:6px;background:var(--accent);color:var(--on-accent);border:none;cursor:pointer;"
-                            onclick="EventsMgr.addSong(RepertorioApp.currentSong?._id)">+ Add</button>`;
-            }
-        } else if (banner) {
-            banner.style.display = 'none';
+        if (!evt || !id) { if (banner) banner.hidden = true; return; }
+        if (!banner) {
+            banner = document.createElement('div');
+            banner.id = '_evt-add-banner';
+            document.getElementById('lib-song-head').appendChild(banner);
         }
+        banner.hidden = false;
+        const list = evt.songs || [], i = list.findIndex(s => (s.id || s) === id);
+        banner.innerHTML = `<span>Active event: ${escHtml(evt.name)}${i < 0 ? '' : ` · Song ${i + 1} of ${list.length}`}</span>`
+            + (i < 0 ? '<button type="button" class="btn btn-primary" onclick="EventsMgr.addSong(RepertorioApp.currentSong?._id)">+ Add</button>' : '');
+    },
+
+    // The open song stands out in the lists.
+    markOpen() {
+        const id = this.currentSong?._id;
+        document.querySelectorAll('#view-library .lib-row[data-song]').forEach(r => r.classList.toggle('on', r.dataset.song === id));
     },
 
     importFromText() {
@@ -477,10 +483,12 @@ const RepertorioApp = {
             toc.style.display = 'flex';
             const top = Math.max(r.top + 6, 8);
             toc.style.top = top + 'px';
-            toc.style.maxHeight = Math.max(60, vh - top - 8) + 'px';
-            toc.style.left = Math.max(8, r.right - toc.offsetWidth - 8) + 'px';
+            toc.style.maxHeight = Math.max(60, Math.min(vh - 8, r.bottom - 6) - top) + 'px';
+            toc.style.left = Math.max(8, r.left + viewer.clientWidth - toc.offsetWidth - 6) + 'px'; // clear of the scroll bar
         };
         this._tocPlace = place;
+        this._tocSize?.disconnect();
+        (this._tocSize = new ResizeObserver(place)).observe(viewer);
         window.addEventListener('scroll', place, true);
         window.addEventListener('resize', place);
         place();
@@ -612,15 +620,11 @@ const RepertoireSync = {
                 .filter(Boolean);
             if (recents.length) {
                 recentsHtml = `<div style="margin-bottom:14px;">
-                    <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent);opacity:0.7;padding:2px 0 5px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:6px;">Recientes</div>
+                    <div class="lib-group">Recent</div>
                     ${recents.map(s => `
-                        <div style="display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:7px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);cursor:pointer;margin-bottom:3px;"
-                             onclick="RepertoireSync.openSong('${jsArg(s.id)}')"
-                             onmouseover="this.style.background='rgba(255,255,255,0.08)'"
-                             onmouseout="this.style.background='rgba(255,255,255,0.03)'">
-                            <span style="font-size:12px;font-weight:600;color:var(--text);flex:1;">${escHtml(s.title)}</span>
-                            <span style="font-size:12px;color:var(--text-muted);">${escHtml(s.artist)}</span>
-                        </div>`).join('')}
+                        <button type="button" class="lib-row" data-song="${escHtml(s.id)}" onclick="RepertoireSync.openSong('${jsArg(s.id)}')">
+                            <b>${escHtml(s.title)}</b><small>${escHtml(s.artist)}</small>
+                        </button>`).join('')}
                 </div>`;
             }
         }
@@ -633,7 +637,7 @@ const RepertoireSync = {
         });
         const sorted = Object.keys(byArtist).sort((a, b) => a.localeCompare(b, 'es'));
 
-        wrap.style.paddingRight = '28px';
+        wrap.style.paddingRight = '40px';
         wrap.innerHTML = recentsHtml + sorted.map(artist => {
             const count = byArtist[artist].length;
             const initial = escHtml(artist[0].toUpperCase());
@@ -663,6 +667,7 @@ const RepertoireSync = {
                 .find(el => el.querySelector('span:nth-child(2)')?.textContent.trim()[0]?.toUpperCase() >= letter);
             if (target) target.scrollIntoView({ block: 'start', behavior: 'smooth' });
         });
+        RepertorioApp.markOpen();
     },
 
     // Pantalla 2: canciones de un artista
@@ -681,30 +686,19 @@ const RepertoireSync = {
         const hasActive = typeof EventsMgr !== 'undefined' && EventsMgr.activeEventId;
 
         wrap.innerHTML = `
-            <div style="display:flex;align-items:center;gap:8px;padding:0 0 10px;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:8px;position:sticky;top:0;background:var(--panel-bg,#1a1a2e);z-index:2;">
-                <button onclick="RepertoireSync._backToArtists()"
-                        style="display:flex;align-items:center;gap:4px;background:none;border:none;cursor:pointer;padding:4px 6px;border-radius:6px;color:var(--accent);font-size:12px;font-weight:700;letter-spacing:0.04em;"
-                        onmouseover="this.style.background='rgba(255,255,255,0.07)'" onmouseout="this.style.background='none'">
-                    ‹ ARTISTS
-                </button>
+            <div style="display:flex;align-items:center;gap:8px;padding:0 0 10px;border-bottom:1px solid var(--line);margin-bottom:8px;position:sticky;top:0;background:var(--card-bg);z-index:2;">
+                <button type="button" class="btn" onclick="RepertoireSync._backToArtists()">‹ Artists</button>
                 <span style="font-size:13px;font-weight:800;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(artist)}</span>
                 <span style="font-size:12px;color:var(--text-muted);">${songs.length} songs</span>
             </div>
             ${songs.length === 0
                 ? "<div style='color:var(--text-muted);font-size:12px;padding:10px;'>No songs.</div>"
                 : songs.map(s => `
-                    <div style="display:flex;align-items:center;gap:4px;margin-bottom:3px;">
-                        <div style="flex:1;padding:8px 12px;border-radius:7px;background:rgba(255,255,255,0.03);
-                                    border:1px solid rgba(255,255,255,0.06);cursor:pointer;transition:background .12s;"
-                             onmouseover="this.style.background='rgba(255,255,255,0.08)'"
-                             onmouseout="this.style.background='rgba(255,255,255,0.03)'"
-                             onclick="RepertoireSync.openSong('${jsArg(s.id)}')">
-                            <span style="font-weight:600;font-size:13px;color:var(--text);">${escHtml(s.title)}</span>
-                        </div>
-                        ${hasActive ? `<div style="cursor:pointer;padding:6px 9px;border-radius:7px;background:rgba(255,255,255,0.05);
-                                           border:1px solid rgba(255,255,255,0.1);font-size:13px;line-height:1;color:var(--accent);"
-                                      title="Add to event" onclick="EventsMgr.addSong('${jsArg(s.id)}')">+</div>` : ''}
+                    <div class="lib-pair">
+                        <button type="button" class="lib-row" data-song="${escHtml(s.id)}" onclick="RepertoireSync.openSong('${jsArg(s.id)}')"><b>${escHtml(s.title)}</b></button>
+                        ${hasActive ? `<button type="button" class="btn" title="Add to event" aria-label="Add to event" onclick="EventsMgr.addSong('${jsArg(s.id)}')">+</button>` : ''}
                     </div>`).join('')}`;
+        RepertorioApp.markOpen();
     },
 
     _backToArtists() {
@@ -741,20 +735,13 @@ const RepertoireSync = {
 
         wrap.innerHTML = sorted.map(artist => `
             <div style="margin-bottom:12px;">
-                <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;
-                            color:var(--accent);opacity:0.7;padding:2px 0 5px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:4px;">
-                    ${hl(artist)}
-                </div>
+                <div class="lib-group">${hl(artist)}</div>
                 ${byArtist[artist].map(s => `
-                    <div style="padding:7px 10px 7px 14px;border-radius:7px;background:rgba(255,255,255,0.03);
-                                border:1px solid rgba(255,255,255,0.06);cursor:pointer;margin-bottom:3px;transition:background .12s;"
-                         onmouseover="this.style.background='rgba(255,255,255,0.08)'"
-                         onmouseout="this.style.background='rgba(255,255,255,0.03)'"
-                         onclick="RepertoireSync.openSong('${jsArg(s.id)}')">
-                        <span style="font-weight:600;font-size:13px;color:var(--text);">${hl(s.title)}</span>
-                        ${lyricIds && lyricIds.has(s.id) ? '<span style="font-size:12px;opacity:0.6;margin-left:6px;">· in lyrics</span>' : ''}
-                    </div>`).join('')}
+                    <button type="button" class="lib-row" data-song="${escHtml(s.id)}" onclick="RepertoireSync.openSong('${jsArg(s.id)}')">
+                        <b>${hl(s.title)}</b>${lyricIds && lyricIds.has(s.id) ? '<small>in lyrics</small>' : ''}
+                    </button>`).join('')}
             </div>`).join('');
+        RepertorioApp.markOpen();
     },
 
     _clearAlphaIndex() {
@@ -767,12 +754,8 @@ const RepertoireSync = {
         this._clearAlphaIndex();
         const idx = document.createElement('div');
         idx.id = '_alpha-index';
-        idx.style.cssText = 'position:absolute;top:0;right:0;bottom:0;width:20px;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:5;';
-        idx.innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map(l => {
-            const has = usedLetters.has(l);
-            return `<div style="font-size:11px;font-weight:700;line-height:1.55;text-align:center;width:100%;cursor:${has?'pointer':'default'};color:${has?'var(--accent)':'rgba(255,255,255,0.15)'};"
-                        ${has ? `onclick="RepertoireSync._alphaJump('${l}')"` : ''}>${l}</div>`;
-        }).join('');
+        idx.innerHTML = '<div>' + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map(l => usedLetters.has(l)
+            ? `<button type="button" onclick="RepertoireSync._alphaJump('${l}')">${l}</button>` : `<span>${l}</span>`).join('') + '</div>';
         wrap.insertBefore(idx, wrap.firstChild);
         this._alphaJumpFn = onClickFn;
     },
@@ -848,21 +831,17 @@ const RepertoireSync = {
         }
 
         const site = f => f.includes('cifraclub') ? 'Cifraclub' : f.includes('lacuerda') ? 'Lacuerda' : 'Manual';
-        picker.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);';
-        picker.innerHTML = `<span style="font-size:12px;color:var(--text-muted);font-weight:700;margin-right:4px;">Version:</span>` +
+        picker.innerHTML = `<b>Version:</b>` +
             versions.map((v, i) => {
                 const isActive = v.file === activeFile;
                 const ratingStr = (v.lcd != null && v.lcd > 0) ? ` · ${v.lcd}★` : '';
                 const linkHtml = v.source
                     ? ` <a href="${safeUrl(v.source)}" target="_blank" rel="noopener"
                            title="View on lacuerda.net"
-                           style="display:inline-flex;align-items:center;color:var(--text-muted);opacity:0.5;text-decoration:none;"
                            onclick="event.stopPropagation()"><span class="material-symbols-outlined" style="font-size:14px;">open_in_new</span></a>`
                     : '';
-                return `<span style="display:inline-flex;align-items:center;gap:2px;">
-                    <button onclick="RepertoireSync.openSong('${jsArg(id)}','${jsArg(v.file)}')"
-                        style="font-size:12px;font-weight:700;padding:7px 14px;border-radius:7px;border:1px solid ${isActive ? 'var(--accent)' : 'rgba(255,255,255,0.2)'};
-                        background:${isActive ? 'var(--accent)' : 'rgba(255,255,255,0.05)'};color:${isActive ? 'var(--on-accent)' : 'var(--text)'};cursor:pointer;min-height:34px;">
+                return `<span>
+                    <button type="button" class="btn${isActive ? ' btn-primary' : ''}" onclick="RepertoireSync.openSong('${jsArg(id)}','${jsArg(v.file)}')">
                         ${v.name ? escHtml(v.name) : site(v.file) + ' v' + (i+1)}${escHtml(ratingStr)}
                     </button>${linkHtml}</span>`;
             }).join('');
@@ -974,35 +953,32 @@ const EventsMgr = {
                 const artist = meta ? meta.artist : '';
                 const verLabel = entry.versionFile
                     ? ` · <span style="color:var(--accent);font-size:12px;">${escHtml(entry.versionFile.replace(/chords_|\.txt/g,''))}</span>` : '';
-                return `<div style="display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:6px;background:rgba(255,255,255,0.04);margin-bottom:2px;min-width:0;">
-                    <span style="color:var(--text-muted);font-size:12px;min-width:16px;text-align:right;flex-shrink:0;">${i+1}.</span>
-                    <div style="flex:1;min-width:0;cursor:pointer;" onclick="RepertoireSync.openSong('${jsArg(sid)}','${jsArg(entry.versionFile||'')}')">
-                        <div style="font-size:12px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(title)}${verLabel}</div>
-                        <div style="font-size:12px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(artist)}</div>
-                    </div>
-                    <span style="cursor:pointer;padding:2px 6px;border-radius:4px;color:rgba(255,100,100,0.8);font-size:12px;font-weight:700;flex-shrink:0;"
-                          onclick="EventsMgr.removeSong('${jsArg(evt.id)}','${jsArg(sid)}')" title="Remove">✕</span>
+                return `<div class="lib-pair">
+                    <button type="button" class="lib-row lib-two" data-song="${escHtml(sid)}" onclick="RepertoireSync.openSong('${jsArg(sid)}','${jsArg(entry.versionFile||'')}')">
+                        <i>${i+1}</i><span><b>${escHtml(title)}${verLabel}</b><small>${escHtml(artist)}</small></span>
+                    </button>
+                    <button type="button" class="btn lib-x" onclick="EventsMgr.removeSong('${jsArg(evt.id)}','${jsArg(sid)}')" title="Remove from the event" aria-label="Remove from the event">✕</button>
                 </div>`;
             }).join('') : `<div style="padding:8px;text-align:center;font-size:12px;color:var(--text-muted);">No songs yet.</div>`) : '';
 
-            return `<div style="border-radius:10px;border:1px solid ${isActive ? 'var(--accent)' : 'rgba(255,255,255,0.08)'};overflow:hidden;margin-bottom:6px;">
-                <div style="display:flex;align-items:center;padding:10px 12px;cursor:pointer;background:rgba(255,255,255,0.04);gap:8px;"
+            return `<div${isActive ? ' id="lib-event-on"' : ''} style="border-radius:10px;border:1px solid ${isActive ? 'var(--accent)' : 'var(--line)'};overflow:hidden;margin-bottom:6px;">
+                <div style="display:flex;align-items:center;padding:6px 6px 6px 12px;cursor:pointer;background:var(--input-bg);gap:12px;"
                      onclick="EventsMgr.toggleActive('${jsArg(evt.id)}')">
                     <div style="flex:1;">
                         <div style="font-weight:700;font-size:13px;color:${isActive ? 'var(--accent)' : 'var(--text)'};">${escHtml(evt.name)}</div>
                         <div style="font-size:12px;color:var(--text-muted);">${escHtml(evt.date)} · ${evt.songs.length} ${evt.songs.length !== 1 ? 'songs' : 'song'}</div>
                     </div>
                     <span style="font-size:12px;color:var(--text-muted);">${isActive ? '▲' : '▼'}</span>
-                    <span style="cursor:pointer;padding:3px 7px;border-radius:5px;background:rgba(255,60,60,0.12);color:rgba(255,100,100,0.8);font-size:12px;font-weight:700;"
-                          onclick="event.stopPropagation();EventsMgr.deleteEvent('${jsArg(evt.id)}')" title="Delete event">✕</span>
+                    <button type="button" class="btn lib-x" onclick="event.stopPropagation();EventsMgr.deleteEvent('${jsArg(evt.id)}')" title="Delete event" aria-label="Delete event">✕</button>
                 </div>
                 ${isActive ? `<div style="padding:8px;">${songsHTML}
                     <div style="margin-top:6px;padding:6px;text-align:center;font-size:12px;color:var(--text-muted);border:1px dashed rgba(255,255,255,0.12);border-radius:6px;">
-                        Open a song in SONGS and tap <b style="color:var(--accent);">+</b> to add it here
+                        Open a song in Songs and tap <b style="color:var(--accent);">+</b> to add it here
                     </div>
                 </div>` : ''}
             </div>`;
         }).join('');
+        RepertorioApp.markOpen();
     },
 
     toggleActive(id) {
@@ -1035,12 +1011,7 @@ const EventsMgr = {
         evt.songs.push({ id: songId, versionFile: file, transpose: 0 });
         this.save(events);
         this.render();
-        // Flash feedback
-        const banner = document.getElementById('_evt-add-banner');
-        if (banner) {
-            const btn = banner.querySelector('button');
-            if (btn) { const orig = btn.textContent; btn.textContent = '✓ Added'; setTimeout(() => btn.textContent = orig, 1200); }
-        }
+        RepertorioApp.paintEvent();
     },
 
     setSongTranspose(eventId, songId, semitones) {
@@ -1068,6 +1039,8 @@ const EventsMgr = {
         evt.songs = (evt.songs || []).filter(s => (s.id || s) !== songId);
         this.save(events);
         this.render();
+        RepertorioApp.paintEvent();
+        Focus.paint();
     },
 
     deleteEvent(id) {
@@ -1077,6 +1050,7 @@ const EventsMgr = {
         if (this.activeEventId === id) {
             this.activeEventId = null;
             RepertoireSync.renderSongList(RepertoireSync.allSongs);
+            RepertorioApp.paintEvent();
         }
         this.render();
     }

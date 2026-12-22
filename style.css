@@ -1274,6 +1274,18 @@ select.search-input { font-size: 14px; font-weight: 600; }
     #cloud-song-list-container, #trainer-song-list-container { flex: 1 1 0 !important; min-height: 0 !important; max-height: none !important; }
     #view-library .main-col, #view-trainer .main-col { flex: 1 1 0; min-width: 0; min-height: 0; }
     #lib-chords-view:not(.fullscreen-song) { flex: 1 1 0; height: auto; min-height: 0; font-size: 16px; }
+    #view-library .sidebar-col { flex-basis: 31%; }
+    #lib-event-list { flex: 1 1 0 !important; max-height: none !important; }
+    /* the song gets the height: name and event on one row, controls on the next */
+    #lib-song-head { gap: 8px 10px !important; margin-bottom: 10px !important; align-items: center !important; }
+    #lib-song-name { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+    #lib-song-title { font-size: 22px !important; line-height: 1.2; margin: 0 !important; }
+    #lib-song-head > div:has(> #lib-btn-yt) { order: 2; flex: 1 0 100%; gap: 8px !important; }
+    #lib-song-head .global-bar { padding: 4px 8px; gap: 8px; }
+    #lib-song-head .btn { padding: 0 12px; }
+    #lib-song-head #_evt-add-banner { order: 1; flex: 0 1 auto; max-width: 50%; }
+    #view-library #_version-picker { flex-wrap: nowrap; flex: none; }
+    #lib-chords-view:not(.fullscreen-song) { padding: 14px 20px; }
     #view-trainer .piano-roll-container { flex: 1 1 0; height: auto !important; min-height: 0 !important; }
     div:has(> #lib-btn-yt) { flex-wrap: wrap; }
 }
@@ -1446,3 +1458,36 @@ body:has(.fullscreen-song) { --fo-t: 60px; --fo-b: 60px; --fo-l: 0px; --fo-r: 0p
     body.fo-mix .fo-nav { right: calc(min(340px, 88vw) + 8px); }
     .fullscreen-song { padding: 10px 14px 60px !important; }
 }
+
+/* ── LIBRARY ── lists of songs and events */
+.lib-group { padding: 2px 0 6px; margin-bottom: 6px; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 800; color: var(--accent); }
+.lib-row { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; min-height: 44px; margin-bottom: 4px; padding: 5px 12px; text-align: left; color: var(--text); background: var(--input-bg); border: 1px solid var(--line); border-radius: 8px; }
+.lib-row b { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.25; }
+.lib-row small { max-width: 45%; font-size: 12px; color: var(--text-muted); text-align: right; }
+.lib-row:hover { border-color: var(--text-muted); }
+.lib-row.on { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
+.lib-row.on b { color: var(--accent); }
+.lib-two i { flex: none; min-width: 16px; font-style: normal; font-size: 13px; color: var(--text-muted); }
+.lib-two > span { flex: 1; min-width: 0; }
+.lib-two b, .lib-two small { display: block; max-width: none; text-align: left; }
+#lib-date-picker { min-width: 0; }
+.lib-pair { display: flex; gap: 6px; margin-bottom: 4px; }
+.lib-pair .lib-row { flex: 1; margin: 0; }
+.lib-pair .btn, .lib-x { flex: none; width: 44px; padding: 0; }
+.btn.lib-x { color: var(--danger); }
+#_alpha-index { position: sticky; top: 0; height: 0; z-index: 5; }
+#_alpha-index > div { position: absolute; top: 0; right: -38px; width: 34px; }
+#_alpha-index button, #_alpha-index span { display: block; width: 100%; height: clamp(13px, calc((100dvh - 260px) / 27), 28px); padding: 0; font-size: 12px; font-weight: 700; line-height: 1; text-align: center; background: none; color: var(--accent); }
+#_alpha-index span { color: var(--text-muted); opacity: .4; }
+#_evt-add-banner { flex: 1 0 100%; min-width: 0; min-height: 44px; padding: 1px 1px 1px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--accent); border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--accent); }
+#_evt-add-banner[hidden] { display: none; }
+#_evt-add-banner span { padding-right: 10px; }
+#_evt-add-banner .btn { flex: none; }
+#_version-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; overflow-x: auto; scrollbar-width: none; font-size: 13px; }
+#_version-picker > * { flex: none; display: inline-flex; align-items: center; }
+#_version-picker a { width: 36px; height: 44px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); text-decoration: none; }
+#_version-picker a .material-symbols-outlined { font-size: 18px; }
+.section-toc { scrollbar-width: none; }
+.section-toc button { flex: none; min-width: 56px; min-height: 44px; }
+@media (max-width: 768px), (max-height: 500px) { .section-toc button { min-height: 36px; } }
+@media (max-width: 768px) { #view-library .main-col, #view-library .sidebar-col { min-width: 0; } }
