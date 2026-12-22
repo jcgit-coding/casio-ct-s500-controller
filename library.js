@@ -88,14 +88,9 @@ const RepertorioApp = {
             document.querySelector('.nav-tab[data-target="view-library"]')?.click();
             this.openFullscreen();
         });
-        document.addEventListener('fullscreenchange', () => {
-            const viewer = document.getElementById('lib-chords-view');
-            if (viewer && !document.fullscreenElement) {
-                viewer.classList.remove('fullscreen-song');
-                viewer.style.height = '';
-                viewer.style.padding = '';
-            }
-        });
+        // Esc and the Back button of the tablet leave Focus
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') this.closeFullscreen(); });
+        window.addEventListener('popstate', () => { this._focusEntry = false; this.closeFullscreen(); });
 
         // ← → to navigate between songs in the active event
         document.addEventListener('keydown', (e) => {
@@ -439,21 +434,8 @@ const RepertorioApp = {
             toc.appendChild(btn);
         });
 
-        // En modo normal va en <body> (un contenedor con efecto "cristal" rompía el position:fixed);
-        // en pantalla completa el elemento es el visor, así que debe ir dentro de él.
-        (document.fullscreenElement === viewer ? viewer : document.body).appendChild(toc);
-        if (!this._tocFsBound) {
-            this._tocFsBound = true;
-            document.addEventListener('fullscreenchange', () => {
-                const v = document.getElementById('lib-chords-view');
-                if (v && !document.fullscreenElement) v.classList.remove('fullscreen-song'); // salir con Esc
-                if (v && v.querySelector('span')) {
-                    this._renderSectionTOC(v);
-                    // el layout de pantalla completa se asienta después del evento
-                    setTimeout(() => this._tocPlace && this._tocPlace(), 150);
-                }
-            });
-        }
+        // Va en <body>: un contenedor con efecto "cristal" rompía el position:fixed
+        document.body.appendChild(toc);
 
         // Coloca el índice a la derecha del visor y a la altura visible; lo oculta si el visor sale de pantalla
         if (this._tocPlace) {
@@ -467,7 +449,7 @@ const RepertorioApp = {
                 return;
             }
             const vh = window.innerHeight;
-            const fs = document.fullscreenElement === viewer || viewer.classList.contains('fullscreen-song');
+            const fs = viewer.classList.contains('fullscreen-song');
             if (fs) {
                 // Pantalla completa: el visor ocupa toda la pantalla; pegar el índice arriba a la derecha
                 toc.style.display = 'flex';
@@ -526,10 +508,7 @@ const RepertorioApp = {
         mixer.textContent = 'Mixer';
         mixer.title = 'Go to Mixer';
         mixer.addEventListener('click', () => {
-            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-            viewer.classList.remove('fullscreen-song');
-            viewer.style.height = '';
-            viewer.style.padding = '';
+            this.closeFullscreen();
             document.querySelector('.nav-tab[data-target="view-mixer"]')?.click();
         });
 
@@ -537,13 +516,8 @@ const RepertorioApp = {
         exit.id = '_fs-exit';
         exit.className = 'fs-nav-btn fs-nav-exit';
         exit.textContent = 'Exit';
-        exit.title = 'Exit fullscreen';
-        exit.addEventListener('click', () => {
-            viewer.classList.remove('fullscreen-song');
-            viewer.style.height = '';
-            viewer.style.padding = '';
-            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-        });
+        exit.title = 'Exit Focus (Esc)';
+        exit.addEventListener('click', () => this.closeFullscreen());
 
         const zoomOut = document.createElement('button');
         zoomOut.id = '_fs-zoom-out';
@@ -608,15 +582,13 @@ const RepertorioApp = {
         }
     },
 
+    // Focus fills the window with CSS. The browser's own full screen is not used on purpose:
+    // it shows a "how to exit" message every time and a page cannot hide it.
     openFullscreen() {
         const viewer = document.getElementById('lib-chords-view');
         if (!viewer) return;
         this._injectFSNavButtons();
-        if (!document.fullscreenElement) {
-            viewer.requestFullscreen().catch(err => {
-                console.warn('Fullscreen error:', err.message);
-            });
-        }
+        if (!this._focusEntry) { history.pushState(null, ''); this._focusEntry = true; } // so Back closes Focus, not the app
         viewer.classList.add('fullscreen-song');
         viewer.style.fontSize = (this._fsFontSize || 14) + 'px';
         viewer.style.height = '';
@@ -627,14 +599,17 @@ const RepertorioApp = {
     toggleFullscreen() {
         const viewer = document.getElementById('lib-chords-view');
         if (!viewer) return;
-        if (!document.fullscreenElement) {
-            this.openFullscreen();
-        } else {
-            document.exitFullscreen().catch(() => {});
-            viewer.classList.remove('fullscreen-song');
-            viewer.style.height = '';
-            viewer.style.padding = '';
-        }
+        if (viewer.classList.contains('fullscreen-song')) this.closeFullscreen();
+        else this.openFullscreen();
+    },
+
+    closeFullscreen() {
+        const viewer = document.getElementById('lib-chords-view');
+        if (!viewer?.classList.contains('fullscreen-song')) return;
+        viewer.classList.remove('fullscreen-song');
+        viewer.style.height = '';
+        viewer.style.padding = '';
+        this._tocPlace?.();
     }
 };
 
@@ -951,6 +926,9 @@ const RepertoireSync = {
             RepertorioApp._songMeta       = meta;
             RepertorioApp._activeVersion  = file;
             RepertorioApp.setSong(meta.title, meta.artist, text, meta.original_key);
+            // Phone: the song sits below the list, so go to it
+            const view = document.getElementById('lib-chords-view');
+            if (window.innerWidth <= 768 && !view.classList.contains('fullscreen-song')) view.closest('.main-col')?.scrollIntoView({ block: 'start' });
 
             // Aplicar tono del evento activo si existe
             const activeEvt = EventsMgr?.getAll?.()?.find?.(e => e.id === EventsMgr.activeEventId);

@@ -1030,13 +1030,16 @@ button {
 }
 
 /* Fullscreen: fuente grande, sin bordes, padding cómodo */
+body:has(.fullscreen-song) { overflow: hidden; }
 .fullscreen-song {
+    position: fixed; inset: 0; z-index: 9999; margin: 0 !important; max-width: none !important;
+    background: var(--bg, #0e1015) !important;
     font-size: 14px;
     padding: 64px 96px 88px 40px !important;
     border-radius: 0 !important;
     border: none !important;
-    height: 100vh !important;
-    min-height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
     overflow-y: auto !important;
 }
 .fullscreen-song .chord { font-size: 1em; }
@@ -1072,7 +1075,15 @@ button {
 .fs-nav-trn-down { left: 300px; width: 36px; }
 .fs-nav-trn-val { left: 340px; width: 76px; }
 .fs-nav-trn-up { left: 420px; width: 36px; }
+@media (max-width: 768px) {
+    /* Toolbars wrap instead of pushing the page wider than the phone */
+    div:has(> #lib-btn-yt), div:has(> #harm-mode), div:has(> div > #harm-mode), .daw-control-group { flex-wrap: wrap; }
+}
 @media (max-width: 520px) {
+    .fullscreen-song { padding: 112px 16px 96px !important; } /* two rows of buttons on top */
+    .fs-nav-prev { left: 16px; }
+    .fs-nav-next { right: 16px; }
+    .fs-nav-prev, .fs-nav-next, .fs-nav-mixer { bottom: 16px; padding: 12px 18px; }
     .fs-nav-trn-down, .fs-nav-trn-val, .fs-nav-trn-up { top: 60px; }
     .fs-nav-trn-down { left: 24px; }
     .fs-nav-trn-val { left: 64px; }

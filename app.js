@@ -532,7 +532,7 @@ function initApp() {
         document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
         const tab = document.querySelector(`.nav-tab[data-target="${targetId}"]`)
             || (targetId === 'view-library' ? document.getElementById('btnOpenLibrary') : null);
-        if (tab) tab.classList.add('active');
+        if (tab) { tab.classList.add('active'); tab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } // phone: the tab bar scrolls
         document.querySelectorAll('.app-view').forEach(v => {
             v.classList.toggle('active', v.id === targetId);
         });
