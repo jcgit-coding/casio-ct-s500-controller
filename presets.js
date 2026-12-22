@@ -238,7 +238,6 @@ function loadPreset(data) {
             delete eqState[part][72]; delete eqState[part]['72'];
         }
     });
-    // CC7 (Volume) comes from the saved eqState -- no longer forced here.
     ['U1','U2','L'].forEach(part => {
         // Restore tone selection -- new presets store numeric id, old ones stored text.
         // Restore filter first so the tone appears in context (and the chip highlights).
@@ -260,6 +259,7 @@ function loadPreset(data) {
         Pitch.setBoth(data.globalOctave, data.globalTranspose, 'preset');
     }
 
+    resetMixHierarchy(); // presets do not store CC7: it depends on the three tones just selected
     switchEQ(activePart);
     pushAllToKeyboard();
 }
@@ -416,6 +416,7 @@ function loadAppState() {
             if (pcToggle) pcToggle.checked = pcSynthEnabled;
         }
 
+        resetMixHierarchy(); // the saved CC7 belongs to the previous tones, not to the startup ones
         switchEQ(activePart); // updates sliders on screen
 
         // If MIDI is already connected (USB was not unplugged between reloads),

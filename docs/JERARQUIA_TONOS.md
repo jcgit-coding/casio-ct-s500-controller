@@ -1,4 +1,4 @@
-# Jerarquía de volumen por tono (v333)
+# Jerarquía de volumen por tono (generado por tools/build-tone-hierarchy.js)
 
 Penalización de volumen respecto al tono más fuerte de las tres partes: 0 = voz principal, 12 = apoyo sostenido, 22 = pad. Generado desde `eq.js` (`partMixPenalty`).
 

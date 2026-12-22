@@ -420,6 +420,7 @@ function onMIDIMessage(e) {
         if (d1 === 32) { pendingLSB[part] = d2; }
         if (d1 === 64) { ['U1','U2','L'].forEach(p => { physCC64[p] = d2; }); }
         if (d1 !== 64 && d1 !== 72 && d1 !== 0 && d1 !== 32 && d1 !== 11) eqState[part][d1] = d2;
+        if (d1 === 7) markVolumeManual(part, d2); // volume moved on the keyboard
         if (part === activePart) {
             const ctrl = EQ_CONTROLS.find(c => c.cc === d1);
             if (ctrl) {
@@ -666,6 +667,7 @@ function initApp() {
                 if (!eqBypass) ['U1', 'U2', 'L'].forEach(part => {
                     if (activeCategories[part]) applySmartProfile(part, activeCategories[part]);
                 });
+                else applyMixHierarchy(); // BYPASS = every volume at 100 (hand-made volumes are kept)
                 switchEQ(activePart);
                 Pitch.afterProgramChange('bypass');
             }, 700);
@@ -715,6 +717,7 @@ function resyncAllSustain() {
 }
 
 function scheduleProfile(part, catName) {
+    volManual[part] = false; // a new tone takes its place in the volume hierarchy
     _pendingProfile[part].forEach(clearTimeout);
     _pendingProfile[part] = [
         setTimeout(() => {
@@ -1535,8 +1538,8 @@ function initMidiController() {
                 const v = parseInt(volSlider.value);
                 if (volVal) volVal.innerText = v;
                 eqState[part][7] = v;
-                volManual[part] = true;
-                if (!mctrlEnabled) return;
+                if (!mctrlEnabled) return; // EXT MIDI off: nothing is sent, so it is not a hand-made volume
+                markVolumeManual(part, v);
                 if (midiOutput) midiOutput.send([0xB0 | CHANNEL[part], 7, v]);
                 if (window.pcSynth?.applyCC) window.pcSynth.applyCC(7, v, CHANNEL[part]);
             });

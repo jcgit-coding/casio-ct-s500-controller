@@ -244,20 +244,32 @@ Fuentes: la guía en español y el MIDI Implementation 1.06 (ver rutas en la mem
 
 ### 2.0 ⭐ PRIORITARIO: mezcla de capas U1 / U2 / L (consulta del 6 dic)
 
-Síntoma: a veces U1, U2 y L «se pelean» en vez de superponerse y complementarse. Causa probable: cada parte se moldea por separado (`applySmartProfile`, `shapeProfile`), sin mirar las otras. **Revisar TODAS estas propuestas antes de tocar código:**
+Síntoma: a veces U1, U2 y L «se pelean» en vez de superponerse y complementarse. Causa probable: cada parte se moldea por separado (`applySmartProfile`, `shapeProfile`), sin mirar las otras. **Orden de JC (6 dic):** «primero las jerarquías, luego seguimos probando con las otras cosas». C1 está hecha; **C2 a C6 no se han empezado** y se revisan con JC una por una:
 
 | # | Propuesta | Detalle |
 |---|---|---|
-| C1 | **Jerarquía de volumen** | Hoy CC7 = 100 en las tres (eq.js ~1057-1059). El 100 de U2 (v322) fue para igualar, **no** una decisión sobre la mezcla (confirmado por JC el 6 dic), así que sigue abierto. Probar capa principal alta y apoyo más baja (ej. U1 100, U2 pad 70-80, L 80-90). Primero de oído con los sliders `mctrl-vol-*`, sin código. |
+| C1 | ✅ **Jerarquía de volumen** (v330–v334, corregida en v367) | Antes CC7 = 100 en las tres. El 100 de U2 (v322) fue para igualar, no una decisión sobre la mezcla (JC, 6 dic). Ver estado abajo; **falta oírla**. |
 | C2 | **Reparto de registro** | Pad/strings en otra octava que el piano; L en graves y medios, sin subir al registro de U1. |
 | C3 | **Ataque distinto** | U1 percusivo + pad de ataque lento (CC73), para que no se emborronen. |
 | C4 | **Reverb/chorus por combinación** | Pad/strings llegan a reverb 50 y se acumulan con U1. Reverb alto en una sola capa o corto en las de apoyo. |
 | C5 | **Cortar graves/agudos** | Bajar cutoff (CC74) del pad; que L no tape los graves de U1. |
 | C6 | **Perfil de mezcla por combinación** | Según la categoría de cada capa, ajustar CC7, reverb y corte de las secundarias; el override manual (`toneEQ`) va encima. |
 
-**Estado C1 (v334):** implementada en `eq.js` (`mixVolume`, penalizaciones pad −22 / conjunto −12, normalizado al más fuerte; BYPASS = 100). Lista por tono en `docs/JERARQUIA_TONOS.md`. Los sliders del mixer se sincronizan y un volumen movido a mano se respeta hasta que cambie el tono de esa parte. **Falta oírlo en el teclado**; decisiones abiertas: órgano de tubos, acordeón y DSP MODULATED SYNTH.
+**Estado C1 (v367, 22 dic).** Código en `eq.js` (`mixVolume`, `partMixPenalty`, `applyMixHierarchy`).
+- **Regla:** pad −22, conjunto sostenido −12, voz principal 0; se normaliza para que la parte más fuerte quede siempre en 100. Los 764 tonos: 595 principales, 98 de apoyo, 71 pads. Lista en `docs/JERARQUIA_TONOS.md` (se regenera con `node tools/build-tone-hierarchy.js`). Los valores 22 y 12 son un punto de partida elegido sin oírlos: `MIX_PENALTY`.
+- **Volumen a mano** (fader VOLUME del EQ, slider de VIRTUAL con EXT MIDI en ON, o CC7 que llegue del teclado): se respeta hasta que cambie el tono de esa misma parte o se pulse Reset EQ. No sobrevive a recargar la página ni a cargar un preset: ambos parten de la jerarquía de sus tonos. Los presets no guardan volumen.
+- **BYPASS EQ:** las tres en 100 (salvo volumen puesto a mano).
+- **Corregido en v367** (la auditoría del 22 dic encontró que v334 no cumplía lo que decía): BYPASS dejaba los volúmenes bajados; cambiar el ambiente borraba el volumen a mano; cargar un preset no aplicaba la jerarquía; el arranque heredaba el volumen de los tonos anteriores (ADV PIANO PAD en 78); el fader del EQ no actualizaba el slider de VIRTUAL.
+- **Verificado:** `tools/mix-volume-selftest.js` 9/9 en navegador con MIDI simulado (antes del arreglo, 3/9), más arranque, slider de VIRTUAL, CC7 entrante y Reset EQ. **No verificado:** en el CT-S500.
 
-Pregunta abierta: ¿qué combinación suena peor (ej. Piano + Pad + String)? Base de comparación: `salvavidas-v325`.
+**Pendiente de C1:**
+- [ ] JC: oírla en el teclado con Piano + Pad + String (y su combinación habitual). Para comparar: BYPASS EQ quita también el resto del perfil; para aislar solo el volumen, subir el fader VOLUME de la capa a 100. Si el pad queda flojo, bajar `MIX_PENALTY.pad`.
+- [ ] JC decide (se le preguntó dos veces; respondió «no sé, revisa a detalle»): ¿órgano de tubos (PIPE ORGAN 1–3, CHAPEL ORGAN, GM PIPE ORGAN) y acordeón (ACCORDION*, BANDONEON) siguen en 88 o suben a 100?
+- [ ] DSP MODULATED SYNTH 1–3 quedan en 100: su rol interno es `piano_pad` pero su categoría es SYNTH-LEAD. Decidir de oído.
+- [ ] Incoherencia menor: REED ORGAN está en 100 y GM REED ORGAN en 88; ORGEL en 88. Resolver junto con la decisión del órgano.
+- [ ] Límite conocido: la app calcula siempre con los tres tonos elegidos y no sabe si una capa está apagada en el teclado. Un pad que suene solo mientras otra parte apagada tiene un piano queda en 78. Se corrige a mano con el fader VOLUME.
+
+**Siguiente paso:** con C1 oída, seguir con C2 (registro), C3 (ataque), C4 (reverb/chorus) y C5 (corte). C6 es automatizar las que JC apruebe. Pregunta abierta a JC: ¿qué combinación suena peor (ej. Piano + Pad + String)? Base de comparación: `salvavidas-v325`.
 
 | ID | Tema | Evidencia / detalle |
 |---|---|---|
@@ -486,9 +498,9 @@ Decisiones o pruebas que necesitan tu oído, tu teclado o tu criterio. No se hic
 | 16 | **Pitch Bend Range** (RPN 0:0, §2.1) | Único control del manual que falta. ¿Se quiere por pista? |
 | 17 | **Selector de ambiente y perfiles en el teclado** (§1.10) | Con CC72 fuera, volver a oír cuerdas, pads y metales: el release ahora lo define el Casio. Comparar con BYPASS EQ. |
 | 18 | **U2 y L con la octava del resto** (§1.14, v325) | Hipótesis: el Casio resetea el pitch de cada parte al terminar de cargar su tono, y U2/L cargan después de U1. Ahora se reenvía 5 veces tras cada Program Change. Confirmar en el teclado; si sigue, probar si pasa también sin cambiar tonos (canales de recepción distintos del 1/2/3 por defecto, o partes inactivas). **v326: botón *Pitch check* en Settings (junto a PITCH): toca Do central en U1, U2, L y luego los tres juntos; deben sonar a la misma altura.** |
-| 19 | **Volumen de U2 = 100** (v322/v323) | Confirmar que U2 ya no suena más bajo que U1 y L. |
+| 19 | ~~Volumen de U2 = 100~~ (v322/v323) | Sustituido por la jerarquía de volumen (§2.0, C1): U2 ya no es siempre 100. |
 | 20 | **Tonos: mapeo y familias** (§1.13, §1.14) | 764 tonos con rol propio; 8 corregidos. Oír tonos de cada familia con BYPASS EQ y avisar los que suenen mal para reasignarlos. |
-| 21 | ⭐ **Mezcla de capas U1/U2/L** (§2.0) | PRIORITARIO. Revisar las propuestas C1-C6, decidir cuáles probar e indicar qué combinación suena peor. |
+| 21 | ⭐ **Mezcla de capas U1/U2/L** (§2.0) | PRIORITARIO. C1 (volumen) implementada: oírla en el teclado y decidir órgano de tubos, acordeón y DSP MODULATED SYNTH. Luego C2–C6, sin empezar. |
 
 ## Anexo A — Prompt de recalibración de ROLES (§2 M2)
 

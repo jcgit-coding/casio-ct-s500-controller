@@ -1026,7 +1026,7 @@ function getToneEnvPreset(tone, cat, env) {
 }
 
 // ----------------------------------------------------------------------
-//  VOLUME HIERARCHY (v329): U1/U2/L no longer all sit at CC7 = 100.
+//  VOLUME HIERARCHY (v330): U1/U2/L no longer all sit at CC7 = 100.
 //  Each part's tone has a role class; supporting classes get a penalty and the
 //  mix is normalised so the LOUDEST role among the three parts stays at 100
 //  (three pads together, or a lone pad, remain at 100 -- no global level drop).
@@ -1039,6 +1039,17 @@ function syncMixerVolume(part, v) {
     const s = document.getElementById('mctrl-vol-' + part), t = document.getElementById('mctrl-vol-' + part + '-val');
     if (s) s.value = v;
     if (t) t.innerText = v;
+}
+function showVolume(part, v) {
+    syncMixerVolume(part, v);
+    if (activePart !== part) return;
+    eqDom(7).faders.forEach(f => { f.value = v; });
+    eqDom(7).vals.forEach(el => { el.innerText = formatVal('Volume', v); });
+}
+// Every hand-made volume change (EQ fader, mixer slider, the keyboard itself) goes through here.
+function markVolumeManual(part, v) {
+    volManual[part] = true;
+    showVolume(part, v);
 }
 const MIX_SOLO_ROLES = new Set(['brass_solo', 'sax', 'reed', 'flute', 'strings_solo', 'ethnic_flute', 'ethnic_reed']);
 const MIX_NAME_OVERRIDE = { 'EDM PAD': 22, 'SYNTH-VOICE PAD': 22, 'ORGAN PAD': 22,
@@ -1081,21 +1092,24 @@ function applyMixHierarchy(except) {
     ['U1', 'U2', 'L'].forEach(p => {
         if (p === except || volManual[p]) return;
         const v = mixVolume(p);
+        showVolume(p, v); // always repaint: the number on screen must be the real one
         if (eqState[p][7] === v) return;
         eqState[p][7] = v;
         sendCC(p, 7, v);
-        if (_sentProfile[p]) _sentProfile[p][7] = v;
-        syncMixerVolume(p, v);
-        if (activePart === p) {
-            eqDom(7).faders.forEach(f => { f.value = v; });
-            eqDom(7).vals.forEach(el => { el.innerText = formatVal('Volume', v); });
-        }
+        _sentProfile[p][7] = v;
     });
+}
+// Startup and preset load select the tones without going through applySmartProfile: start from the
+// hierarchy of those tones, not from the volume of whatever was loaded before.
+function resetMixHierarchy() {
+    ['U1', 'U2', 'L'].forEach(p => { volManual[p] = false; });
+    applyMixHierarchy();
 }
 
 function applySmartProfile(part, category, onlyChanged) {
     if (category) activeCategories[part] = category;
     const cat = activeCategories[part];
+    const manualVolume = volManual[part] ? eqState[part][7] : null; // survives environment / BYPASS changes
 
     // 1. Reset tone/env parameters to generic defaults -- skip live performance CCs
     EQ_CONTROLS.forEach(ctrl => {
@@ -1123,8 +1137,7 @@ function applySmartProfile(part, category, onlyChanged) {
 
     // 3. Part Mix Rules always applied -- CC7 is per-part balance, not per-tone character.
     //    Volume hierarchy: supporting roles (pad, sustained) sit below the main voice (see mixVolume).
-    volManual[part] = false;
-    eqState[part][7] = mixVolume(part);
+    eqState[part][7] = manualVolume !== null ? manualVolume : mixVolume(part);
     syncMixerVolume(part, eqState[part][7]);
 
     // CC72 (Release) is never an EQ fader
@@ -1292,7 +1305,7 @@ function buildEQ() {
                     const cur = eqState[_faderPart][ctrl.cc];
                     if ((cur !== undefined ? cur : ctrl.def) === v) return;
                     eqState[_faderPart][ctrl.cc] = v;
-                    if (ctrl.cc === 7) volManual[_faderPart] = true;
+                    if (ctrl.cc === 7) markVolumeManual(_faderPart, v);
                     sendCC(_faderPart, ctrl.cc, v);
                 });
                 fader.addEventListener('change', () => {
@@ -1300,6 +1313,7 @@ function buildEQ() {
                     const cur = eqState[_faderPart][ctrl.cc];
                     if ((cur !== undefined ? cur : ctrl.def) !== v) {
                         eqState[_faderPart][ctrl.cc] = v;
+                        if (ctrl.cc === 7) markVolumeManual(_faderPart, v);
                         sendCC(_faderPart, ctrl.cc, v);
                         eqDom(ctrl.cc).vals.forEach(sp => {
                             sp.innerText = formatVal(ctrl.label, v);
@@ -1368,6 +1382,7 @@ function switchEQ(part) {
 
 function resetEQ() {
     const part = activePart;
+    volManual[part] = false;
     resetToneEQForPart(part); // Clear user override in localStorage for this tone+env
     applySmartProfile(part);  // Re-apply authentic tone+env preset 
     if (physCC64[part] > 0 && typeof scheduleSustainResync === 'function') {
