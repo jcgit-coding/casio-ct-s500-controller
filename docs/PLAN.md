@@ -538,13 +538,44 @@ Continuado desde el hilo de Codex `01a28aed-d60e-7ff0-b845-cbc873b16bf8`; sus ca
 ## Navidad (2026-12-20)
 
 - [x] JC: "para hoy necesito villancicos y canciones cristianas de navidad". Importados 16 villancicos de La Cuerda (artista "Villancicos", 237 disponibles) y creado el evento "Navidad" con 12 canciones (v358).
-- [ ] JC revisa la lista y los tonos con las cantantes.
+- [x] (Obsoleto: la lista de 12 canciones fue reemplazada; ver "Estado final" abajo.)
 - [x] JC (captura de WhatsApp): "crea este evento (va primero que los villancicos)". Evento "Adoración" con La persona más importante, Ven Espíritu ven y De tal manera me amó (v359).
 - [x] JC: "Twice (los peruanos) tiene canciones de navidad, también Hillsong". Sumadas "Esta Navidad" y "Ha nacido el Rey" al evento "Navidad" (v361).
 - [~] JC: "toda la discografía completa de Hillsong y Bethel"; "la cuerda es la fuente principal pero no la única"; "Sí, impórtalas". Importadas 116 en inglés de pnwchords.com (`tools/pnwchords-import.js`, v362). Cifra Club, WorshipChords y Worship Together dan 403 y Ultimate Guitar prohíbe copiar con programas: no se raspan. No es la discografía oficial completa.
 
-### Evento Navidad 2026-12-20 — solo las canciones de los videos de JC
-JC: "El evento de navidad solo tiene esas canciones que te pasé, no otras". Quedó con las 9 del compilado (youtu.be/9SZRg7WSW1g: Noche de paz, Al mundo paz, Venid y adoremos, Oh ven Emanuel, La primera Navidad = El primer Noel, El tamborilero, Ven a mi corazón, Santa la noche, Se oye un son) + Feliz Navidad (youtube blcAIE9POSU). Los videos son solo referencia de tono. Las 14 canciones anteriores siguen en la biblioteca (historial git: commit 164f1fc).
+### Navidad — historial de decisiones de JC (22 dic 2026)
+- JC: "Agrega Cristo es mi superhéroe" → importada de La Cuerda (`xtreme_kids_superheroe`, título puesto a "Cristo es mi superhéroe", tono E). Es distinta de `hillsong_united_jesus_es_mi_super_heroe` (Hillsong Kids). No está en ningún evento.
+- JC pasó dos videos "para lo de evento de navidad": youtu.be/9SZRg7WSW1g (compilado de 9 villancicos, Canción del Cielo GT) y youtube.com/watch?v=blcAIE9POSU ("Feliz Navidad", Juana, Mundo Canticuentos). Se enlazaron como referencia de tono (campo `youtube` en `villancicos_noche_de_paz` y `villancicos_feliz_navidad`; esta además `youtube_key: G`).
+- JC: "solo usa estas canciones, quita las otras" → el evento quedó 10 canciones (las 9 del compilado + Feliz Navidad). Se importaron `villancicos_el_primer_noel` y `villancicos_santa_la_noche`. «Feliz Navidad» pasó a la v2 (armonía correcta) y +5 → G "como en el video".
+- JC después dio el listado definitivo (reemplaza al anterior): **Vamos a cantar, Te doy gloria, Ven a cantar (D G A), Noche de paz en F**; luego: Te doy gloria = versión de En Espíritu y en Verdad; Vamos a cantar en D; Te doy gloria en D.
 
-### Evento Navidad 2026-12-20 — listado final de JC
-JC: "El listado de evento de navidad es: Vamos a cantar, Te doy gloria, Ven a cantar (lleva D G A), Noche de paz en F". Evento = esas 4: Vamos a cantar y Te doy gloria (En Espíritu y en Verdad, v1), Ven a cantar (villancicos, v2 = D G A, importada de La Cuerda), Noche de paz v1 (A) con transpose -4 → F. Quedan fuera las 10 anteriores (siguen en la biblioteca; commit 5dc046f).
+### Navidad — estado final (publicado, commit 48c785c + este)
+Evento `evt_navidad_20261220`, 4 canciones:
+1. `en_espiritu_y_en_verdad_vamos_a_cantar` v1, transpose -1 (chart en D# → D). Meta `original_key` corregida a D#.
+2. `en_espiritu_y_en_verdad_te_doy_gloria` v1, transpose +2 (C → D).
+3. `villancicos_ven_a_cantar` v2 (D–G–A, importada de La Cuerda), transpose 0.
+4. `villancicos_noche_de_paz` v1 (A), transpose -4 → F.
+Las otras canciones del evento anterior siguen en la biblioteca (historial git: commits 164f1fc, 0267e16, 5dc046f).
+- [ ] JC verificar en la app/teléfono que el evento aparece con esas 4 y los tonos D, D, D, F (no se abrió en la app tras publicar).
+- Limitación conocida: `original_key` es por canción, no por versión. `villancicos_ven_a_cantar` tiene `original_key: C` (de la v1) pero el evento usa la v2 en D; sin `youtube_key` no afecta nada visible.
+- «Vamos a cantar» (v1 de La Cuerda) está escrita en Eb con Cm/A#/G# y la tab es desordenada; revisar contra la grabación si hay dudas.
+
+## Cambios de interfaz v363–v366 (dic 2026) y pendientes abiertos (corte 22 dic 2026)
+
+Pedidos de JC ya hechos y publicados (GitHub Pages, v366):
+- [x] v363 — "Renombra library full y focus library to focus": botones "Focus".
+- [x] v364 — "En library cuando toque un acorde muestra una miniatura del acorde de harmony; harmony debe tener más acordes": `chords.js` (diccionario compartido `window.ChordDict`, popup `#chord-pop` en Library) y sección "todos los acordes" en Harmony (`#harm-all-chords`).
+- [x] v365 — "En focus también muestra el transpose de la canción, no del piano": botones `Song ±N` en Focus (`_fs-trn-*`, `_updateTransposeLabels()` en `library.js`).
+- [x] v366 — "Miniatura no aparece en Focus?": dentro de la pantalla completa el popup quedaba fuera de pantalla (el visor con glass mide `position:fixed` desde sí mismo); `chords.js` compensa midiendo. Probado simulando la pantalla completa; **no** en pantalla completa real ni en un teléfono.
+
+Pendientes abiertos (nada de esto se ha hecho; ninguno bloquea el evento):
+- [ ] Verificar v366 (miniatura en Focus) en el teléfono y el evento Navidad en la app publicada.
+- [ ] "Rompe los cielos": chart en A vs ficha de video en B♭/La Cuerda B♭; confirmar el tono (ver sección Acción de Gracia).
+- [ ] Medley "Su nombre es Cristo": fichas de YouTube B♭ y C sin verificar de oído.
+- [ ] Discografía completa de Hillsong y Bethel: solo hay 116 canciones de pnwchords.com; no es la discografía oficial. Fuentes bloqueadas: Cifra Club/WorshipChords/Worship Together (403), Ultimate Guitar (prohíbe copiar con programas).
+- [ ] `.git/packed-refs.lock` huérfano (fecha 6 dic 2026, 0 bytes): cada `git push` imprime "Unable to create packed-refs.lock" pero el push funciona (se verifica con `git ls-remote origin refs/heads/main`). No se borró: pedir OK a JC y confirmar que no hay otro git corriendo.
+- [ ] El repo vive en Google Drive (`I:\My Drive\...`): la regla global de JC pide `--separate-git-dir D:\git_repos\<proyecto>`. Se le ofreció mover `.git` a `D:\git_repos\CasioController`; JC no ha respondido.
+- [ ] Cambios sin commit que NO son de esta sesión y se dejaron a propósito: `README.md`, hunk "Line Out" de `docs/PLAN.md`, `CLAUDE.md`, `.claude/`, `archive/` (Codex movió JSON de opencode). `tools/lacuerda-import-report.json` cambia en cada importación (reporte de la última corrida) y tampoco se commitea.
+- [ ] El worktree de OpenCode de Codex (`D:\OpenCode\share\worktree\3afab2\misty-wizard`) conserva copias sin commit; solo se leyó.
+- [ ] `scripts/build_lyrics_index.js` tiene un modo nuevo `--update [ids...]` pero `scripts/` está en `.gitignore`: ese cambio es solo local (usar para refrescar el índice de letras tras importar).
+- [ ] `original_key` es por canción, no por versión (ver Navidad).
