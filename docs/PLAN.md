@@ -647,6 +647,7 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
   - Falta: que JC lo vea en su PC y su tableta, y con el Casio conectado.
 - [ ] 2. EQ del Mixer: pestañas **Tones | EQ**, capas siempre visibles, 5 controles grandes (Volume, Cutoff, Attack, Reverb, Chorus) y "More controls" (Resonance, Expression, vibrato, Echo, Glide, pedales, Mod wheel).
   - 22 dic, JC: "Haz el mockup" → hecho, interactivo y privado: https://claude.ai/artifact/DiXsfYbJM41pXSiVxabWt1. La app no se tocó. **Falta que JC lo apruebe o pida cambios antes de programarlo (v372).**
+  - **22 dic, JC: "un mismo tono no puede ser U1, U2 Y L"** → regla: un tono solo puede estar en una capa a la vez. En el mockup, el tono en uso dice "In use on U1", sus otros dos botones quedan apagados y las flechas ‹ › se lo saltan; para pasarlo a otra capa, primero se cambia el tono de la capa que lo tiene. **Falta en la app (v372):** lista, flechas y tocar el nombre. Los presets guardados y los cambios hechos en el propio Casio no se bloquean (por decidir).
   - Propuestas del mockup: el botón EQ de una capa abre su EQ; una marca muestra el valor propio del tono y cada control tiene "Reset to N"; no cambia ningún mensaje MIDI. Transpose, Octave, Panic, Focus y el estado MIDI quedan como están (el mockup no dibuja los tres últimos).
 - [ ] 3. Modo en vivo en tableta: escenas, capas y teclas grandes a pantalla completa.
 - [ ] 4. Library: letra y acordes cómodos en tableta.
