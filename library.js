@@ -67,6 +67,7 @@ const RepertorioApp = {
                 if (panelSongs) panelSongs.style.display = 'none';
                 if (panelEvents) panelEvents.style.display = 'flex';
                 EventsMgr.render();
+                EventsSync.sync();
                 const on = document.getElementById('lib-event-on'), list = document.getElementById('lib-event-list');
                 if (on) list.scrollTop += on.getBoundingClientRect().top - list.getBoundingClientRect().top; // the active event in sight
                 syncLibUrl({ tab: 'events' });
@@ -516,6 +517,7 @@ function initCloudSync() {
 
         btnSaveKeys.addEventListener('click', () => {
             setGhPat(document.getElementById('api-key-github').value.trim());
+            EventsSync.sync();
             btnSaveKeys.innerText = 'Saved!';
             btnSaveKeys.style.background = '#00ffcc';
             btnSaveKeys.style.color = 'var(--on-accent)';
@@ -546,6 +548,7 @@ const RepertoireSync = {
             this.allSongs = Array.isArray(songs) ? songs : [];
             this.renderSongList(this.allSongs);
             this.initSearchFilter();
+            EventsMgr.render(); // the events were drawn before the titles arrived
         } catch(e) {
             console.error('Error loading catalogue:', e);
             if (container) container.innerHTML = "<div style='color:var(--text-muted); font-size:12px; padding:10px;'>No songs found in database yet.</div>";
@@ -855,56 +858,9 @@ window.RepertoireSync = RepertoireSync;
 // ================= EVENTS MANAGER =================
 const EventsMgr = {
     activeEventId: null,
-    _cloudSha: null,  // SHA del events.json en GitHub para upserts
 
-    getAll() {
-        try { return JSON.parse(localStorage.getItem('casio_events') || '[]'); } catch { return []; }
-    },
-
-    save(events) {
-        localStorage.setItem('casio_events', JSON.stringify(events));
-    },
-
-    async _pushToCloud(events) {
-        const pat = ghPat();
-        if (!pat) return;
-        const path = `https://api.github.com/repos/${RepertoireSync.repoPath}/contents/library/events.json`;
-        const body = { message: 'chore(events): sync events', content: btoa(unescape(encodeURIComponent(JSON.stringify(events, null, 2)))) };
-        if (this._cloudSha) body.sha = this._cloudSha;
-        const res = await fetch(path, { method: 'PUT', headers: { 'Authorization': `token ${pat}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-        if (res.ok) { const d = await res.json(); this._cloudSha = d.content?.sha; }
-    },
-
-    async loadFromCloud() {
-        const pat = ghPat();
-        // Siempre cargar el archivo público (funciona sin PAT desde GitHub Pages)
-        try {
-            const res = await fetch('library/events.json?v=' + Date.now());
-            if (res.ok) {
-                const cloud = await res.json();
-                if (Array.isArray(cloud)) {
-                    // Cloud es fuente de verdad; solo agregar locales que no existen en cloud
-                    const local = this.getAll();
-                    // ... and songs added on this device to a published event (marked 'added') stay until that event brings them
-                    const merged = cloud.map(ce => {
-                        const mine = (local.find(le => le.id === ce.id)?.songs || []).filter(s => s.added && !(ce.songs || []).some(c => (c.id || c) === s.id));
-                        return mine.length ? { ...ce, songs: [...(ce.songs || []), ...mine] } : ce;
-                    });
-                    local.forEach(le => { if (le.id && !merged.find(ce => ce.id === le.id)) merged.push(le); });
-                    localStorage.setItem('casio_events', JSON.stringify(merged));
-                    this.render();
-                } else {
-                    this.render();
-                }
-            }
-        } catch(e) { /* usa localStorage */ }
-        // Obtener SHA para futuros pushes
-        if (pat) {
-            fetch(`https://api.github.com/repos/${RepertoireSync.repoPath}/contents/library/events.json`, {
-                headers: { 'Authorization': `token ${pat}` }
-            }).then(r => r.ok ? r.json() : null).then(d => { if (d?.sha) this._cloudSha = d.sha; }).catch(()=>{});
-        }
-    },
+    // What this device shows; every change goes through EventsSync.change (events-sync.js).
+    getAll: () => EventsSync.view(),
 
     async init() {
         document.getElementById('lib-btn-add-event')?.addEventListener('click', () => this.promptCreate());
@@ -915,8 +871,8 @@ const EventsMgr = {
             if (dp) dp.value = '';
             this.render();
         });
-        await this.loadFromCloud();
         this.render();
+        await EventsSync.init();
     },
 
     promptCreate() {
@@ -926,10 +882,8 @@ const EventsMgr = {
         const date = document.getElementById('lib-date-picker')?.value || today;
         const name = prompt(`Event name (${date}):`);
         if (!name || !name.trim()) return null;
-        const events = this.getAll(), id = 'evt_' + Date.now();
-        events.push({ id, name: name.trim(), date, songs: [] });
-        this.save(events);
-        this.render();
+        const id = 'evt_' + Date.now();
+        EventsSync.change({ type: 'create', evt: id, event: { id, name: name.trim(), date, songs: [] } });
         return id;
     },
 
@@ -974,12 +928,13 @@ const EventsMgr = {
                      onclick="EventsMgr.toggleActive('${jsArg(evt.id)}')">
                     <div style="flex:1;">
                         <div style="font-weight:700;font-size:13px;color:${isActive ? 'var(--accent)' : 'var(--text)'};">${escHtml(evt.name)}</div>
-                        <div style="font-size:12px;color:var(--text-muted);">${escHtml(evt.date)} · ${evt.songs.length} ${evt.songs.length !== 1 ? 'songs' : 'song'}</div>
+                        <div style="font-size:12px;color:var(--text-muted);">${escHtml(evt.date)} · ${evt.songs.length} ${evt.songs.length !== 1 ? 'songs' : 'song'}${EventsSync.held(evt.id) ? ' · Only on this device' : ''}</div>
                     </div>
                     <span style="font-size:12px;color:var(--text-muted);">${isActive ? '▲' : '▼'}</span>
                     <button type="button" class="btn lib-x" onclick="event.stopPropagation();EventsMgr.deleteEvent('${jsArg(evt.id)}')" title="Delete event" aria-label="Delete event">✕</button>
                 </div>
                 ${isActive ? `<div style="padding:8px;">${songsHTML}
+                    ${EventsSync.held(evt.id) ? `<button type="button" class="btn" style="width:100%;" onclick="EventsSync.share('${jsArg(evt.id)}')">Share with my devices</button>` : ''}
                     <div style="margin-top:6px;padding:6px;text-align:center;font-size:12px;color:var(--text-muted);border:1px dashed rgba(255,255,255,0.12);border-radius:6px;">
                         Open a song in Songs and tap <b style="color:var(--accent);">+ Add</b>
                     </div>
@@ -1054,58 +1009,24 @@ const EventsMgr = {
     },
 
     addSong(songId, eventId) {
-        const events = this.getAll(), evt = events.find(e => e.id === eventId);
-        if (!songId || !evt) return false;
-        evt.songs = evt.songs || [];
-        if (evt.songs.some(s => (s.id || s) === songId)) return false;
-        evt.songs.push({ id: songId, ...this._howItLooks(songId), added: true });
-        this.save(events);
+        const evt = this.getAll().find(e => e.id === eventId);
+        if (!songId || !evt || (evt.songs || []).some(s => (s.id || s) === songId)) return false;
         RepertorioApp._shifts.delete(eventId + '|' + songId);
-        this.render();
-        RepertorioApp.paintEvent();
-        Focus.paint();
+        EventsSync.change({ type: 'add', evt: eventId, song: { id: songId, ...this._howItLooks(songId) } });
         return true;
     },
 
-    setSongTranspose(eventId, songId, semitones) {
-        const events = this.getAll();
-        const evt = events.find(e => e.id === eventId);
-        if (!evt) return;
-        const entry = evt.songs.find(s => (s.id || s) === songId);
-        if (!entry) return;
-        entry.transpose = semitones;
-        RepertorioApp._shifts.delete(eventId + '|' + songId);
-        this.save(events);
-        this.render();
-        // Si esta canción está actualmente abierta, aplicar transposición de inmediato
-        if (RepertorioApp.currentSong?._id === songId) {
-            RepertorioApp._semitoneShift = semitones;
-            RepertorioApp._applyTransposeShift();
-        }
-    },
-
     removeSong(eventId, songId) {
-        if (!confirm('Remove this song from the event?')) return;
-        const events = this.getAll();
-        const evt = events.find(e => e.id === eventId);
-        if (!evt) return;
-        evt.songs = (evt.songs || []).filter(s => (s.id || s) !== songId);
-        this.save(events);
-        this.render();
-        RepertorioApp.paintEvent();
-        Focus.paint();
+        if (!confirm('Remove this song from the event on all your devices?')) return;
+        EventsSync.change({ type: 'remove', evt: eventId, song: songId });
     },
 
     deleteEvent(id) {
-        if (!confirm('Delete this event?')) return;
-        const events = this.getAll().filter(e => e.id !== id);
-        this.save(events);
-        if (this.activeEventId === id) {
-            this.activeEventId = null;
-            RepertoireSync.renderSongList(RepertoireSync.allSongs);
-            RepertorioApp.paintEvent();
-        }
-        this.render();
+        const name = this.getAll().find(e => e.id === id)?.name || '';
+        if (!confirm(`Delete the event "${name}" on all your devices?`)) return;
+        const wasActive = this.activeEventId === id;
+        EventsSync.change({ type: 'delete', evt: id });
+        if (wasActive) RepertoireSync.renderSongList(RepertoireSync.allSongs);
     }
 };
 window.EventsMgr = EventsMgr;

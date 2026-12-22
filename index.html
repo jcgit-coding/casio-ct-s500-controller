@@ -17,7 +17,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <script>
-    var V='v387';
+    var V='v388';
     (function(){
         if(localStorage.getItem('_cv')!==V){
             localStorage.setItem('_cv',V);
@@ -36,7 +36,7 @@
     <link rel="apple-touch-icon" href="icons/icon-192.png">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
-    <link rel="stylesheet" href="style.css?v387">
+    <link rel="stylesheet" href="style.css?v388">
 
 </head>
 <body>
@@ -102,7 +102,7 @@
                     <span id="statusText">Searching MIDI…</span>
                 </div>
                 <span id="appInfo">
-                <span id="appVersionBadge" style="font-size:13px; color: var(--text-muted); font-weight: 600; opacity: 0.5; padding-left: 5px; cursor: default;" title="App Version">v387</span>
+                <span id="appVersionBadge" style="font-size:13px; color: var(--text-muted); font-weight: 600; opacity: 0.5; padding-left: 5px; cursor: default;" title="App Version">v388</span>
                 <span id="offlineState" style="font-size:13px; font-weight:600; color:var(--text-muted);" role="status" title="A copy of the app and the songs is kept on this device to open without internet"></span>
                 </span>
                 <script>
@@ -355,7 +355,7 @@
                 <div class="panel-title">Cloud Sync</div>
                 <div style="display:flex; flex-direction:column; gap:16px;">
                     <p style="font-size:14px; color:var(--text-muted); line-height:1.5;">
-                        GitHub token used to sync the library. It is saved <b>only on this device</b>.
+                        GitHub token used to save songs and share your events between devices. It is saved <b>only on this device</b>.
                     </p>
                     <div>
                         <label style="display:block; font-size:13px; font-weight:bold; margin-bottom:4px; color:var(--accent);">GitHub PAT (Cloud Sync)</label>
@@ -662,6 +662,7 @@
                                 <button class="btn" id="lib-btn-clear-date" title="Show all events">All</button>
                                 <button class="btn" id="lib-btn-add-event"><span class="material-symbols-outlined">add</span></button>
                             </div>
+                            <button type="button" id="lib-evt-sync" role="status" title="Tap to sync now"></button>
                             <div id="lib-event-list" class="song-list-scroll" style="overflow-y:auto; flex:1; min-height:0; max-height:calc(100vh - 290px); scrollbar-width:thin; scrollbar-color:var(--accent) rgba(255,255,255,0.06);">
                                 <div class="event-list-empty" style="padding:20px; text-align:center; color:var(--text-muted); font-size:13px;">
                                     No events scheduled.<br>Select a date above.
@@ -861,18 +862,19 @@
 
     <script src="raw_tones.js"></script>
     <script src="raw_rhythms.js"></script>
-    <script src="eq.js?v387"></script>
-    <script src="pitch.js?v387"></script>
-    <script src="presets.js?v387"></script>
-    <script src="mixer.js?v387"></script>
-    <script src="virtual.js?v387"></script>
-    <script src="update.js?v387"></script>
-    <script src="app.js?v387"></script>
-    <script src="chords.js?v387"></script>
-    <script src="harmony.js?v387"></script>
-    <script src="focus.js?v387"></script>
-    <script src="library.js?v387"></script>
-    <script src="trainer.js?v387"></script>
+    <script src="eq.js?v388"></script>
+    <script src="pitch.js?v388"></script>
+    <script src="presets.js?v388"></script>
+    <script src="mixer.js?v388"></script>
+    <script src="virtual.js?v388"></script>
+    <script src="update.js?v388"></script>
+    <script src="app.js?v388"></script>
+    <script src="chords.js?v388"></script>
+    <script src="harmony.js?v388"></script>
+    <script src="focus.js?v388"></script>
+    <script src="events-sync.js?v388"></script>
+    <script src="library.js?v388"></script>
+    <script src="trainer.js?v388"></script>
 </body>
 </html>
 

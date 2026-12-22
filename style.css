@@ -1502,3 +1502,5 @@ body:has(.fullscreen-song) { --fo-t: 60px; --fo-b: 60px; --fo-l: 0px; --fo-r: 0p
 .lib-add-list .lib-row.on:disabled { opacity: 1; }
 .lib-add-list em { flex: none; font-style: normal; font-size: 13px; font-weight: 700; color: var(--accent); }
 .lib-add-end { flex: none; display: flex; justify-content: space-between; gap: 10px; padding-top: 12px; }
+#lib-evt-sync { flex: none; min-height: 44px; margin: -6px 0; padding: 4px; text-align: left; font-size: 13px; font-weight: 600; line-height: 1.25; background: none; color: var(--text-muted); }
+#lib-evt-sync.warn { color: var(--warn); }
