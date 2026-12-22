@@ -461,6 +461,7 @@ const RepertorioApp = {
         }
         const place = () => {
             if (!toc.isConnected) {
+                if (this._tocPlace === place) clearInterval(this._tocTimer);
                 window.removeEventListener('scroll', place, true);
                 window.removeEventListener('resize', place);
                 return;
@@ -488,9 +489,12 @@ const RepertorioApp = {
         };
         this._tocPlace = place;
         this._tocSize?.disconnect();
-        (this._tocSize = new ResizeObserver(place)).observe(viewer);
+        this._tocSize = new ResizeObserver(place);
+        [viewer, viewer.parentNode, ...viewer.parentNode.children].forEach(el => this._tocSize.observe(el)); // also what sits above the song
         window.addEventListener('scroll', place, true);
         window.addEventListener('resize', place);
+        clearInterval(this._tocTimer);
+        this._tocTimer = setInterval(place, 250); // safety net: whatever moves the song, the index follows
         place();
     },
 

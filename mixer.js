@@ -19,6 +19,8 @@ const Mixer = (() => {
     // Mute / solo are live state: never saved, never written to eqState (the real volume is kept there).
     const muted = { U1: false, U2: false, L: false };
     let solo = '';
+    let slots = [...PARTS]; // which layer each card position shows, left to right (U1, U2, L again when the app opens)
+    let coming = null; // second half of a swap, shown before its tone change is sent
 
     const silenced = part => muted[part] || (solo !== '' && solo !== part);
     // Every CC7 on its way out goes through here, so profiles and tone changes cannot undo a mute.
@@ -68,17 +70,29 @@ const Mixer = (() => {
         assign(part, tones[i].id);
     }
 
-    // Two layers trade tones (a changes first); each tone brings its own EQ, mute and solo stay on the layer.
-    function swap(a, b) {
-        const idA = currentTone[a]?.id, idB = currentTone[b]?.id;
-        if (swapping || !idA || !idB || idA === idB) return;
-        const put = (part, id) => { const chosen = activePart; assign(part, id, true); switchEQ(chosen); };
+    // Two layers trade tones (a changes first). Each tone keeps its place on screen, its EQ, a volume set by hand,
+    // mute and solo: only its layer letter changes. With keepArmed the chosen layer stays; if not, the chosen tone does.
+    function swap(a, b, keepArmed) {
+        const state = p => ({ id: currentTone[p]?.id, vol: volume(p), manual: volManual[p] }), A = state(a), B = state(b);
+        if (swapping || !A.id || !B.id || A.id === B.id) return;
+        const put = (part, t, armed) => {
+            assign(part, t.id, true);
+            eqState[part][7] = t.vol; // its profile sets it again, unless it was moved by hand
+            if (t.manual) { markVolumeManual(part, t.vol); sendCC(part, 7, t.vol); }
+            switchEQ(armed);
+        };
+        const other = p => (p === a ? b : p === b ? a : p);
         swapping = true;
-        put(a, idB);
+        coming = { part: b, id: A.id, vol: A.vol };
+        slots = slots.map(other);
+        [muted[a], muted[b]] = [muted[b], muted[a]];
+        solo = other(solo);
+        put(a, B, keepArmed ? activePart : other(activePart));
+        sendVolumes();
         // Second tone a moment later: two tone changes at once overflow the Casio's MIDI buffer.
         setTimeout(() => {
-            swapping = false;
-            if (currentTone[b]?.id === idB) put(b, idA); // unless another tone was chosen meanwhile
+            swapping = false; coming = null;
+            if (currentTone[b]?.id === B.id) put(b, A, activePart); // unless another tone was chosen meanwhile
             refresh();
         }, 400);
     }
@@ -88,7 +102,7 @@ const Mixer = (() => {
         const from = currentTone[part]?.id !== id && usedBy(id, part);
         if (!from) return assign(part, id);
         switchEQ(part);
-        swap(part, from);
+        swap(part, from, true);
     }
 
     function visible() {
@@ -129,7 +143,9 @@ const Mixer = (() => {
         $('eqMoreBtn').firstElementChild.textContent = more ? 'Fewer controls' : 'More controls';
         paintEq();
         PARTS.forEach(p => {
-            const card = $('card-' + p), t = currentTone[p], on = activePart === p, v = volume(p);
+            const next = coming?.part === p ? coming : null;
+            const card = $('card-' + p), t = next ? byId.get(next.id) && { id: next.id, text: next.id + '. ' + byId.get(next.id).name } : currentTone[p], on = activePart === p, v = next ? next.vol : volume(p);
+            card.style.order = slots.indexOf(p);
             card.classList.toggle('mx-armed', on);
             card.querySelector('.mx-tone').textContent = t ? t.text : '—';
             card.querySelector('.mx-cat').textContent = byId.get(t?.id)?.category || '';
@@ -184,7 +200,11 @@ const Mixer = (() => {
             const act = e.target.closest('[data-act]')?.dataset.act || 'arm';
             if (act === 'prev') step(p, -1);
             else if (act === 'next') step(p, 1);
-            else if (act === 'swap') swap(p, e.target.closest('[data-to]').dataset.to);
+            else if (act === 'swap') {
+                const to = e.target.closest('[data-to]').dataset.to;
+                swap(p, to);
+                $('card-' + to).querySelector('[data-act="arm"]').focus({ preventScroll: true }); // same place on screen
+            }
             else if (act === 'mute') { muted[p] = !muted[p]; sendVolumes(); refresh(); }
             else if (act === 'solo') { solo = solo === p ? '' : p; sendVolumes(); refresh(); }
             else {
