@@ -28,9 +28,9 @@ const EQ_CONTROLS = [
     { label: 'Sostenuto',  cc: 66, def: 0,   tip: 'Sostenuto Pedal (active notes only)', type: 'switch' },
     { label: 'Soft pedal', cc: 67, def: 0,   tip: 'Soft Pedal (reduces volume)', type: 'switch' },
 ];
-// Layout: five large faders [cc, low end, high end] and the rest under "More controls".
-const EQ_MAIN = [[7, 'Quieter', 'Louder'], [74, 'Darker', 'Brighter'], [73, 'Fast start', 'Slow start'], [91, 'Dry', 'More room'], [93, 'Narrow', 'Wider']];
-const EQ_MORE = [['Tone', [71, 11]], ['Vibrato', [76, 77, 78]], ['Echo and glide', [94, 65, 5]], ['Pedals and wheel', [1, 66, 67]]];
+// Layout: every control in sight, grouped by what it does.
+const EQ_SECTIONS = [['Volume', [7, 11]], ['Filters', [74, 71]], ['Envelope', [73]], ['Vibrato (LFO)', [76, 77, 78]],
+    ['Spatial Effects', [91, 93, 94]], ['Modulation', [1, 5]], ['Pedals & Glide', [65, 66, 67]]];
 
 
 let currentEnv = 'Studio';
@@ -1164,28 +1164,22 @@ function buildEQ() {
         });
     });
 
-    const main = document.getElementById('eqMain'), more = document.getElementById('eqMore');
-    if (!main || !more) return;
-    const byCC = cc => EQ_CONTROLS.find(c => c.cc === cc);
-    main.innerHTML = EQ_MAIN.map(([cc, low, high]) => {
-        const c = byCC(cc);
-        return `<div class="eq-big" title="${c.tip}"><h3>${c.label}</h3><output class="eq-val eq-val-${cc}"></output>
-            <div class="eq-v"><i></i><div></div><input type="range" class="eq-fader" data-cc="${cc}" min="0" max="127" aria-label="${c.label}. ${EQ_DESC[cc]}"></div>
-            <p>${low} ↔ ${high}</p><button type="button" class="eq-back" data-back="${cc}"></button></div>`;
-    }).join('');
-    more.innerHTML = EQ_MORE.map(([title, ccs]) => `<section><h3>${title}</h3>${ccs.map(cc => {
-        const c = byCC(cc), name = `<span class="eq-name">${c.label}<small>${EQ_DESC[cc]}</small></span>`;
+    const all = document.getElementById('eqAll');
+    if (!all) return;
+    all.innerHTML = EQ_SECTIONS.map(([title, ccs]) => `<section style="--n:${ccs.length}"><h3>${title.replace('&', '&amp;')}</h3><div>${ccs.map(cc => {
+        const c = EQ_CONTROLS.find(x => x.cc === cc), note = `<small>${EQ_DESC[cc]}</small>`;
         return c.type === 'switch'
-            ? `<div class="eq-row eq-row-sw" title="${c.tip}">${name}<button type="button" class="sus-btn eq-switch" data-cc="${cc}" aria-label="${c.label}">OFF</button></div>`
-            : `<label class="eq-row" title="${c.tip}">${name}<input type="range" class="eq-fader" data-cc="${cc}" min="0" max="127" aria-label="${c.label}"><output class="eq-val eq-val-${cc}"></output></label>`;
-    }).join('')}</section>`).join('');
+            ? `<div class="eq-s" title="${c.tip}. ${EQ_DESC[cc]}"><b>${c.label}</b><button type="button" class="sus-btn eq-switch" data-cc="${cc}" aria-label="${c.label}">OFF</button>${note}</div>`
+            : `<div class="eq-f" title="${c.tip}. ${EQ_DESC[cc]}"><b>${c.label}</b><div class="eq-v"><div><i></i></div><input type="range" class="eq-fader" data-cc="${cc}" min="0" max="127" aria-label="${c.label}. ${EQ_DESC[cc]}"></div>
+                <output class="eq-val eq-val-${cc}"></output><button type="button" class="eq-back" data-back="${cc}"></button>${note}</div>`;
+    }).join('')}</div></section>`).join('');
     EQ_CONTROLS.forEach(ctrl => {
         const d = eqDom(ctrl.cc);
         d.faders.forEach(f => { f.value = ctrl.def; wireFader(f, ctrl); });
         d.vals.forEach(el => { el.innerText = formatVal(ctrl.label, ctrl.def); });
         d.switches.forEach(b => wireSwitch(b, ctrl));
     });
-    main.addEventListener('click', ev => { const b = ev.target.closest('[data-back]'); if (b) resetControl(Number(b.dataset.back)); });
+    all.addEventListener('click', ev => { const b = ev.target.closest('[data-back]'); if (b) resetControl(Number(b.dataset.back)); });
 }
 
 function wireSwitch(btn, ctrl) {
@@ -1273,12 +1267,14 @@ function paintEq() {
     EQ_CONTROLS.forEach(ctrl => eqDom(ctrl.cc).faders.forEach(f => {
         const v = Number(f.value), box = f.closest('.eq-v') || f;
         box.style.setProperty('--p', pc(v));
-        const back = f.closest('.eq-big')?.querySelector('.eq-back');
+        const back = f.closest('.eq-f')?.querySelector('.eq-back');
         if (!back) return;
         const def = toneDefault(activePart, ctrl);
         box.style.setProperty('--d', pc(def));
         back.disabled = v === def;
-        back.innerHTML = v === def ? '<span>Tone </span>default' : 'Reset <span>to </span>' + def;
+        back.innerText = v === def ? 'Default' : '↺ ' + def;
+        back.setAttribute('aria-label', ctrl.label + (v === def ? ' at its default' : ': reset to ' + def));
+        back.title = v === def ? '' : "Back to this tone's own value";
     }));
     EQ_CONTROLS.forEach(ctrl => eqDom(ctrl.cc).switches.forEach(b => b.setAttribute('aria-pressed', b.classList.contains('sus-on'))));
 }

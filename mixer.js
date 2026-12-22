@@ -15,7 +15,7 @@ const Mixer = (() => {
 
     let tones = [], byId = new Map(), ready = false, queued = false;
     let favs = load('casioToneFavs', []), recent = load('casioToneRecent', []);
-    let cat = 'PIANO', filter = '', query = '', quick = '', tab = 'tones', more = false, swapping = false;
+    let cat = 'PIANO', filter = '', query = '', quick = '', tab = 'tones', swapping = false;
     // Mute / solo are live state: never saved, never written to eqState (the real volume is kept there).
     const muted = { U1: false, U2: false, L: false };
     let solo = '';
@@ -138,12 +138,6 @@ const Mixer = (() => {
         $('mxTabEq').textContent = 'EQ · ' + activePart;
         $('mxTones').hidden = $('mxToolTones').hidden = eq;
         $('mxEq').hidden = $('mxToolEq').hidden = !eq;
-        $('eqMore').hidden = !more;
-        $('eqMoreBtn').setAttribute('aria-expanded', more);
-        $('mxEq').classList.toggle('eq-open', more);
-        // Where both groups do not fit, the second one takes the place of the first (style.css, eq-swap).
-        $('eqMoreBtn').innerHTML = !more ? '<b>More controls</b><span>Resonance, expression, vibrato, echo, glide, pedals</span>'
-            : '<b class="eq-both">Fewer controls</b><b class="eq-swap">Main controls</b><span class="eq-swap">Volume, cutoff, attack, reverb, chorus</span>';
         paintEq();
         PARTS.forEach(p => {
             const next = coming?.part === p ? coming : null;
@@ -233,7 +227,6 @@ const Mixer = (() => {
         $('mxTabTones').addEventListener('click', () => showTab('tones'));
         $('mxTabEq').addEventListener('click', () => showTab('eq'));
         $('mxTabs').addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; showTab(tab === 'eq' ? 'tones' : 'eq'); $(tab === 'eq' ? 'mxTabEq' : 'mxTabTones').focus(); });
-        $('eqMoreBtn').addEventListener('click', () => { more = !more; paint(); });
         const clearSearch = () => { query = quick = ''; $('mxSearch').value = ''; };
         // Tapping the active quick search again goes back to the category list.
         $('mxQuick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const w = !query.trim() && quick === b.dataset.q ? '' : b.dataset.q; clearSearch(); filter = ''; quick = w; renderList(true); });
