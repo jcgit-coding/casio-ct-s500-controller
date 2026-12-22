@@ -1142,6 +1142,8 @@ body { font-size: 14px; line-height: 1.4; }
 
 header { flex-wrap: nowrap; padding: 8px 16px; border-bottom: 1px solid var(--line) !important; box-shadow: none; }
 header > div { flex-wrap: nowrap !important; min-width: 0; width: 100%; }
+#btnUpdate { flex: none; margin-left: auto; } /* in the header, so every view has it */
+@media (max-width: 520px) { header h1 { display: none; } } /* the tabs need the width */
 header h1 { font-size: 18px; letter-spacing: 0; background: none; color: var(--text); -webkit-text-fill-color: currentColor; }
 .view-nav { gap: 4px; padding: 0; background: none; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .nav-tab { flex: none; min-height: 44px; padding: 0 14px; font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; white-space: nowrap; color: var(--text); }
@@ -1283,9 +1285,9 @@ select.search-input { font-size: 14px; font-weight: 600; }
     .vk-keys { height: clamp(140px, calc(100dvh - 612px), 420px); }
 }
 @media (min-width: 1200px) and (max-width: 1400px) and (min-height: 600px) {
-    /* one row of controls: version and Update go to the free corner of the header */
+    /* one row of controls: version and offline state go to the free corner of the header */
     #view-mixer > .sub-header { flex-wrap: nowrap !important; }
-    #appInfo { display: flex; align-items: center; gap: 10px; position: absolute; top: 10px; right: 16px; z-index: 5; }
+    #appInfo { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 2px; line-height: 1.2; position: absolute; top: 10px; right: 164px; min-height: 44px; z-index: 5; }
 }
 
 /* ── PHONE ── upright = song sheets (Library first); on its side = controlling the Casio, everything on one screen */
