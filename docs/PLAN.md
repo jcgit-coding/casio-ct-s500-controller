@@ -598,7 +598,7 @@ Pendientes abiertos (nada de esto se ha hecho; ninguno bloquea el evento):
 
 Pedido (palabras de JC): "revises toda la ui y ux, que podríamos mejorar"; "que podríamos copiar de padlabs y otros software de midi, porque quiero mejorar el virtual, toca mejorar mucho su ui, ux y los sonidos, no parece un midi virtual real"; para el mixer, "unificandolos para mostrar más por lista pero poder seleccionar el instrumento y canal u1, u2, L, propón un mockup pero aún no lo cambies".
 
-**Estado: Mixer aprobado y hecho (v369); VIRTUAL pendiente.**
+**Estado: Mixer aprobado y hecho (v369); VIRTUAL hecho (v370); faltan sonidos mejores, pad continuo y móvil.**
 
 Mockup interactivo (sin sonido): https://claude.ai/artifact/WWdgnpvXqVmGYpk5TxxP3L
 
@@ -607,7 +607,7 @@ Mockup interactivo (sin sonido): https://claude.ai/artifact/WWdgnpvXqVmGYpk5TxxP
 - [x] (v368) **V-2:** jsDelivr rechaza GeneralUser GS (403, límite de 20 MB); siempre se usa el `soundfont.sf2` local. Quitar ese intento.
 - [ ] **V-3:** el SF2 se carga con `programChange` sin banco: solo hay 128 sonidos GM, no los 764 tonos del Casio.
 - [x] (v368) **V-4:** al apagar EXT MIDI o INTERNAL SF2 con una tecla pulsada, `vkActiveKeys[note]` es `{ch, shiftedNote}` pero se usa como número de canal: puede quedar una nota colgada (visto en el código, no reproducido).
-- [ ] **V-5:** el teclado tiene 2 octavas, velocidad fija, sin glissando, y las etiquetas C3/C4 no cambian con OCTAVE.
+- [x] (v370) **V-5:** el teclado tiene 2 octavas, velocidad fija, sin glissando, y las etiquetas C3/C4 no cambian con OCTAVE.
 - [ ] **U-1, móvil (375 px):** la página mide 692 px de ancho (scroll lateral); los chips miden 19 px de alto; Mixer necesita 2617 px de scroll.
 - [x] (v369) **U-2, Mixer:** 69 chips (23 repetidos ×3), unos 5 tonos visibles por lista, y la fila de categoría dice PIANO aunque el chip sea Strings/Pad.
 - [ ] **U-3:** PRESETS mezcla token de GitHub, conexión MIDI, pruebas técnicas y presets; el texto mezcla inglés y español.
@@ -616,7 +616,7 @@ Mockup interactivo (sin sonido): https://claude.ai/artifact/WWdgnpvXqVmGYpk5TxxP
 Verificado en navegador midiendo señal: tecla, volumen, cambio de instrumento, SF2 propio, notas soltadas al apagar, caché dañada, `mix-volume-selftest` 9/9 y `Pitch.selftest` 9/9. **Pendiente revisar JC:** oírlo en el PC, y en tablet o teléfono.
 - [ ] La copia `salvavidas-v325/` conserva el fallo V-1 (su sonido interno no carga). No se tocó porque es una copia congelada; decide JC.
 
-**Orden propuesto:** 1) ~~V-1, V-2 y V-4~~ ✅ v368; 2) ~~Mixer unificado~~ ✅ v369; 3) Virtual nuevo (61 teclas, zonas, velocidad, sustain, acorde); 4) sonidos mejores (piano muestreado Salamander, CC-BY 3.0) y pad continuo; 5) U-1 y U-3.
+**Orden propuesto:** 1) ~~V-1, V-2 y V-4~~ ✅ v368; 2) ~~Mixer unificado~~ ✅ v369; 3) ~~Virtual nuevo~~ ✅ v370; 4) sonidos mejores (piano muestreado Salamander, CC-BY 3.0) y pad continuo; 5) U-1 y U-3.
 **Falta de JC:** ver los pendientes de v369.
 
 **22 dic, JC: "Empieza el Mixer"** → mockup del Mixer aprobado.
@@ -626,5 +626,14 @@ Mute y Solo mandan CC7 = 0 sin tocar el volumen guardado; no se guardan y se sue
 Verificado en navegador con salida MIDI simulada: tono, volumen y efectos iguales a v368, mute/solo, cambios desde el teclado, preset, recarga, `mix-volume-selftest` 9/9, `Pitch.selftest`, claro/oscuro, 375/768/1440 px. U-1 (en Mixer) y U-2 corregidos.
 - [ ] JC: probar v369 con el Casio real y en la tableta/teléfono.
 - [ ] El botón de intercambiar partes (`btn-swap`) ya no está: no salía en el mockup. Decide JC si vuelve.
-- [ ] A 375 px aún se salen de ancho Harmony (430), Virtual (458), Library (577) y Trainer (408).
+- [ ] A 375 px aún se salen de ancho Harmony (430), Library (577) y Trainer (408).
 - [ ] Limpieza: el CSS del Mixer viejo (`.track-card`, `.tone-list`, `.search-preset*`) quedó sin uso.
+
+**22 dic, JC: "Empieza el Virtual"** → aprobado según el mockup.
+
+**v370, VIRTUAL nuevo (hecho):** 61 teclas (C2 a C7) con varios dedos, deslizar, fuerza según dónde se toca, división L / U1+U2, sustain, nombre del acorde, cuatro perillas (mandan y guardan igual que el panel EQ), cuatro escenas y salida PC / Casio / Ambos. Código en `virtual.js`. Tonos y volúmenes son los mismos del Mixer.
+Decisiones: el sustain de VIRTUAL no manda CC64 (retrasa el note-off) para no tocar el pedal de JC; el sonido del PC sigue el tono del Casio por su número de programa (General MIDI), con opción de fijarlo; lo que se toca en el Casio se ve en las teclas. Panic ahora sí calla el sonido del PC (antes llamaba a una función que no existía).
+Verificado en navegador con salida MIDI simulada: notas y canales por capa, división, sustain, deslizar, cuatro dedos, soltar al perder el foco, escenas, Panic (medido), `mix-volume-selftest` 9/9, `Pitch.selftest`, claro/oscuro, 375 y 1440 px.
+- [x] (v370) V-5. V-3 en parte: el PC sigue teniendo 128 sonidos, pero elige solo el más parecido.
+- [ ] JC: probar v370 de oído en el PC, con el Casio real y en tableta/teléfono (retardo y varios dedos).
+- [ ] Falta del mockup: pad continuo (va con los sonidos mejores, paso 4).

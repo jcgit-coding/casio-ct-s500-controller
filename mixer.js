@@ -33,7 +33,15 @@ const Mixer = (() => {
         return true;
     }
 
-    function assign(part, id) {
+    // Hand-made volume from any slider (Mixer or Virtual).
+    function setVolume(part, v) {
+        if (v === volume(part)) return; // programmatic echo (Android)
+        eqState[part][7] = v;
+        markVolumeManual(part, v);
+        sendCC(part, 7, v);
+    }
+
+    function assign(part, id, quiet) {
         const list = $('list-' + part), find = () => [...list.options].findIndex(o => JSON.parse(o.value).id === id);
         let i = find();
         if (i < 0) { // the engine list may still be filtered by a preset
@@ -44,6 +52,7 @@ const Mixer = (() => {
         list.selectedIndex = i;
         list.dispatchEvent(new Event('change'));
         switchEQ(part);
+        if (quiet) return refresh(); // Virtual scenes do not fill the recents
         recent = [id, ...recent.filter(x => x !== id)].slice(0, 24);
         store('casioToneRecent', recent);
         if (filter === 'rec') renderList(); else refresh();
@@ -101,6 +110,7 @@ const Mixer = (() => {
     }
     // Coalesced repaint: app.js / eq.js call it on every tone, volume or part change.
     function refresh() {
+        Virtual.refresh();
         if (!ready || queued) return;
         queued = true;
         Promise.resolve().then(() => { queued = false; paint(); });
@@ -135,13 +145,7 @@ const Mixer = (() => {
         });
         PARTS.forEach(p => {
             const r = $('mxVol-' + p);
-            r.addEventListener('input', () => {
-                const v = Number(r.value);
-                if (v === volume(p)) return; // programmatic echo (Android)
-                eqState[p][7] = v;
-                markVolumeManual(p, v);
-                sendCC(p, 7, v);
-            });
+            r.addEventListener('input', () => setVolume(p, Number(r.value)));
             r.addEventListener('change', () => saveAppState());
         });
         $('mxList').addEventListener('click', e => {
@@ -163,5 +167,5 @@ const Mixer = (() => {
         ready = true;
         renderList();
     }
-    return { init, refresh, gate, externalVolume, assign };
+    return { init, refresh, gate, externalVolume, assign, setVolume };
 })();

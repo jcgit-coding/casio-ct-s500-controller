@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <script>
-    var V='v369';
+    var V='v370';
     (function(){
         if(localStorage.getItem('_cv')!==V){
             localStorage.setItem('_cv',V);
@@ -21,31 +21,8 @@
     <title>Casio CT-S500 Pro Controller</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
-    <link rel="stylesheet" href="style.css?v369">
+    <link rel="stylesheet" href="style.css?v370">
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const mctrlToggle = document.getElementById('mctrlToggle');
-            const synthToggle = document.getElementById('pcSynthToggle');
-            const mctrlLabel = document.getElementById('mctrlLabel');
-            const synthLabel = document.getElementById('synthLabel');
-
-            if (mctrlToggle && mctrlLabel) {
-                mctrlToggle.addEventListener('change', e => {
-                    mctrlLabel.innerText = e.target.checked ? 'EXT MIDI: ON' : 'EXT MIDI: OFF';
-                });
-                // Initialize
-                mctrlLabel.innerText = mctrlToggle.checked ? 'EXT MIDI: ON' : 'EXT MIDI: OFF';
-            }
-            if (synthToggle && synthLabel) {
-                synthToggle.addEventListener('change', e => {
-                    synthLabel.innerText = e.target.checked ? 'INTERNAL SF2: ON' : 'INTERNAL SF2: OFF';
-                });
-                // Initialize
-                synthLabel.innerText = synthToggle.checked ? 'INTERNAL SF2: ON' : 'INTERNAL SF2: OFF';
-            }
-        });
-    </script>
 </head>
 <body>
 
@@ -108,7 +85,7 @@
                     <div class="status-indicator" id="statusIndicator"></div>
                     <span id="statusText">Searching MIDI...</span>
                 </div>
-                <span id="appVersionBadge" style="font-size: 12px; color: var(--text-muted); font-weight: 600; opacity: 0.5; padding-left: 5px; cursor: default;" title="App Version">v369</span>
+                <span id="appVersionBadge" style="font-size: 12px; color: var(--text-muted); font-weight: 600; opacity: 0.5; padding-left: 5px; cursor: default;" title="App Version">v370</span>
                 <script>
                 (function(){
                     var el=document.getElementById('appVersionBadge');
@@ -504,167 +481,47 @@
         
         <!-- VIEW: VIRTUAL (teclado virtual; id view-synth) -->
         <div class="app-view" id="view-synth">
-
-            <!-- PROFESSIONAL DAW ROUTING PANEL -->
-            <div class="pro-routing-panel" style="background: linear-gradient(135deg, rgba(30,34,42,0.9), rgba(20,22,28,0.9)); border: 1px solid var(--accent); border-radius: 8px; padding: 18px; margin: 20px; color: #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
-                <div style="display:flex; align-items:center; gap: 10px; margin-bottom: 10px;">
-                    <span class="material-symbols-outlined" style="color:var(--accent); font-size:24px;">audio_file</span>
-                    <h3 style="margin:0; font-size:16px; font-weight:700; color:var(--text-light); text-transform:uppercase; letter-spacing:1px;">High-Quality Audio & Video-Call Routing</h3>
+            <div class="mx vk" lang="es">
+                <div class="vk-top">
+                    <h2>Teclado virtual</h2>
+                    <div class="vk-group" id="vkScenes" role="group" aria-label="Escenas" title="Cambian los tonos de U1, U2 y L, también en el Casio"></div>
+                    <div class="vk-group vk-right"><b>Suena en</b><span class="vk-group" id="vkOuts" role="group" aria-label="Suena en"></span></div>
                 </div>
-                <p style="font-size: 13px; line-height: 1.5; color: #aaa; margin-bottom: 12px; font-weight:400;">
-                    To play in Zoom/OBS with <b>ultra-realistic sounds</b> and <b>no lag</b>, you have two professional options depending on your setup:
-                </p>
-                <div style="display:flex; flex-direction:column; gap:15px;">
-                    <!-- Option 1 -->
-                    <div style="background:rgba(0,0,0,0.3); padding:12px; border-radius:6px; border-left:3px solid #ff5e99;">
-                        <b style="color:#ff5e99; font-size:13px;">Option A: Use Downloaded Sounds (Internal SF2)</b>
-                        <p style="margin:5px 0 0; font-size:12px; color:#ccc; line-height:1.5;">
-                            If you downloaded high-quality .sf2 sound files, you don't need external programs! 
-                            The app loads its built-in sounds for you! Just turn <b>INTERNAL SF2: ON</b> and play directly. (You can also load your own .sf2 using the SF2 button). 
-                            Use a virtual patch like <b>Voicemeeter</b> to route the browser's audio into your video call.
-                        </p>
-                    </div>
-                    <!-- Option 2 -->
-                    <div style="background:rgba(0,0,0,0.3); padding:12px; border-radius:6px; border-left:3px solid #00d2ff;">
-                        <b style="color:#00d2ff; font-size:13px;">Option B: External Virtual Instruments (LoopMIDI/rtpMIDI)</b>
-                        <p style="margin:5px 0 0; font-size:12px; color:#ccc; line-height:1.5;">
-                            If you prefer to use external plugins (Kontakt, Keyscape): Turn <b>EXT MIDI: ON</b>. 
-                            Select <i>LoopMIDI</i> in the MIDI Output menu, receive it in your Standalone VST, and route the VST's audio to your video call.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            
-            <div class="synth-rack">
-                <!-- RACK HEADER -->
-                <div class="rack-unit rack-header">
-                    <div style="display:flex;align-items:center;gap:12px;">
-                        <span class="material-symbols-outlined" style="font-size:24px; color:var(--accent);">piano</span>
-                        <div>
-                            <h2 style="margin:0; font-size:16px; letter-spacing:1px;">SYNTH MODULE</h2>
-                            <span id="sf2-status" style="font-size:10px; color:var(--text-muted); font-weight:bold;">Loading...</span>
+                <div class="mx-layers" id="vkLayers"></div>
+                <section class="vk-body" aria-label="Instrumento">
+                    <div class="vk-panel">
+                        <div class="vk-lcd" aria-live="polite"><div id="vkChord"></div><div id="vkNotes"></div></div>
+                        <div class="vk-knobs" id="vkKnobs"></div>
+                        <div class="vk-btns">
+                            <button type="button" id="vkTarget" aria-label="Cambiar la capa que ajustan las perillas"></button>
+                            <button type="button" id="vkSustain">Sustain</button>
+                            <button type="button" id="vkLabels">Notas</button>
+                            <select id="vkVelocity" aria-label="Fuerza de las teclas">
+                                <option value="touch">Fuerza: al tocar</option>
+                                <option value="45">Fuerza: suave</option>
+                                <option value="90">Fuerza: media</option>
+                                <option value="120">Fuerza: fuerte</option>
+                            </select>
+                            <button type="button" id="vkSplitDown" aria-label="Bajar el punto de división">Split −</button>
+                            <button type="button" id="vkSplitUp" aria-label="Subir el punto de división">Split +</button>
+                            <button type="button" id="vkLeft" class="vk-slide">◀ Graves</button>
+                            <button type="button" id="vkRight" class="vk-slide">Agudos ▶</button>
                         </div>
                     </div>
-
-                    <div style="display:flex; align-items:center; gap:12px;">
-                        <label class="rack-btn-toggle">
-                            <input type="checkbox" id="mctrlToggle" style="display:none;" autocomplete="off">
-                            <span class="rack-btn-label" id="mctrlLabel" style="min-width:110px;">EXT MIDI: OFF</span>
-                        </label>
-                        <label class="rack-btn-toggle">
-                            <input type="checkbox" id="pcSynthToggle" style="display:none;" autocomplete="off">
-                            <span class="rack-btn-label" id="synthLabel" style="min-width:110px;">INTERNAL SF2: OFF</span>
-                        </label>
-                        <label for="sf2-file" class="rack-btn">
-                            <span class="material-symbols-outlined" style="font-size:16px;">upload</span> SF2
-                        </label>
-                        <input type="file" id="sf2-file" accept=".sf2" style="display:none;">
-                    </div>
-                </div>
-
-                <!-- RACK CHANNELS -->
-                <div id="mctrl-rack-content"><div class="rack-channels">
-                    
-                    <!-- U1 -->
-                    <div class="rack-channel" id="mctrl-card-U1" style="border-left-color: var(--color-u1);">
-                        <div class="rc-label" style="color: var(--color-u1);">UPPER 1</div>
-                        <div class="rc-lcd">
-                            <select id="sf2-prog-U1" class="lcd-select"></select>
-                        </div>
-                        <div class="rc-controls">
-                            <div class="rc-fader-group">
-                                <span>VOL</span>
-                                <input type="range" id="mctrl-vol-U1" class="rc-fader" min="0" max="127" value="100">
-                                <span id="mctrl-vol-U1-val" class="rc-val">100</span>
-                            </div>
-                            <div class="rc-fader-group">
-                                <span>RVB</span>
-                                <input type="range" id="mctrl-rvb-U1" class="rc-fader" min="0" max="127" value="20">
-                                <span id="mctrl-rvb-U1-val" class="rc-val">20</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- U2 -->
-                    <div class="rack-channel" id="mctrl-card-U2" style="border-left-color: var(--color-u2);">
-                        <div class="rc-label" style="color: var(--color-u2);">UPPER 2</div>
-                        <div class="rc-lcd">
-                            <select id="sf2-prog-U2" class="lcd-select"></select>
-                        </div>
-                        <div class="rc-controls">
-                            <div class="rc-fader-group">
-                                <span>VOL</span>
-                                <input type="range" id="mctrl-vol-U2" class="rc-fader" min="0" max="127" value="80">
-                                <span id="mctrl-vol-U2-val" class="rc-val">80</span>
-                            </div>
-                            <div class="rc-fader-group">
-                                <span>RVB</span>
-                                <input type="range" id="mctrl-rvb-U2" class="rc-fader" min="0" max="127" value="20">
-                                <span id="mctrl-rvb-U2-val" class="rc-val">20</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- L -->
-                    <div class="rack-channel" id="mctrl-card-L" style="border-left-color: var(--color-l);">
-                        <div class="rc-label" style="color: var(--color-l);">LOWER</div>
-                        <div class="rc-lcd">
-                            <select id="sf2-prog-L" class="lcd-select"></select>
-                        </div>
-                        <div class="rc-controls">
-                            <div class="rc-fader-group">
-                                <span>VOL</span>
-                                <input type="range" id="mctrl-vol-L" class="rc-fader" min="0" max="127" value="100">
-                                <span id="mctrl-vol-L-val" class="rc-val">100</span>
-                            </div>
-                            <div class="rc-fader-group">
-                                <span>RVB</span>
-                                <input type="range" id="mctrl-rvb-L" class="rc-fader" min="0" max="127" value="20">
-                                <span id="mctrl-rvb-L-val" class="rc-val">20</span>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- KEYBOARD CONTROLLER -->
-                <div class="vk-module">
-                    <div class="vk-toolbar">
-                        <div class="vk-tool-group">
-                            <span class="vk-label">PART</span>
-                            <div class="vk-radio-group">
-                                <button class="vk-radio sus-btn sus-on" id="vk-part-U1" data-vk-part="U1">U1</button>
-                                <button class="vk-radio sus-btn" id="vk-part-U2" data-vk-part="U2">U2</button>
-                                <button class="vk-radio sus-btn" id="vk-part-L" data-vk-part="L">L</button>
-                            </div>
-                        </div>
-                        <div class="vk-tool-group">
-                            <span class="vk-label">OCTAVE</span>
-                            <div class="step-btns">
-                                <button class="step-btn" id="vk-oct-minus">-</button>
-                                <span class="step-val" id="vk-oct-val">4</span>
-                                <button class="step-btn" id="vk-oct-plus">+</button>
-                                <button class="btn-reset-small" id="vk-oct-reset">Reset</button>
-                            </div>
-                        </div>
-                        <div class="vk-tool-group">
-                            <span class="vk-label">VELOCITY</span>
-                            <div class="rc-lcd" style="min-width: 80px;">
-                                <select id="vk-velocity" class="lcd-select">
-                                    <option value="40">PP (40)</option>
-                                    <option value="64">MP (64)</option>
-                                    <option value="90" selected>MF (90)</option>
-                                    <option value="110">F (110)</option>
-                                    <option value="127">FF (127)</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="virtualKeyboard" class="virtual-keyboard"></div>
-                </div>
-                </div><!-- /mctrl-rack-content -->
-
+                    <div class="vk-scroll" id="vkScroll"><div class="vk-wide">
+                        <div class="vk-zones" id="vkZones" aria-hidden="true"></div>
+                        <div class="vk-keys" id="vkKeys" role="group" aria-label="Teclas, de C2 a C7"></div>
+                    </div></div>
+                </section>
+                <p class="vk-help">Con el teclado del PC: A S D F G H J K L son las teclas blancas desde <b id="vkPcBase">C4</b>, W E T Y U O P las negras. Z y X cambian de octava, espacio es sustain.</p>
+                <details class="mx-browser vk-more">
+                    <summary>Sonido del PC <span id="sf2-status">Cargando…</span></summary>
+                    <label class="vk-check"><input type="checkbox" id="pcSynthToggle" autocomplete="off"> Lo que toco en el Casio suena también en el PC</label>
+                    <p>El PC tiene 128 instrumentos. En automático usa el más parecido al tono del Casio; también puedes fijar uno:</p>
+                    <div class="vk-progs" id="vkProgs"></div>
+                    <label class="vk-file">Cargar otro archivo de sonidos (.sf2) <input type="file" id="sf2-file" accept=".sf2"></label>
+                    <p><b>Videollamadas (Zoom, OBS):</b> usa Voicemeeter para llevar el audio del navegador a la llamada. Si prefieres plugins (Kontakt, Keyscape), elige LoopMIDI como salida MIDI, toca con "Suena en: Casio" y recibe las notas en el plugin.</p>
+                </details>
             </div>
         </div>
 
@@ -987,15 +844,16 @@
 
     <script src="raw_tones.js"></script>
     <script src="raw_rhythms.js"></script>
-    <script src="eq.js?v369"></script>
-    <script src="pitch.js?v369"></script>
-    <script src="presets.js?v369"></script>
-    <script src="mixer.js?v369"></script>
-    <script src="app.js?v369"></script>
-    <script src="chords.js?v369"></script>
-    <script src="harmony.js?v369"></script>
-    <script src="library.js?v369"></script>
-    <script src="trainer.js?v369"></script>
+    <script src="eq.js?v370"></script>
+    <script src="pitch.js?v370"></script>
+    <script src="presets.js?v370"></script>
+    <script src="mixer.js?v370"></script>
+    <script src="virtual.js?v370"></script>
+    <script src="app.js?v370"></script>
+    <script src="chords.js?v370"></script>
+    <script src="harmony.js?v370"></script>
+    <script src="library.js?v370"></script>
+    <script src="trainer.js?v370"></script>
 </body>
 </html>
 

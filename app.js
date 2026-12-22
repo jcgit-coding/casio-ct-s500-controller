@@ -7,8 +7,7 @@ let midiOutput  = null;
 
 // PC Synth active notes. Sustain pedal (CC64) is handled natively by SpessaSynth per channel.
 const pcActiveNotes = {};     // "ch:note" -> { ch, shiftedNote }
-let pcSynthEnabled = false;  // OFF by default -- user must toggle on
-let mctrlEnabled = false;    // VIRTUAL keyboard ON/OFF -- off by default
+let pcSynthEnabled = false;  // the real keyboard also sounds through the PC synth (off by default)
 
 // The app has NO sustain control: sustain is handled directly by the player (pedal / Casio panel).
 // The app NEVER sends CC72 (Release Time) to the keyboard: the Casio's own sustain is implemented
@@ -82,35 +81,6 @@ const GM_INSTRUMENTS = [
         [120,'Guitar Noise'],[121,'Breath Noise'],[122,'Seashore'],[123,'Bird Tweet'],
         [124,'Telephone'],[125,'Helicopter'],[126,'Applause'],[127,'Gunshot'] ]},
 ];
-
-// Per-part selected GM program for PC synth (independent of keyboard tone)
-const pcPartProgram = { U1: 0, U2: 0, L: 0 };
-
-function buildGMSelectors() {
-    ['U1','U2','L'].forEach(part => {
-        const sel = document.getElementById('sf2-prog-' + part);
-        if (!sel) return;
-        GM_INSTRUMENTS.forEach(cat => {
-            const grp = document.createElement('optgroup');
-            grp.label = cat.name;
-            cat.programs.forEach(([prog, name]) => {
-                const opt = document.createElement('option');
-                opt.value = prog;
-                opt.textContent = prog + ' - ' + name;
-                if (prog === pcPartProgram[part]) opt.selected = true;
-                grp.appendChild(opt);
-            });
-            sel.appendChild(grp);
-        });
-        sel.addEventListener('change', () => {
-            const prog = parseInt(sel.value);
-            pcPartProgram[part] = prog;
-            if (window.pcSynth && window.pcSynth.programChange) {
-                window.pcSynth.programChange(CHANNEL[part], prog);
-            }
-        });
-    });
-}
 
 // Global pitch (OCTAVE + TRANSPOSE) lives in pitch.js -- single owner.
 // See Pitch.get() / Pitch.setOctave() / Pitch.setTranspose() / Pitch.reassert().
@@ -388,6 +358,7 @@ function setStatus(text, connected) {
 function onMIDIMessage(e) {
     const [status, d1, d2] = e.data;
     if (window.SusTest) SusTest.incoming(e.data);
+    if (status >= 0x80 && status <= 0x9F) Virtual.external(status & 0x0F, d1, status >= 0x90 && d2 > 0);
 
     if (pcSynthEnabled && window.sf2Ready && window.pcSynth) {
         const cmd    = status & 0xF0;
@@ -464,12 +435,6 @@ function onMIDIMessage(e) {
             ts.searchEl.dispatchEvent(new Event('input'));
         }
 
-        if (window.pcSynth && window.pcSynth.programChange) {
-            window.pcSynth.programChange(ch, d1);
-            const sel = document.getElementById('sf2-prog-' + part);
-            if (sel) sel.value = d1;
-            pcPartProgram[part] = d1;
-        }
         const pc = d1;
         const bank = pendingBank[part] ?? 0;
         const lsb = pendingLSB[part] ?? 0;
@@ -501,6 +466,7 @@ function initApp() {
     buildEQ();          // also seeds eqState defaults
     initToneSearch();
     Mixer.init();
+    Virtual.init();
     initQuickControls();
     initGlobalTuning();
     initPresets();
@@ -552,11 +518,8 @@ function initApp() {
                 midiOutput.send([0xB0 | ch, 64,  0]); // Damper Off
             }
         });
-        if (window.pcSynth) {
-            for (let ch = 0; ch < 16; ch++) {
-                try { window.pcSynth.allNotesOff(ch); } catch(e) {}
-            }
-        }
+        Virtual.releaseAll();
+        window.pcSynth?.stopAll();
     });
 
     // EQ Badge Target Logic (Cycle U1 -> U2 -> L -> U1)
@@ -1298,7 +1261,7 @@ let spessaSynth = null;
 
 async function sf2Init(source, name) {
     const statusEl = document.getElementById('sf2-status');
-    if (statusEl) statusEl.innerHTML = '<span style="color:var(--accent);">Loading SpessaSynth...</span>';
+    if (statusEl) statusEl.innerHTML = '<span style="color:var(--accent);">Cargando sonido del PC…</span>';
     try {
         // Local bundle on purpose: the CDN build pulled the latest spessasynth_core and broke the synth (v368).
         const { WorkletSynthesizer } = await import('./spessasynth_lib.min.js');
@@ -1351,6 +1314,7 @@ async function sf2Init(source, name) {
             programChange(channel, prog) {
                 spessaSynth.programChange(channel, prog);
             },
+            stopAll() { spessaSynth.stopAll(true); },
             applyCC(cc, val, channel) {
                 const ch = channel !== undefined ? channel : CHANNEL[activePart];
                 spessaSynth.controllerChange(ch, cc, val);
@@ -1364,18 +1328,19 @@ async function sf2Init(source, name) {
                 window.pcSynth.applyCC(ctrl.cc, ctrl.cc === 7 ? Mixer.gate(part, val) : val, CHANNEL[part]);
             });
         });
-        ['U1','U2','L'].forEach(part => window.pcSynth.programChange(CHANNEL[part], pcPartProgram[part]));
+        ['U1','U2','L'].forEach(part => window.pcSynth.programChange(CHANNEL[part], Virtual.program(part)));
         window.sf2Ready = true;
+        Virtual.refresh();
         if (statusEl) {
             statusEl.dataset.sf2loaded = '1';
-            const sp = document.createElement('span'); sp.style.color = '#4CAF50';
-            sp.textContent = '✔ SF2: ' + (name || 'soundfont.sf2'); // textContent avoids XSS from user filename
+            const sp = document.createElement('span'); sp.style.color = 'var(--l)';
+            sp.textContent = 'Listo: ' + (name || 'soundfont.sf2'); // textContent avoids XSS from user filename
             statusEl.innerHTML = ''; statusEl.appendChild(sp);
         }
         return true;
     } catch(err) {
         console.error('SF2 init error:', err);
-        if (statusEl) statusEl.innerHTML = '<span style="color:var(--text-muted);">Error: Could not load SF2</span>';
+        if (statusEl) statusEl.innerHTML = '<span style="color:var(--text-muted);">No se pudo cargar el sonido del PC</span>';
         return false;
     }
 }
@@ -1386,7 +1351,7 @@ async function sf2Init(source, name) {
     const cached = await sf2LoadCache();
     if (cached && await sf2Init(cached.buffer, cached.name)) return;
     try {
-        if (statusEl) statusEl.innerHTML = '<span style="color:var(--accent);">Downloading soundfont.sf2...</span>';
+        if (statusEl) statusEl.innerHTML = '<span style="color:var(--accent);">Descargando sonido del PC…</span>';
         const res = await fetch('./soundfont.sf2');
         if (!res.ok) throw new Error('SF2 fetch failed: ' + res.status);
         const buffer = await res.arrayBuffer();
@@ -1394,7 +1359,7 @@ async function sf2Init(source, name) {
         await sf2Init(buffer, 'soundfont.sf2');
         return;
     } catch(err) { console.error('SF2 load error:', err); }
-    if (statusEl && !statusEl.dataset.sf2loaded) statusEl.innerHTML = '<span style="color:var(--text-muted);">Error: Could not load SF2</span>';
+    if (statusEl && !statusEl.dataset.sf2loaded) statusEl.innerHTML = '<span style="color:var(--text-muted);">No se pudo cargar el sonido del PC</span>';
 })();
 
 document.getElementById('sf2-file')?.addEventListener('change', async e => {
@@ -1402,217 +1367,6 @@ document.getElementById('sf2-file')?.addEventListener('change', async e => {
     sf2SaveCache(file.name, await file.arrayBuffer());
     await sf2Init(file, file.name);
 });
-
-// ======================================================================
-//  MIDI CONTROLLER -- Virtual Keyboard + Per-part controls
-// ======================================================================
-
-// (v304) The per-part OCT of this view was a placebo (never fed any calculation): removed.
-// Pitch is global: see pitch.js.
-let vkActivePart = 'U1';   // which part the virtual keyboard plays
-let vkOctave = 4;           // base octave for virtual keyboard (C4 = MIDI 60)
-const vkActiveKeys = {};    // note -> channel number while held (captured at press time)
-
-function initMidiController() {
-    // Per-part volume sliders
-    ['U1', 'U2', 'L'].forEach(part => {
-        const volSlider = document.getElementById('mctrl-vol-' + part);
-        const volVal = document.getElementById('mctrl-vol-' + part + '-val');
-        if (volSlider) {
-            const cap = 100;
-            volSlider.max = cap; // slider range matches Part Mix Rules -- no dead zone above cap
-            volSlider.addEventListener('input', () => {
-                const v = parseInt(volSlider.value);
-                if (volVal) volVal.innerText = v;
-                eqState[part][7] = v;
-                if (window.pcSynth?.applyCC) window.pcSynth.applyCC(7, Mixer.gate(part, v), CHANNEL[part]);
-                if (!mctrlEnabled) return; // EXT MIDI off: nothing is sent, so it is not a hand-made volume
-                markVolumeManual(part, v);
-                if (midiOutput) midiOutput.send([0xB0 | CHANNEL[part], 7, Mixer.gate(part, v)]);
-            });
-        }
-
-        const rvbSlider = document.getElementById('mctrl-rvb-' + part);
-        const rvbVal = document.getElementById('mctrl-rvb-' + part + '-val');
-        if (rvbSlider) {
-            rvbSlider.addEventListener('input', () => {
-                const v = parseInt(rvbSlider.value);
-                if (rvbVal) rvbVal.innerText = v;
-                eqState[part][91] = v;
-                if (window.pcSynth?.applyCC) window.pcSynth.applyCC(91, v, CHANNEL[part]);
-                if (!mctrlEnabled) return;
-                if (midiOutput) midiOutput.send([0xB0 | CHANNEL[part], 91, v]);
-            });
-        }
-
-
-        // Card click -> select active card highlight
-        const card = document.getElementById('mctrl-card-' + part);
-        if (card) {
-            card.addEventListener('click', (e) => {
-                if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'BUTTON') return;
-                document.querySelectorAll('[id^="mctrl-card-"]').forEach(c => c.classList.remove('active-track'));
-                card.classList.add('active-track');
-            });
-        }
-    });
-
-    // Part selector buttons for virtual keyboard
-    document.querySelectorAll('[data-vk-part]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            vkActivePart = btn.dataset.vkPart;
-            document.querySelectorAll('[data-vk-part]').forEach(b => b.classList.remove('sus-on'));
-            btn.classList.add('sus-on');
-        });
-    });
-
-    // Virtual keyboard octave
-    document.getElementById('vk-oct-minus')?.addEventListener('click', () => {
-        vkOctave = Math.max(1, vkOctave - 1);
-        document.getElementById('vk-oct-val').innerText = vkOctave;
-    });
-    document.getElementById('vk-oct-plus')?.addEventListener('click', () => {
-        vkOctave = Math.min(7, vkOctave + 1);
-        document.getElementById('vk-oct-val').innerText = vkOctave;
-    });
-    document.getElementById('vk-oct-reset')?.addEventListener('click', () => {
-        vkOctave = 4;
-        document.getElementById('vk-oct-val').innerText = vkOctave;
-    });
-
-    buildVirtualKeyboard();
-}
-
-function buildVirtualKeyboard() {
-    const container = document.getElementById('virtualKeyboard');
-    if (!container) return;
-    container.innerHTML = '';
-
-    // 2 octaves: C to B (14 white keys, 10 black keys)
-    const noteNames = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-    const isBlack = [false, true, false, true, false, false, true, false, true, false, true, false];
-    const NUM_OCTAVES = 2;
-
-    // We build white key row with black keys absolutely positioned
-    const whiteKeys = [];
-    const allKeys = [];
-
-    for (let oct = 0; oct < NUM_OCTAVES; oct++) {
-        for (let n = 0; n < 12; n++) {
-            allKeys.push({ oct, n, name: noteNames[n], black: isBlack[n] });
-            if (!isBlack[n]) whiteKeys.push(allKeys[allKeys.length - 1]);
-        }
-    }
-
-    // Wrapper with position:relative for black key absolute positioning
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'position:relative; display:flex; user-select:none; touch-action:none; height:100px; overflow:hidden;';
-    container.appendChild(wrap);
-
-    // Draw white keys first
-    whiteKeys.forEach((k, idx) => {
-        const el = document.createElement('div');
-        el.className = 'vk-white';
-        el.dataset.oct = k.oct;
-        el.dataset.note = k.n;
-        el.dataset.keyidx = idx;
-        el.style.cssText = `flex:1; min-width:0; height:100%; background:#f8f8f8; border:1px solid #888; border-radius:0 0 4px 4px; cursor:pointer; position:relative; z-index:1;`;
-        // Note label
-        if (k.n === 0) {
-            const lbl = document.createElement('span');
-            lbl.style.cssText = 'position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font-size:8px;color:#666;font-weight:bold;';
-            lbl.innerText = 'C' + (vkOctave + k.oct - 1); // MIDI C4=60; (4+0)*12=48=C3 so subtract 1
-            el.appendChild(lbl);
-        }
-        attachKeyEvents(el, k);
-        wrap.appendChild(el);
-    });
-
-    // Draw black keys absolutely positioned
-    const whiteWidth = 100 / whiteKeys.length; // percent
-
-    allKeys.filter(k => k.black).forEach(k => {
-        // Find white key idx just before this black key
-        const prevWhiteIdx = whiteKeys.findIndex(w => w.oct === k.oct && w.n === k.n - 1);
-        if (prevWhiteIdx < 0) return;
-        const el = document.createElement('div');
-        el.className = 'vk-black';
-        el.dataset.oct = k.oct;
-        el.dataset.note = k.n;
-        const leftPct = (prevWhiteIdx + 1) * whiteWidth - whiteWidth * 0.35;
-        el.style.cssText = `position:absolute; top:0; left:${leftPct}%; width:${whiteWidth * 0.65}%; height:62%; background:#222; border-radius:0 0 3px 3px; cursor:pointer; z-index:2; border:1px solid #000;`;
-        attachKeyEvents(el, k);
-        wrap.appendChild(el);
-    });
-}
-
-function vkNoteOn(midiNote, ch) {
-    if (vkActiveKeys[midiNote]) return;
-    ch = ch ?? CHANNEL[vkActivePart];
-    const vel = parseInt(document.getElementById('vk-velocity')?.value || 90);
-    // Apply the same shift the Casio gets via RPN Coarse Tuning so PC synth stays in tune
-    const shift = globalTranspose + globalOctave * 12;
-    const shiftedNote = Math.max(0, Math.min(127, midiNote + shift));
-    vkActiveKeys[midiNote] = { ch, shiftedNote };
-    // Send to MIDI output (Casio) -- only when EXT MIDI is ON
-    if (mctrlEnabled && midiOutput) midiOutput.send([0x90 | ch, midiNote, vel]);
-    // Send to PC synth -- independent of EXT MIDI toggle
-    if (pcSynthEnabled && window.pcSynth) {
-        if (window.pcSynth.synth?.ctx?.state === 'suspended') window.pcSynth.synth.ctx.resume();
-        window.pcSynth.noteOn(ch, shiftedNote, vel);
-    }
-}
-
-function vkNoteOff(midiNote) {
-    const entry = vkActiveKeys[midiNote];
-    if (!entry) return;
-    delete vkActiveKeys[midiNote];
-    if (mctrlEnabled && midiOutput) midiOutput.send([0x80 | entry.ch, midiNote, 0]);
-    if (pcSynthEnabled && window.pcSynth) window.pcSynth.noteOff(entry.ch, entry.shiftedNote);
-}
-
-// Release every held virtual key on both outputs, whatever the toggles say now.
-function vkReleaseAll() {
-    for (const note in vkActiveKeys) {
-        const { ch, shiftedNote } = vkActiveKeys[note];
-        if (midiOutput) try { midiOutput.send([0x80 | ch, parseInt(note), 0]); } catch(e) {}
-        if (window.pcSynth) try { window.pcSynth.noteOff(ch, shiftedNote); } catch(e) {}
-        delete vkActiveKeys[note];
-    }
-    document.querySelectorAll('.vk-white, .vk-black').forEach(k => k.classList.remove('vk-active'));
-}
-
-// The rack is dimmed only when nothing can sound.
-function updateRackDim() {
-    const rack = document.getElementById('mctrl-rack-content');
-    if (rack) rack.style.opacity = (mctrlEnabled || pcSynthEnabled) ? '' : '0.4';
-}
-
-function getMidiNote(keyEl) {
-    const oct = parseInt(keyEl.dataset.oct);
-    const n = parseInt(keyEl.dataset.note);
-    return (vkOctave + oct) * 12 + n;
-}
-
-function attachKeyEvents(el, k) {
-    const getNote = () => (vkOctave + k.oct) * 12 + k.n;
-    let heldNote = null;
-
-    const press = () => { heldNote = getNote(); vkNoteOn(heldNote, CHANNEL[vkActivePart]); el.classList.add('vk-active'); };
-    const release = () => { if (heldNote !== null) { vkNoteOff(heldNote); heldNote = null; } el.classList.remove('vk-active'); };
-
-    el.addEventListener('mousedown',  (e) => { e.preventDefault(); press(); });
-    el.addEventListener('mouseup',    () => release());
-    el.addEventListener('mouseleave', () => { if (heldNote !== null && vkActiveKeys[heldNote]) release(); });
-
-    el.addEventListener('touchstart', (e) => { e.preventDefault(); press(); }, { passive: false });
-    el.addEventListener('touchend',   (e) => { e.preventDefault(); release(); }, { passive: false });
-    el.addEventListener('touchcancel',() => { if (heldNote !== null) { vkNoteOff(heldNote); heldNote = null; } el.classList.remove('vk-active'); });
-}
-
-// Initialize MIDI controller (DOM already ready -- script is at bottom of body)
-initMidiController();
-
 
 // PC Synth ON/OFF toggle
 document.getElementById('pcSynthToggle')?.addEventListener('change', e => {
@@ -1627,23 +1381,8 @@ document.getElementById('pcSynthToggle')?.addEventListener('change', e => {
         }
         for (const k in pcActiveNotes) delete pcActiveNotes[k];
         Object.values(CHANNEL).forEach(ch => { try { window.pcSynth.applyCC(64, 0, ch); } catch(e) {} });
-        vkReleaseAll();
     }
-    updateRackDim();
 });
-
-// VIRTUAL ON/OFF toggle
-document.getElementById('mctrlToggle')?.addEventListener('change', e => {
-    mctrlEnabled = e.target.checked;
-    updateRackDim();
-    if (!mctrlEnabled) vkReleaseAll();
-});
-
-// Build GM instrument selectors (script runs after body -- DOM elements exist)
-buildGMSelectors();
-
-
-
 
 // Mobile Web Audio API fix: AudioContext MUST be resumed via user gesture
 ['click', 'touchstart', 'touchend'].forEach(evt => {
@@ -1653,13 +1392,6 @@ buildGMSelectors();
         }
     }, { once: false, passive: true });
 });
-// Sync VIRTUAL toggle UI with initial state
-(function syncMctrlUI() {
-    const t = document.getElementById('mctrlToggle');
-    if (t) t.checked = mctrlEnabled;
-    updateRackDim();
-})();
-
 // Sync checkbox UI with pcSynthEnabled initial state (script runs after DOM)
 (function syncPcSynthUI() {
     const pcToggle = document.getElementById('pcSynthToggle');

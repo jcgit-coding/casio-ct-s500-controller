@@ -1191,6 +1191,64 @@ header h1 {
     .mx-list { padding-right: 8px; }
 }
 
+/* ── VIRTUAL: 61-KEY KEYBOARD (virtual.js, shares the .mx tokens) ── */
+/* The instrument body is dark in both themes, like the real keyboard. */
+.vk { --kb-body: #1d2027; --kb-btn: #2b303a; --kb-line: #4a505c; --kb-ink: #fff; --kb-mut: #b9c0cc; --kb-lcd: #07222b; --kb-lcd-ink: #8ef0ff; --kb-felt: #8c1024; --kb-white: #fbfbf8; --kb-shade: #d5d5d0; --kb-edge: #8d9096; --kb-label: #4a4f58; --kb-black: #17191d; --kb-black-hi: #33373f; }
+.vk-top, .vk-group, .vk-panel, .vk-knobs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vk-top { gap: 10px 20px; }
+.vk-top h2 { font-size: 20px; font-weight: 800; }
+.vk-right { margin-left: auto; }
+.vk .mx-layer { cursor: default; }
+.vk .mx-layer .mx-vol { margin-bottom: 0; }
+.vk-body { background: var(--kb-body); color: var(--kb-ink); border-radius: 14px; padding: 16px; min-width: 0; }
+.vk-panel { gap: 16px 24px; margin-bottom: 14px; }
+.vk-lcd { flex: 1 1 240px; min-width: 0; min-height: 92px; padding: 12px 16px; border-radius: 8px; background: var(--kb-lcd); color: var(--kb-lcd-ink); }
+#vkChord { font-size: 32px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+#vkNotes { font-weight: 600; margin-top: 4px; min-height: 19px; white-space: pre-wrap; }
+.vk-knobbox { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 72px; font-size: 13px; font-weight: 600; }
+.vk-knobbox output { color: var(--kb-mut); }
+.vk-knob { position: relative; width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(160deg, var(--kb-line), var(--kb-black)); box-shadow: 0 3px 6px rgba(0, 0, 0, .4); cursor: ns-resize; touch-action: none; }
+.vk-knob:focus-within { outline: 3px solid var(--kb-lcd-ink); outline-offset: 3px; }
+.vk-knob i { position: absolute; inset: 0; }
+.vk-knob i::after { content: ""; position: absolute; left: 28px; top: 6px; width: 4px; height: 18px; border-radius: 2px; background: var(--kb-ink); }
+.vk-knob input[type=range] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.vk-btns { display: grid; grid-template-columns: repeat(3, auto); gap: 8px; }
+.vk-body .vk-btns button:not(.on), .vk-btns select { background: var(--kb-btn); border-color: var(--kb-line); color: var(--kb-ink); }
+.vk select { min-height: 44px; max-width: 100%; padding: 0 10px; font: inherit; font-weight: 600; border: 1px solid var(--mx-line); border-radius: 8px; }
+.vk-progs select { background: var(--input-bg); color: var(--text); }
+.vk .vk-slide { display: none; }
+.vk-scroll { overflow-x: auto; }
+.vk-wide { min-width: 1080px; }
+.vk-zones { position: relative; height: 52px; margin-bottom: 4px; font-size: 13px; font-weight: 700; }
+.vk-zones div { position: absolute; padding: 3px 10px; border-radius: 6px; background: var(--c); color: var(--on); }
+.vk-keys { position: relative; height: 210px; border-top: 5px solid var(--kb-felt); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.vk .vk-keys button { position: absolute; top: 0; min-height: 0; padding: 0 0 10px; display: flex; align-items: flex-end; justify-content: center; font-size: 13px; }
+.vk .vk-keys .vk-w { height: 100%; color: var(--kb-label); background: linear-gradient(var(--kb-shade), var(--kb-white) 18%); border-color: var(--kb-edge); border-top: 0; border-radius: 0 0 6px 6px; box-shadow: inset 0 -6px 0 var(--kb-shade); }
+.vk .vk-keys .vk-b { height: 62%; z-index: 2; background: linear-gradient(var(--kb-black), var(--kb-black-hi) 86%, var(--kb-black) 87%); border-color: var(--kb-black); border-radius: 0 0 5px 5px; box-shadow: 2px 4px 5px rgba(0, 0, 0, .45); }
+.vk .vk-keys .vk-w.dn { background: linear-gradient(var(--kb-shade), var(--c)); box-shadow: none; }
+.vk .vk-keys .vk-b.dn { background: var(--c); box-shadow: none; }
+.vk-help { color: var(--text-muted); font-weight: 500; }
+.vk-more summary { cursor: pointer; font-weight: 700; min-height: 32px; }
+.vk-more summary span { font-weight: 500; margin-left: 8px; }
+.vk-more > :not(summary) { margin-top: 12px; }
+.vk-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
+.vk-check input { width: 22px; height: 22px; flex: none; }
+.vk-progs { display: flex; flex-wrap: wrap; gap: 10px 20px; }
+.vk-progs label { display: flex; align-items: center; gap: 8px; font-weight: 700; min-width: 0; }
+.vk-file { display: block; font-weight: 600; }
+.vk-file input { display: block; margin-top: 6px; max-width: 100%; min-height: 32px; }
+@media (max-width: 1200px) { .vk .vk-slide { display: block; } }
+@media (max-width: 1200px) and (pointer: coarse), (max-width: 768px) { .vk-wide { min-width: 1584px; } .vk-help { display: none; } }
+@media (max-width: 768px) {
+    .vk-right { margin-left: 0; }
+    .vk .mx-layer:not(.mx-armed) .mx-vol { display: none; }
+    .vk-body { padding: 10px; }
+    .vk-panel { gap: 12px; }
+    .vk-lcd { flex-basis: 100%; min-height: 0; }
+    .vk-knobs { width: 100%; justify-content: space-between; flex-wrap: nowrap; }
+    .vk-btns { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 /* ── RESPONSIVE DESIGN (TABLETS & MOBILE) ────────────── */
 @media (max-width: 1026px) {
     /* Tablets (Landscape & Portrait) */
@@ -1432,42 +1490,6 @@ input[type="range"].eq-fader:active::-moz-range-thumb {
     min-height: 30px;
 }
 
-/* ── VIRTUAL KEYBOARD ──────────────────────────────── */
-.virtual-keyboard {
-    width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding-bottom: 4px;
-    min-height: 108px;
-}
-.vk-white {
-    transition: background 0.05s;
-}
-.vk-white:hover {
-    background: #e0eeff !important;
-}
-.vk-white.vk-active {
-    background: var(--accent-dim) !important;
-    border-color: var(--accent) !important;
-}
-.vk-black {
-    transition: background 0.05s;
-}
-.vk-black:hover {
-    background: #3a3a3a !important;
-}
-.vk-black.vk-active {
-    background: var(--accent) !important;
-}
-
-[data-theme="light"] .vk-white {
-    background: #fff;
-    border-color: #aaa;
-}
-[data-theme="light"] .vk-white:hover {
-    background: #e8f4ff !important;
-}
-
 /* Modern Flat Faders */
 input[type="range"] {
     -webkit-appearance: none;
@@ -1560,334 +1582,6 @@ button {
 }
 
 
-/* ── SYNTH RACK LAYOUT ──────────────────────────────── */
-.synth-rack {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 10px 0;
-    max-width: 1400px; width: 100%;
-    margin: 0 auto;
-}
-
-.rack-unit {
-    background: var(--card-bg);
-    border: 1px solid var(--border-light);
-    border-radius: 6px;
-    padding: 10px 16px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.rack-header {
-    background: linear-gradient(180deg, #222630 0%, #1a1d24 100%);
-    border-bottom: 2px solid var(--border-light);
-}
-[data-theme="light"] .rack-header { background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%); }
-
-.rack-btn-toggle {
-    display: inline-flex;
-    cursor: pointer;
-}
-.rack-btn-toggle input:checked + .rack-btn-label {
-    background: rgba(255, 0, 127, 0.2);
-    border-color: #FF007F;
-    color: #FF007F;
-    box-shadow: 0 0 10px rgba(255, 0, 127, 0.4);
-}
-.rack-btn-label, .rack-btn {
-    background: var(--panel-bg);
-    border: 1px solid var(--border-light);
-    color: var(--text);
-    padding: 6px 12px;
-    border-radius: 4px;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: all 0.2s;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-.rack-btn:hover { background: #252830; }
-[data-theme="light"] .rack-btn:hover { background: #e5e7eb; }
-[data-theme="light"] .rc-controls { background: rgba(0,0,0,0.04); border-color: rgba(0,0,0,0.08); }
-
-.rack-channels {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.rack-channel {
-    background: linear-gradient(180deg, #242933 0%, #17191e 100%);
-    border: 1px solid #3b4252;
-    border-top: 1px solid #4c566a;
-    border-left-width: 5px; /* Color accent */
-    border-radius: 8px;
-    padding: 14px 18px;
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    box-shadow: 0 6px 16px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
-    position: relative;
-}
-[data-theme="light"] .rack-channel { background: #f8f9fa; }
-
-.rc-label {
-    font-weight: 900;
-    font-size: 14px;
-    letter-spacing: 1px;
-    width: 80px;
-}
-
-.rc-lcd {
-    background: #090a0c;
-    border: 2px solid #2a2e38;
-    border-radius: 4px;
-    padding: 4px 8px;
-    flex: 1;
-    max-width: 300px;
-    box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
-}
-/* LCD keeps dark look in light mode intentionally — screen look */
-
-.lcd-select {
-    background: transparent;
-    border: none;
-    color: #00E5FF;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    width: 100%;
-    outline: none;
-    cursor: pointer;
-    appearance: none;
-}
-.lcd-select option {
-    background: #090a0c;
-    color: #00E5FF;
-}
-
-.rc-controls {
-    display: flex;
-    gap: 16px;
-    align-items: center;
-    flex: 2;
-}
-
-.rc-fader-group {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex: 1;
-}
-.rc-fader-group span:first-child {
-    font-size: 11px;
-    font-weight: 800;
-    color: var(--text-muted);
-}
-.rc-val {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--accent);
-    min-width: 24px;
-    text-align: right;
-}
-.rc-fader {
-    flex: 1;
-}
-
-.rc-step-group {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-.rc-step-group span:first-child {
-    font-size: 11px;
-    font-weight: 800;
-    color: var(--text-muted);
-}
-
-/* VK Module */
-.vk-module {
-    position: sticky;
-    bottom: 0;
-    z-index: 100;
-    background: var(--card-bg);
-    border: 1px solid var(--border-light);
-    border-radius: 8px;
-    overflow: hidden;
-    margin-top: 10px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-}
-
-.vk-toolbar {
-    background: #14161b;
-    padding: 8px 16px;
-    border-bottom: 1px solid var(--border-light);
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-[data-theme="light"] .vk-toolbar { background: #f1f3f5; }
-
-.vk-tool-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-.vk-label {
-    font-size: 11px;
-    font-weight: 800;
-    color: var(--text-muted);
-    letter-spacing: 1px;
-}
-
-.vk-radio-group {
-    display: flex;
-    gap: 6px;
-}
-.vk-radio {
-    font-size: 11px;
-    padding: 4px 12px;
-}
-
-@media (max-width: 800px) {
-    .rack-channel {
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 8px;
-        padding: 8px 10px;
-    }
-    .rc-label {
-        width: 100%;
-        text-align: center;
-        font-size: 13px;
-        margin-bottom: -4px;
-    }
-    .rc-lcd {
-        flex: 1 1 100%;
-        max-width: none;
-    }
-    .rc-controls {
-        flex: 1 1 100%;
-        flex-wrap: wrap;
-        gap: 8px;
-        justify-content: space-between;
-    }
-    .rc-fader-group {
-        flex: 1 1 45%;
-    }
-    .rc-step-group {
-        flex: 1 1 100%;
-        justify-content: center;
-    }
-    .vk-toolbar {
-        flex-wrap: wrap;
-        gap: 12px;
-        justify-content: center;
-    }
-}
-/* Custom horizontal fader for Rack Channels */
-input[type="range"].rc-fader {
-    -webkit-appearance: none;
-    appearance: none;
-    background: transparent;
-    cursor: pointer;
-    width: 100%;
-    max-width: 250px;
-    height: 24px;
-    outline: none;
-}
-input[type="range"].rc-fader::-webkit-slider-runnable-track {
-    width: 100%;
-    height: 8px;
-    background: var(--fader-track);
-    border: 1px solid var(--panel-border);
-    border-radius: 3px;
-    box-shadow: inset 0 1px 3px var(--shadow-color);
-}
-input[type="range"].rc-fader::-moz-range-track {
-    width: 100%;
-    height: 8px;
-    background: var(--fader-track);
-    border: 1px solid var(--panel-border);
-    border-radius: 3px;
-    box-shadow: inset 0 1px 3px var(--shadow-color);
-}
-input[type="range"].rc-fader::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    height: 20px;
-    width: 20px;
-    border-radius: 50%;
-    background: var(--accent);
-    border: 2px solid var(--panel-bg);
-    box-shadow: 0 2px 4px var(--shadow-color);
-    margin-top: -7px;
-    transition: transform 0.1s;
-}
-input[type="range"].rc-fader::-moz-range-thumb {
-    height: 20px;
-    width: 20px;
-    border-radius: 50%;
-    background: var(--accent);
-    border: 2px solid var(--panel-bg);
-    box-shadow: 0 2px 4px var(--shadow-color);
-    transition: transform 0.1s;
-}
-input[type="range"].rc-fader:active::-webkit-slider-thumb {
-    transform: scale(1.15);
-}
-input[type="range"].rc-fader:active::-moz-range-thumb {
-    transform: scale(1.15);
-}
-/* UI/UX Improvements for Rack Channels */
-.rack-channel {
-    background: linear-gradient(90deg, #181b21 0%, #20242c 100%);
-    padding: 12px 18px;
-    border-radius: 8px;
-    border: 1px solid var(--border-light);
-}
-.rc-label {
-    font-size: 15px;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
-}
-.rc-lcd {
-    background: #000;
-    border: 1px solid #333;
-    box-shadow: inset 0 2px 5px rgba(0,0,0,1);
-    border-radius: 6px;
-    padding: 6px 10px;
-}
-.lcd-select {
-    font-size: 13px;
-    letter-spacing: 0.5px;
-}
-.rc-controls {
-    background: rgba(0,0,0,0.2);
-    border-radius: 8px;
-    padding: 8px 16px;
-    border: 1px solid rgba(255,255,255,0.05);
-}
-input[type="range"].rc-fader::-webkit-slider-runnable-track {
-    height: 10px;
-    border-radius: 5px;
-}
-input[type="range"].rc-fader::-moz-range-track {
-    height: 10px;
-    border-radius: 5px;
-}
-input[type="range"].rc-fader::-webkit-slider-thumb {
-    height: 22px;
-    width: 22px;
-    margin-top: -7px;
-}
-input[type="range"].rc-fader::-moz-range-thumb {
-    height: 22px;
-    width: 22px;
-}
 .step-btn {
     border-radius: 5px;
     font-weight: bold;
