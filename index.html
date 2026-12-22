@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <script>
-    var V='v368';
+    var V='v369';
     (function(){
         if(localStorage.getItem('_cv')!==V){
             localStorage.setItem('_cv',V);
@@ -21,7 +21,7 @@
     <title>Casio CT-S500 Pro Controller</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
-    <link rel="stylesheet" href="style.css?v368">
+    <link rel="stylesheet" href="style.css?v369">
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -108,7 +108,7 @@
                     <div class="status-indicator" id="statusIndicator"></div>
                     <span id="statusText">Searching MIDI...</span>
                 </div>
-                <span id="appVersionBadge" style="font-size: 12px; color: var(--text-muted); font-weight: 600; opacity: 0.5; padding-left: 5px; cursor: default;" title="App Version">v368</span>
+                <span id="appVersionBadge" style="font-size: 12px; color: var(--text-muted); font-weight: 600; opacity: 0.5; padding-left: 5px; cursor: default;" title="App Version">v369</span>
                 <script>
                 (function(){
                     var el=document.getElementById('appVersionBadge');
@@ -138,169 +138,31 @@
 
 
 
-            <!-- PISTAS (U1, U2, L) ï¿½ Pistas -->
-            <div class="tracks-row">
-
-                <!-- UPPER 1 -->
-                <div class="track-card active-track" id="card-U1" data-part="U1" style="order: 1;">
-                    <div class="track-label" style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
-                        <span class="inst-title">INSTRUMENT 1</span>
-                        
-                        <div class="part-swap-btns" style="display: flex; gap: 4px;">
-                            <button class="btn-swap active" data-part="U1" data-target="U1">U1</button>
-                            <button class="btn-swap" data-part="U1" data-target="U2">U2</button>
-                            <button class="btn-swap" data-part="U1" data-target="L">L</button>
+            <!-- CAPAS U1 / U2 / L + LISTA ÚNICA DE TONOS (mixer.js) -->
+            <div class="mx" lang="es">
+                <div class="mx-layers" id="mxLayers"></div>
+                <section class="mx-browser" aria-label="Tonos">
+                    <div class="mx-bar">
+                        <h2>Tonos</h2>
+                        <input type="search" id="mxSearch" placeholder="Buscar por nombre o número" aria-label="Buscar tono" autocomplete="off">
+                        <button type="button" data-mxfilter="fav">Favoritos</button>
+                        <button type="button" data-mxfilter="rec">Recientes</button>
+                    </div>
+                    <div class="mx-body">
+                        <div class="mx-cats" id="mxCats" role="group" aria-label="Categorías"></div>
+                        <div class="mx-main">
+                            <p class="mx-hint"><span id="mxCount" aria-live="polite"></span>. Toca el nombre para cargarlo en <b id="mxArmed">U1</b>, o elige U1, U2 o L en la fila.</p>
+                            <div class="mx-list" id="mxList"></div>
                         </div>
                     </div>
-                    <div class="search-presets" data-search-target="search-U1">
-                        <button class="search-preset-btn" data-q="Piano">Piano</button>
-                        <button class="search-preset-btn" data-q="Organ">Organ</button>
-                        <button class="search-preset-btn" data-q="Accordion">Accordion</button>
-                        <button class="search-preset-btn" data-q="Guitar">Guitar</button>
-                        <button class="search-preset-btn" data-q="String">Strings</button>
-                        <button class="search-preset-btn" data-q="Brass">Brass</button>
-                        <button class="search-preset-btn" data-q="Sax">Sax</button>
-                        <button class="search-preset-btn" data-q="Reed">Reed</button>
-                        <button class="search-preset-btn" data-q="Pipe">Pipe</button>
-                        <button class="search-preset-btn" data-q="Choir">Choir</button>
-                        <button class="search-preset-btn" data-q="Pad">Pad</button>
-                        <button class="search-preset-btn" data-q="Lead">Lead</button>
-                        <button class="search-preset-btn" data-q="Bass">Bass</button>
-                        <button class="search-preset-btn" data-q="Clavi">Clavi</button>
-                        <button class="search-preset-btn" data-q="vib|marimba|xylophone|celesta|glockenspiel|bell">Perc</button>
-                        <button class="search-preset-btn" data-q="Harp">Harp</button>
-                        <button class="search-preset-btn" data-q="EDM">EDM</button>
-                        <button class="search-preset-btn" data-q="indian|indonesian|arabic|chinese|brazilian|ethnic">World</button>
-                                                <button class="search-preset-btn" data-q="Pop">Pop</button>
-                        <button class="search-preset-btn" data-q="Rock">Rock</button>
-                        <button class="search-preset-btn" data-q="Solo">Solo</button>
-                        <button class="search-preset-btn" data-q="Adv">Adv</button>
-                        <button class="search-preset-btn" data-q="">All</button>
-                    </div>
-                    <div class="tone-display-row" style="margin-bottom:4px;">
-                        <button class="cat-nav-btn" data-part="U1" data-dir="-1"><span class="material-symbols-outlined" style="font-size:inherit; vertical-align:middle;">chevron_left</span></button>
-                        <div class="selected-cat" id="selectedCat-U1">PIANO</div>
-                        <button class="cat-nav-btn" data-part="U1" data-dir="1"><span class="material-symbols-outlined" style="font-size:inherit; vertical-align:middle;">chevron_right</span></button>
-                    </div>
-                    <div class="tone-display-row">
-                        <button class="tone-nav-btn" data-part="U1" data-dir="-1"><span class="material-symbols-outlined" style="font-size:inherit; vertical-align:middle;">chevron_left</span></button>
-                        <div class="selected-tone" id="selectedTone-U1">1. STAGE PIANO</div>
-                        <button class="tone-nav-btn" data-part="U1" data-dir="1"><span class="material-symbols-outlined" style="font-size:inherit; vertical-align:middle;">chevron_right</span></button>
-                    </div>
-                    <div class="tone-picker">
-                        <input type="text" class="search-input tone-search" id="search-U1" placeholder="Search instrument..." autocomplete="off">
-                        <select class="tone-list" id="list-U1" size="6"></select>
-                    </div>
-                    <button class="btn btn-eq" data-part="U1">EDIT EQ &darr;</button>
-                </div>
-
-                <!-- UPPER 2 -->
-                <div class="track-card" id="card-U2" data-part="U2" style="order: 2;">
-                    <div class="track-label" style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
-                        <span class="inst-title">INSTRUMENT 2</span>
-                        
-                        <div class="part-swap-btns" style="display: flex; gap: 4px;">
-                            <button class="btn-swap" data-part="U2" data-target="U1">U1</button>
-                            <button class="btn-swap active" data-part="U2" data-target="U2">U2</button>
-                            <button class="btn-swap" data-part="U2" data-target="L">L</button>
-                        </div>
-                    </div>
-                    <div class="search-presets" data-search-target="search-U2">
-                        <button class="search-preset-btn" data-q="Piano">Piano</button>
-                        <button class="search-preset-btn" data-q="Organ">Organ</button>
-                        <button class="search-preset-btn" data-q="Accordion">Accordion</button>
-                        <button class="search-preset-btn" data-q="Guitar">Guitar</button>
-                        <button class="search-preset-btn" data-q="String">Strings</button>
-                        <button class="search-preset-btn" data-q="Brass">Brass</button>
-                        <button class="search-preset-btn" data-q="Sax">Sax</button>
-                        <button class="search-preset-btn" data-q="Reed">Reed</button>
-                        <button class="search-preset-btn" data-q="Pipe">Pipe</button>
-                        <button class="search-preset-btn" data-q="Choir">Choir</button>
-                        <button class="search-preset-btn" data-q="Pad">Pad</button>
-                        <button class="search-preset-btn" data-q="Lead">Lead</button>
-                        <button class="search-preset-btn" data-q="Bass">Bass</button>
-                        <button class="search-preset-btn" data-q="Clavi">Clavi</button>
-                        <button class="search-preset-btn" data-q="vib|marimba|xylophone|celesta|glockenspiel|bell">Perc</button>
-                        <button class="search-preset-btn" data-q="Harp">Harp</button>
-                        <button class="search-preset-btn" data-q="EDM">EDM</button>
-                        <button class="search-preset-btn" data-q="indian|indonesian|arabic|chinese|brazilian|ethnic">World</button>
-                                                <button class="search-preset-btn" data-q="Pop">Pop</button>
-                        <button class="search-preset-btn" data-q="Rock">Rock</button>
-                        <button class="search-preset-btn" data-q="Solo">Solo</button>
-                        <button class="search-preset-btn" data-q="Adv">Adv</button>
-                        <button class="search-preset-btn" data-q="">All</button>
-                    </div>
-                    <div class="tone-display-row" style="margin-bottom:4px;">
-                        <button class="cat-nav-btn" data-part="U2" data-dir="-1"><span class="material-symbols-outlined" style="font-size:inherit; vertical-align:middle;">chevron_left</span></button>
-                        <div class="selected-cat" id="selectedCat-U2">PIANO</div>
-                        <button class="cat-nav-btn" data-part="U2" data-dir="1"><span class="material-symbols-outlined" style="font-size:inherit; vertical-align:middle;">chevron_right</span></button>
-                    </div>
-                    <div class="tone-display-row">
-                        <button class="tone-nav-btn" data-part="U2" data-dir="-1"><span class="material-symbols-outlined" style="font-size:inherit; vertical-align:middle;">chevron_left</span></button>
-                        <div class="selected-tone" id="selectedTone-U2">8. ADV PIANO PAD</div>
-                        <button class="tone-nav-btn" data-part="U2" data-dir="1"><span class="material-symbols-outlined" style="font-size:inherit; vertical-align:middle;">chevron_right</span></button>
-                    </div>
-                    <div class="tone-picker">
-                        <input type="text" class="search-input tone-search" id="search-U2" placeholder="Search instrument..." autocomplete="off">
-                        <select class="tone-list" id="list-U2" size="6"></select>
-                    </div>
-                    <button class="btn btn-eq" data-part="U2">EDIT EQ &darr;</button>
-                </div>
-
-                <!-- LOWER -->
-                <div class="track-card" id="card-L" data-part="L" style="order: 3;">
-                    <div class="track-label" style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
-                        <span class="inst-title">INSTRUMENT 3</span>
-                        
-                        <div class="part-swap-btns" style="display: flex; gap: 4px;">
-                            <button class="btn-swap" data-part="L" data-target="U1">U1</button>
-                            <button class="btn-swap" data-part="L" data-target="U2">U2</button>
-                            <button class="btn-swap active" data-part="L" data-target="L">L</button>
-                        </div>
-                    </div>
-                    <div class="search-presets" data-search-target="search-L">
-                        <button class="search-preset-btn" data-q="Piano">Piano</button>
-                        <button class="search-preset-btn" data-q="Organ">Organ</button>
-                        <button class="search-preset-btn" data-q="Accordion">Accordion</button>
-                        <button class="search-preset-btn" data-q="Guitar">Guitar</button>
-                        <button class="search-preset-btn" data-q="String">Strings</button>
-                        <button class="search-preset-btn" data-q="Brass">Brass</button>
-                        <button class="search-preset-btn" data-q="Sax">Sax</button>
-                        <button class="search-preset-btn" data-q="Reed">Reed</button>
-                        <button class="search-preset-btn" data-q="Pipe">Pipe</button>
-                        <button class="search-preset-btn" data-q="Choir">Choir</button>
-                        <button class="search-preset-btn" data-q="Pad">Pad</button>
-                        <button class="search-preset-btn" data-q="Lead">Lead</button>
-                        <button class="search-preset-btn" data-q="Bass">Bass</button>
-                        <button class="search-preset-btn" data-q="Clavi">Clavi</button>
-                        <button class="search-preset-btn" data-q="vib|marimba|xylophone|celesta|glockenspiel|bell">Perc</button>
-                        <button class="search-preset-btn" data-q="Harp">Harp</button>
-                        <button class="search-preset-btn" data-q="EDM">EDM</button>
-                        <button class="search-preset-btn" data-q="indian|indonesian|arabic|chinese|brazilian|ethnic">World</button>
-                                                <button class="search-preset-btn" data-q="Pop">Pop</button>
-                        <button class="search-preset-btn" data-q="Rock">Rock</button>
-                        <button class="search-preset-btn" data-q="Solo">Solo</button>
-                        <button class="search-preset-btn" data-q="Adv">Adv</button>
-                        <button class="search-preset-btn" data-q="">All</button>
-                    </div>
-                    <div class="tone-display-row" style="margin-bottom:4px;">
-                        <button class="cat-nav-btn" data-part="L" data-dir="-1"><span class="material-symbols-outlined" style="font-size:inherit; vertical-align:middle;">chevron_left</span></button>
-                        <div class="selected-cat" id="selectedCat-L">PIANO</div>
-                        <button class="cat-nav-btn" data-part="L" data-dir="1"><span class="material-symbols-outlined" style="font-size:inherit; vertical-align:middle;">chevron_right</span></button>
-                    </div>
-                    <div class="tone-display-row">
-                        <button class="tone-nav-btn" data-part="L" data-dir="-1"><span class="material-symbols-outlined" style="font-size:inherit; vertical-align:middle;">chevron_left</span></button>
-                        <div class="selected-tone" id="selectedTone-L">24. STRINGS PIANO</div>
-                        <button class="tone-nav-btn" data-part="L" data-dir="1"><span class="material-symbols-outlined" style="font-size:inherit; vertical-align:middle;">chevron_right</span></button>
-                    </div>
-                    <div class="tone-picker">
-                        <input type="text" class="search-input tone-search" id="search-L" placeholder="Search instrument..." autocomplete="off">
-                        <select class="tone-list" id="list-L" size="6"></select>
-                    </div>
-                    <button class="btn btn-eq" data-part="L">EDIT EQ &darr;</button>
-                </div>
-
-            </div><!-- /tracks-row -->
+                </section>
+            </div>
+            <!-- Tone engine: hidden selects that drive the MIDI path. Do not remove. -->
+            <div hidden>
+                <input type="text" id="search-U1"><select id="list-U1" size="6"></select>
+                <input type="text" id="search-U2"><select id="list-U2" size="6"></select>
+                <input type="text" id="search-L"><select id="list-L" size="6"></select>
+            </div>
 
             <!-- UNIQUE DYNAMIC EQUALIZER -->
             <div class="panel eq-panel">
@@ -1125,14 +987,15 @@
 
     <script src="raw_tones.js"></script>
     <script src="raw_rhythms.js"></script>
-    <script src="eq.js?v368"></script>
-    <script src="pitch.js?v368"></script>
-    <script src="presets.js?v368"></script>
-    <script src="app.js?v368"></script>
-    <script src="chords.js?v368"></script>
-    <script src="harmony.js?v368"></script>
-    <script src="library.js?v368"></script>
-    <script src="trainer.js?v368"></script>
+    <script src="eq.js?v369"></script>
+    <script src="pitch.js?v369"></script>
+    <script src="presets.js?v369"></script>
+    <script src="mixer.js?v369"></script>
+    <script src="app.js?v369"></script>
+    <script src="chords.js?v369"></script>
+    <script src="harmony.js?v369"></script>
+    <script src="library.js?v369"></script>
+    <script src="trainer.js?v369"></script>
 </body>
 </html>
 

@@ -237,6 +237,12 @@ function resetToneEQForPart(part) {
 
 // Which part the EQ panel is editing
 let activePart = 'U1';
+function setActivePart(part) {
+    activePart = part;
+    const badge = document.getElementById('eqTargetBadge');
+    if (badge) badge.innerText = { U1: 'UPPER 1', U2: 'UPPER 2', L: 'LOWER' }[part];
+    Mixer.refresh();
+}
 // MIDI connection state
 let midiInitAttempted = false;
 let _midiConnectTimer = null;
@@ -415,6 +421,7 @@ function onMIDIMessage(e) {
         // (MIDI Implementation 7.23): put OCTAVE/TRANSPOSE back. Ignore it for 600 ms after our own
         // send so a possible echo can never start a loop.
         if ((d1 === 100 || d1 === 101) && Date.now() - (Pitch.status().last?.at || 0) > 600) Pitch.reassert('casio-rpn', 300);
+        if (d1 === 7 && !Mixer.externalVolume(part, d2)) return;
         if (d1 === 7 && window.pcSynth?.applyCC) window.pcSynth.applyCC(7, d2, ch);
         if (d1 === 0) { pendingBank[part] = d2; }
         if (d1 === 32) { pendingLSB[part] = d2; }
@@ -476,11 +483,7 @@ function onMIDIMessage(e) {
         }
         if (pcOpt) {
             // Automatically switch active UI view to this part so the screen reflects what you're playing on the Casio
-            activePart = part;
-            document.querySelectorAll('.btn-eq').forEach(b => b.classList.toggle('active-eq', b.dataset.part === activePart));
-            document.querySelectorAll('.track-card').forEach(c => c.classList.remove('active-track'));
-            const card = document.getElementById('card-' + part);
-            if (card) card.classList.add('active-track');
+            setActivePart(part);
 
             const pcCat = pcOpt.parentElement?.tagName === 'OPTGROUP'
                 ? pcOpt.parentElement.label
@@ -497,6 +500,7 @@ function onMIDIMessage(e) {
 function initApp() {
     buildEQ();          // also seeds eqState defaults
     initToneSearch();
+    Mixer.init();
     initQuickControls();
     initGlobalTuning();
     initPresets();
@@ -553,15 +557,6 @@ function initApp() {
                 try { window.pcSynth.allNotesOff(ch); } catch(e) {}
             }
         }
-    });
-
-    // EQ Part Target Logic
-    document.querySelectorAll('.btn-eq').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            switchEQ(e.currentTarget.dataset.part);
-            const eqEl = document.querySelector('.eq-panel');
-            if (eqEl) window.scrollTo({ top: eqEl.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' });
-        });
     });
 
     // EQ Badge Target Logic (Cycle U1 -> U2 -> L -> U1)
@@ -794,24 +789,6 @@ function initToneSearch() {
             // Keep the applied tone highlighted if it's in the filtered list (filtering must not "lose" it)
             const cur = currentTone[part];
             listEl.selectedIndex = cur ? [...listEl.options].findIndex(o => JSON.parse(o.value).id === cur.id) : -1;
-            // Sync active chip
-            const chips = document.querySelectorAll(`.search-presets[data-search-target="search-${part}"] .search-preset-btn`);
-            chips.forEach(c => c.classList.toggle('active', c.dataset.q.toLowerCase() === searchEl.value.trim().toLowerCase()));
-        });
-
-        // Search preset chips -- filter list, or toggle off to restore full list if clicked again
-        document.querySelectorAll(`.search-presets[data-search-target="search-${part}"] .search-preset-btn`).forEach(btn => {
-            btn.addEventListener('click', () => {
-                const targetQ = btn.dataset.q;
-                const isCurrentlyActive = targetQ && searchEl.value.trim().toLowerCase() === targetQ.toLowerCase();
-                if (isCurrentlyActive) {
-                    searchEl.value = ''; // Toggle off -> shows full list
-                } else {
-                    searchEl.value = targetQ;
-                }
-                searchEl.dispatchEvent(new Event('input'));
-                searchEl.blur();
-            });
         });
 
         searchEl.dispatchEvent(new Event('input'));
@@ -834,65 +811,13 @@ function initToneSearch() {
             }
 
             // Sync active EQ view to the track being adjusted so faders update visibly
-            activePart = part;
-            document.querySelectorAll('.btn-eq').forEach(b => b.classList.toggle('active-eq', b.dataset.part === activePart));
-            document.querySelectorAll('.track-card').forEach(c => c.classList.remove('active-track'));
-            const card = document.getElementById('card-' + part);
-            if (card) card.classList.add('active-track');
+            setActivePart(part);
 
             scheduleProfile(part, catName);
 
-            // Update the name shown in the card header
-            const nameEl = document.getElementById('selectedTone-' + part);
-            if (nameEl) nameEl.innerText = opt.text;
-            
-            // Update category shown in the card header
-            const catEl = document.getElementById('selectedCat-' + part);
-            if (catEl) catEl.innerText = catName;
+            Mixer.refresh();
         });
 
-        // Prev / Next Buttons (Tones)
-        document.querySelectorAll(`.tone-nav-btn[data-part="${part}"]`).forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const dir = parseInt(e.currentTarget.dataset.dir);
-                let newIdx = listEl.selectedIndex + dir;
-                if (newIdx < 0) newIdx = listEl.options.length - 1;
-                if (newIdx >= listEl.options.length) newIdx = 0;
-                
-                listEl.selectedIndex = newIdx;
-                listEl.dispatchEvent(new Event('change'));
-            });
-        });
-
-        // Prev / Next Buttons (Categories)
-        document.querySelectorAll(`.cat-nav-btn[data-part="${part}"]`).forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                if (searchEl.value) {
-                    searchEl.value = '';
-                    searchEl.dispatchEvent(new Event('input'));
-                }
-                const optgroups = Array.from(listEl.querySelectorAll('optgroup'));
-                if (optgroups.length === 0) return;
-
-                const currentOpt = listEl.options[listEl.selectedIndex];
-                const currentGrp = currentOpt ? currentOpt.parentElement : optgroups[0];
-                let grpIdx = optgroups.indexOf(currentGrp);
-
-                const dir = parseInt(e.currentTarget.dataset.dir);
-                grpIdx += dir;
-                
-                if (grpIdx < 0) grpIdx = optgroups.length - 1;
-                if (grpIdx >= optgroups.length) grpIdx = 0;
-
-                const targetGrp = optgroups[grpIdx];
-                const firstOption = targetGrp.querySelector('option');
-                if (firstOption) {
-                    firstOption.selected = true;
-                    listEl.dispatchEvent(new Event('change'));
-                }
-            });
-        });
-        
         // Default: select default tone for each part (U1: 1, U2: 8, L: 24)
         const startupDefaultTones = { U1: 1, U2: 8, L: 24 };
         selectToneInList(part, d => d.id === startupDefaultTones[part], true);
@@ -927,13 +852,10 @@ function selectToneInList(part, match, keepFilter = false) {
     const data = JSON.parse(opt.value);
     const toneName = data.name || opt.text.replace(/^\d+\.\s*/, '');
     currentTone[part] = { ...data, name: toneName, text: opt.text };
-    const nameEl = document.getElementById('selectedTone-' + part);
-    if (nameEl) nameEl.innerText = opt.text;
     if (opt.parentElement && opt.parentElement.tagName === 'OPTGROUP') {
-        const catEl = document.getElementById('selectedCat-' + part);
-        if (catEl) catEl.innerText = opt.parentElement.label;
         activeCategories[part] = opt.parentElement.label;
     }
+    Mixer.refresh();
     return opt;
 }
 
@@ -1279,6 +1201,7 @@ function sendCC(part, cc, value) {
     }
 
 
+    if (cc === 7) value = Mixer.gate(part, value); // mute / solo
     if (midiOutput) midiOutput.send([0xB0 | ch, cc, value]);
     // Mirror CCs al PC Synth en el canal de ese part
     if (window.pcSynth?.applyCC) window.pcSynth.applyCC(cc, value, ch);
@@ -1298,42 +1221,6 @@ function changeTone(part, msb, lsb, pc) {
         scheduleSustainResync(part, [30, 120, 300, 700]);
     }
 }
-
-// Swap two track-card DOM elements and restore their instrument state.
-// Wired directly here — no separate fix_swap.js needed.
-document.addEventListener('DOMContentLoaded', () => {
-    const titlesByOrder = { '1': 'INSTRUMENT 1', '2': 'INSTRUMENT 2', '3': 'INSTRUMENT 3' };
-    document.querySelectorAll('.btn-swap').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const targetPart  = btn.getAttribute('data-target');
-            const currentPart = btn.closest('.track-card').getAttribute('data-part');
-            if (targetPart === currentPart) return;
-            const cardA = document.getElementById('card-' + currentPart);
-            const cardB = document.getElementById('card-' + targetPart);
-            if (!cardA || !cardB) return;
-            const searchA = cardA.querySelector('.search-input'), listA = cardA.querySelector('.tone-list');
-            const searchB = cardB.querySelector('.search-input'), listB = cardB.querySelector('.tone-list');
-            const valA = searchA.value, valB = searchB.value;
-            const selA = listA.selectedIndex >= 0 ? listA.options[listA.selectedIndex].value : null;
-            const selB = listB.selectedIndex >= 0 ? listB.options[listB.selectedIndex].value : null;
-            const orderA = cardA.style.order || getComputedStyle(cardA).order;
-            const orderB = cardB.style.order || getComputedStyle(cardB).order;
-            cardA.style.order = orderB;
-            cardB.style.order = orderA;
-            const titleA = cardA.querySelector('.inst-title'), titleB = cardB.querySelector('.inst-title');
-            if (titleA && titlesByOrder[orderB]) titleA.innerHTML = titlesByOrder[orderB];
-            if (titleB && titlesByOrder[orderA]) titleB.innerHTML = titlesByOrder[orderA];
-            searchA.value = valB; searchB.value = valA;
-            searchA.dispatchEvent(new Event('input')); searchB.dispatchEvent(new Event('input'));
-            if (selB) { Array.from(listA.options).forEach((o, i) => { if (o.value === selB) listA.selectedIndex = i; }); listA.dispatchEvent(new Event('change')); }
-            if (selA) { Array.from(listB.options).forEach((o, i) => { if (o.value === selA) listB.selectedIndex = i; }); listB.dispatchEvent(new Event('change')); }
-            if (window.swapPartState) window.swapPartState(currentPart, targetPart);
-        });
-    });
-});
-
-// Parts swap tones only; there is no per-part sustain state any more.
-window.swapPartState = function() {};
 
 function pushAllToKeyboard(skipTones = false) {
     // Tones first, CCs after a delay: a burst of CCs before/around the Program Change
@@ -1473,7 +1360,8 @@ async function sf2Init(source, name) {
         ['U1','U2','L'].forEach(part => {
             EQ_CONTROLS.forEach(ctrl => {
                 const v = eqState[part][ctrl.cc];
-                window.pcSynth.applyCC(ctrl.cc, v !== undefined ? v : ctrl.def, CHANNEL[part]);
+                const val = v !== undefined ? v : ctrl.def;
+                window.pcSynth.applyCC(ctrl.cc, ctrl.cc === 7 ? Mixer.gate(part, val) : val, CHANNEL[part]);
             });
         });
         ['U1','U2','L'].forEach(part => window.pcSynth.programChange(CHANNEL[part], pcPartProgram[part]));
@@ -1537,10 +1425,10 @@ function initMidiController() {
                 const v = parseInt(volSlider.value);
                 if (volVal) volVal.innerText = v;
                 eqState[part][7] = v;
-                if (window.pcSynth?.applyCC) window.pcSynth.applyCC(7, v, CHANNEL[part]);
+                if (window.pcSynth?.applyCC) window.pcSynth.applyCC(7, Mixer.gate(part, v), CHANNEL[part]);
                 if (!mctrlEnabled) return; // EXT MIDI off: nothing is sent, so it is not a hand-made volume
                 markVolumeManual(part, v);
-                if (midiOutput) midiOutput.send([0xB0 | CHANNEL[part], 7, v]);
+                if (midiOutput) midiOutput.send([0xB0 | CHANNEL[part], 7, Mixer.gate(part, v)]);
             });
         }
 

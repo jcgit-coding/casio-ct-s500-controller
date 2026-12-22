@@ -598,7 +598,7 @@ Pendientes abiertos (nada de esto se ha hecho; ninguno bloquea el evento):
 
 Pedido (palabras de JC): "revises toda la ui y ux, que podríamos mejorar"; "que podríamos copiar de padlabs y otros software de midi, porque quiero mejorar el virtual, toca mejorar mucho su ui, ux y los sonidos, no parece un midi virtual real"; para el mixer, "unificandolos para mostrar más por lista pero poder seleccionar el instrumento y canal u1, u2, L, propón un mockup pero aún no lo cambies".
 
-**Estado: en propuesta. No cambiar la app hasta que JC apruebe el mockup.**
+**Estado: Mixer aprobado y hecho (v369); VIRTUAL pendiente.**
 
 Mockup interactivo (sin sonido): https://claude.ai/artifact/WWdgnpvXqVmGYpk5TxxP3L
 
@@ -609,12 +609,22 @@ Mockup interactivo (sin sonido): https://claude.ai/artifact/WWdgnpvXqVmGYpk5TxxP
 - [x] (v368) **V-4:** al apagar EXT MIDI o INTERNAL SF2 con una tecla pulsada, `vkActiveKeys[note]` es `{ch, shiftedNote}` pero se usa como número de canal: puede quedar una nota colgada (visto en el código, no reproducido).
 - [ ] **V-5:** el teclado tiene 2 octavas, velocidad fija, sin glissando, y las etiquetas C3/C4 no cambian con OCTAVE.
 - [ ] **U-1, móvil (375 px):** la página mide 692 px de ancho (scroll lateral); los chips miden 19 px de alto; Mixer necesita 2617 px de scroll.
-- [ ] **U-2, Mixer:** 69 chips (23 repetidos ×3), unos 5 tonos visibles por lista, y la fila de categoría dice PIANO aunque el chip sea Strings/Pad.
+- [x] (v369) **U-2, Mixer:** 69 chips (23 repetidos ×3), unos 5 tonos visibles por lista, y la fila de categoría dice PIANO aunque el chip sea Strings/Pad.
 - [ ] **U-3:** PRESETS mezcla token de GitHub, conexión MIDI, pruebas técnicas y presets; el texto mezcla inglés y español.
 
 **v368 (JC: "Arregla el sonido"):** librería local `spessasynth_lib.min.js` (lib 4.3.14 + core 4.3.20, solo `WorkletSynthesizer`, hecha con esbuild; debe corresponder a `spessasynth_processor.min.js`). Cierra también L10 y R5. Además: el SF2 se guarda en caché antes de entregarlo al sintetizador; un archivo dañado se rechaza y se usa el del repo; los instrumentos elegidos se envían al cargar; VOL y RVB de VIRTUAL actúan sobre el sonido interno con EXT MIDI apagado; el botón INTERNAL SF2 muestra su estado real al recargar.
 Verificado en navegador midiendo señal: tecla, volumen, cambio de instrumento, SF2 propio, notas soltadas al apagar, caché dañada, `mix-volume-selftest` 9/9 y `Pitch.selftest` 9/9. **Pendiente revisar JC:** oírlo en el PC, y en tablet o teléfono.
 - [ ] La copia `salvavidas-v325/` conserva el fallo V-1 (su sonido interno no carga). No se tocó porque es una copia congelada; decide JC.
 
-**Orden propuesto:** 1) ~~V-1, V-2 y V-4~~ ✅ v368; 2) Mixer unificado; 3) Virtual nuevo (61 teclas, zonas, velocidad, sustain, acorde); 4) sonidos mejores (piano muestreado Salamander, CC-BY 3.0) y pad continuo; 5) U-1 y U-3.
-**Falta de JC:** aprobar o corregir el mockup.
+**Orden propuesto:** 1) ~~V-1, V-2 y V-4~~ ✅ v368; 2) ~~Mixer unificado~~ ✅ v369; 3) Virtual nuevo (61 teclas, zonas, velocidad, sustain, acorde); 4) sonidos mejores (piano muestreado Salamander, CC-BY 3.0) y pad continuo; 5) U-1 y U-3.
+**Falta de JC:** ver los pendientes de v369.
+
+**22 dic, JC: "Empieza el Mixer"** → mockup del Mixer aprobado.
+
+**v369, Mixer unificado (hecho):** tres capas U1/U2/L (volumen, anterior/siguiente, Mute, Solo, EQ) y una sola lista de 764 tonos con buscador, categorías, favoritos y recientes. Código en `mixer.js`; los `<select>` ocultos `list-*` y `search-*` siguen siendo el motor: no borrarlos.
+Mute y Solo mandan CC7 = 0 sin tocar el volumen guardado; no se guardan y se sueltan al cerrar la página. Favoritos y recientes solo en ese navegador (`casioToneFavs`, `casioToneRecent`).
+Verificado en navegador con salida MIDI simulada: tono, volumen y efectos iguales a v368, mute/solo, cambios desde el teclado, preset, recarga, `mix-volume-selftest` 9/9, `Pitch.selftest`, claro/oscuro, 375/768/1440 px. U-1 (en Mixer) y U-2 corregidos.
+- [ ] JC: probar v369 con el Casio real y en la tableta/teléfono.
+- [ ] El botón de intercambiar partes (`btn-swap`) ya no está: no salía en el mockup. Decide JC si vuelve.
+- [ ] A 375 px aún se salen de ancho Harmony (430), Virtual (458), Library (577) y Trainer (408).
+- [ ] Limpieza: el CSS del Mixer viejo (`.track-card`, `.tone-list`, `.search-preset*`) quedó sin uso.

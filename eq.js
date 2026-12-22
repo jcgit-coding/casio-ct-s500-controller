@@ -1039,6 +1039,7 @@ function syncMixerVolume(part, v) {
     const s = document.getElementById('mctrl-vol-' + part), t = document.getElementById('mctrl-vol-' + part + '-val');
     if (s) s.value = v;
     if (t) t.innerText = v;
+    Mixer.refresh();
 }
 function showVolume(part, v) {
     syncMixerVolume(part, v);
@@ -1346,18 +1347,7 @@ function buildEQ() {
 }
 
 function switchEQ(part) {
-    activePart = part;
-    const labels = { U1: 'UPPER 1', U2: 'UPPER 2', L: 'LOWER' };
-    const badge = document.getElementById('eqTargetBadge');
-    if (badge) badge.innerText = labels[part];
-
-    document.querySelectorAll('.btn-eq').forEach(b => b.classList.remove('active-eq'));
-    const activeEqBtn = document.querySelector('.btn-eq[data-part="' + part + '"]');
-    if (activeEqBtn) activeEqBtn.classList.add('active-eq');
-
-    document.querySelectorAll('.track-card').forEach(c => c.classList.remove('active-track'));
-    const card = document.getElementById('card-' + part);
-    if (card) card.classList.add('active-track');
+    setActivePart(part);
 
     beginEqProgrammatic();
     EQ_CONTROLS.forEach(ctrl => {

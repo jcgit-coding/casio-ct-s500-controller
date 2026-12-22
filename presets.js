@@ -386,9 +386,7 @@ function loadAppState() {
         // (octave PITCH_DEFAULT_OCTAVE, transpose 0); presets can still set them explicitly.
 
         if (saved.activePart) {
-            activePart = saved.activePart;
-            // Update UI buttons
-            document.querySelectorAll('.btn-eq').forEach(b => b.classList.toggle('active-eq', b.dataset.part === activePart));
+            setActivePart(saved.activePart);
         }
         
         // Startup ALWAYS enforces default instruments and search filters (Option A):
