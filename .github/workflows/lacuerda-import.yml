@@ -38,6 +38,7 @@ jobs:
             ARGS="$ARGS --artist-id \"${{ inputs.artist_id }}\""
           fi
           node tools/lacuerda-import.js $ARGS
+          node scripts/build_offline_bundle.js
 
       - name: Commit y push
         run: |

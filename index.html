@@ -15,7 +15,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <script>
-    var V='v377';
+    var V='v378';
     (function(){
         if(localStorage.getItem('_cv')!==V){
             localStorage.setItem('_cv',V);
@@ -27,14 +27,14 @@
     })();
     </script>
     <title>Casio CT-S500 Pro Controller</title>
-    <!-- Installable app: icon on the home screen, no browser bar. No service worker: it always loads the live version. -->
+    <!-- Installable app: icon on the home screen, no browser bar. Offline copy: sw.js, registered by update.js. -->
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#181b21">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/icon-192.png">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
-    <link rel="stylesheet" href="style.css?v377">
+    <link rel="stylesheet" href="style.css?v378">
 
 </head>
 <body>
@@ -98,7 +98,8 @@
                     <div class="status-indicator" id="statusIndicator"></div>
                     <span id="statusText">Searching MIDI…</span>
                 </div>
-                <span id="appVersionBadge" style="font-size:13px; color: var(--text-muted); font-weight: 600; opacity: 0.5; padding-left: 5px; cursor: default;" title="App Version">v377</span>
+                <span id="appVersionBadge" style="font-size:13px; color: var(--text-muted); font-weight: 600; opacity: 0.5; padding-left: 5px; cursor: default;" title="App Version">v378</span>
+                <span id="offlineState" style="font-size:13px; font-weight:600; color:var(--text-muted);" role="status" title="A copy of the app and the songs is kept on this device to open without internet"></span>
                 <button type="button" id="btnUpdate" class="btn" title="Look for a new version and load it">Update</button>
                 <script>
                 (function(){
@@ -856,17 +857,17 @@
 
     <script src="raw_tones.js"></script>
     <script src="raw_rhythms.js"></script>
-    <script src="eq.js?v377"></script>
-    <script src="pitch.js?v377"></script>
-    <script src="presets.js?v377"></script>
-    <script src="mixer.js?v377"></script>
-    <script src="virtual.js?v377"></script>
-    <script src="update.js?v377"></script>
-    <script src="app.js?v377"></script>
-    <script src="chords.js?v377"></script>
-    <script src="harmony.js?v377"></script>
-    <script src="library.js?v377"></script>
-    <script src="trainer.js?v377"></script>
+    <script src="eq.js?v378"></script>
+    <script src="pitch.js?v378"></script>
+    <script src="presets.js?v378"></script>
+    <script src="mixer.js?v378"></script>
+    <script src="virtual.js?v378"></script>
+    <script src="update.js?v378"></script>
+    <script src="app.js?v378"></script>
+    <script src="chords.js?v378"></script>
+    <script src="harmony.js?v378"></script>
+    <script src="library.js?v378"></script>
+    <script src="trainer.js?v378"></script>
 </body>
 </html>
 
