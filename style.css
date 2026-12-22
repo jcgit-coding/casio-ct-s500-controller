@@ -1409,31 +1409,14 @@ body:has(.fullscreen-song) { --fo-t: 60px; --fo-b: 60px; --fo-l: 0px; --fo-r: 0p
 .fo-nav button:disabled { opacity: .45; }
 .fo-panel { top: var(--fo-t); bottom: var(--fo-b); padding: 10px; display: flex; flex-direction: column; gap: 8px; overflow: auto; }
 #foPanelSongs { left: 0; width: 280px; border-right: 1px solid var(--line); }
-#foPanelMix { right: 0; width: 320px; border-left: 1px solid var(--line); }
 .fo-list { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 6px; }
 #focusUI .fo-list button { flex: none; min-height: 58px; padding: 6px 10px; display: flex; align-items: center; gap: 10px; text-align: left; }
 .fo-list button span { flex: 1; min-width: 0; line-height: 1.2; }
 .fo-list small { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; }
 .fo-list em { font-style: normal; font-weight: 800; }
 .fo-list p { padding: 8px 4px; }
-.fo-row { display: flex; align-items: center; gap: 8px; }
-#focusUI .fo-layer { padding: 8px 10px; cursor: default; border-color: var(--c); }
-.fo-layer .mx-vol { margin: 6px 0 0; }
-.fo-layer .mx-vol input { height: 40px; }
-.fo-badge { min-width: 38px; padding: 6px 0; text-align: center; border-radius: 6px; background: var(--c); color: var(--on); }
-.fo-tone { flex: 1; min-width: 0; font-weight: 800; line-height: 1.15; }
-.fo-layer.mx-silent .fo-tone { opacity: .55; }
-#focusUI [data-mute] { min-width: 72px; }
-#focusUI [data-mute].on { background: var(--warn); border-color: var(--warn); color: var(--card-bg); }
-.fo-step span { flex: 1; font-weight: 600; }
-.fo-step b { width: 32px; text-align: center; font-size: 16px; }
-.fo-step button { min-width: 44px; }
-#focusUI #foPanic { flex: 1; color: var(--danger); border-color: var(--danger); }
-#foMidi { flex: 1.6; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
-#focusUI #foMidi { font-size: 13px; }
 @media (min-width: 1000px) and (min-height: 501px) {
     body.fo-songs:has(.fullscreen-song) { --fo-l: 280px; }
-    body.fo-mix:has(.fullscreen-song) { --fo-r: 320px; }
 }
 @media (max-width: 999px), (max-height: 500px) { .fo-panel { width: min(340px, 88vw) !important; box-shadow: 0 0 40px rgba(0, 0, 0, .6); } }
 @media (max-width: 768px) and (min-height: 501px) {
@@ -1454,7 +1437,6 @@ body:has(.fullscreen-song) { --fo-t: 60px; --fo-b: 60px; --fo-l: 0px; --fo-r: 0p
     .fo-nav { inset: auto 8px 8px auto; height: auto; padding: 0; gap: 6px; border: 0; background: none; }
     .fo-nav button { flex: none; min-height: 44px !important; }
     .fo-nav button span { display: none; }
-    body.fo-mix .fo-nav { right: calc(min(340px, 88vw) + 8px); }
     .fullscreen-song { padding: 10px 14px 60px !important; }
 }
 
