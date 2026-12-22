@@ -1159,7 +1159,7 @@ label.btn { display: inline-flex; align-items: center; }
 .step-val, #gTrnVal, #bpmVal { font-family: var(--main-font); font-size: 16px; letter-spacing: 0; }
 .btn-primary, .btn-accent, .btn.active-tab, .sus-btn.sus-on { background: var(--accent); border-color: var(--accent); color: var(--on-accent) !important; box-shadow: none; }
 .btn-primary:hover, .btn-accent:hover, .btn.active-tab:hover, .sus-btn.sus-on:hover { background: var(--accent); color: var(--on-accent); filter: brightness(1.08); }
-.btn-danger { color: var(--danger); border-color: var(--danger); }
+.btn-danger, .mx button.btn-danger { color: var(--danger); border-color: var(--danger); }
 .btn-mute.muted { background: var(--danger) !important; color: var(--on-accent) !important; }
 .preset-actions .del-btn:hover { background: var(--input-bg); }
 
@@ -1315,7 +1315,7 @@ select.search-input { font-size: 14px; font-weight: 600; }
     #view-mixer .sub-header * { flex-shrink: 0; white-space: nowrap; }
     #view-mixer .global-bar { order: 1; padding: 0 4px 0 8px; gap: 4px; }
     #view-mixer .sub-header .btn, #view-mixer #offlineState, #appVersionBadge { order: 3; }
-    #view-mixer #btnPanic { order: 0; }
+    #view-mixer #btnSilence { order: 0; }
     #view-mixer #btnConnectMidi { order: 0; min-width: 44px; min-height: 44px; padding: 0; justify-content: center; }
     #view-mixer #statusText { display: none; } /* the dot tells: green connected, red not */
     #mxLayers { grid-column: 1; grid-row: 1 / 3; grid-template-columns: minmax(0, 1fr); gap: 6px; align-content: start; overflow: auto; font-size: 13px; }

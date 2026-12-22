@@ -507,8 +507,8 @@ function initApp() {
     document.getElementById("connectBtn")?.addEventListener("click", handleConnectClick);
     document.getElementById("btnConnectMidi")?.addEventListener("click", handleConnectClick);
 
-    // MIDI Panic Button
-    document.getElementById("btnPanic")?.addEventListener("click", () => {
+    // Silence all hanging notes (MIDI All Sound Off / All Notes Off / Damper Off)
+    const silenceAll = () => {
         ['U1', 'U2', 'L'].forEach(part => {
             const ch = CHANNEL[part];
             if (midiOutput) {
@@ -519,7 +519,9 @@ function initApp() {
         });
         Virtual.releaseAll();
         window.pcSynth?.stopAll();
-    });
+    };
+    window.silenceAll = silenceAll;
+    document.getElementById("btnSilence")?.addEventListener("click", silenceAll);
 
     // EQ Reset Button
     document.getElementById('btnResetEQ')?.addEventListener('click', () => resetEQ());

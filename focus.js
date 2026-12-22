@@ -27,6 +27,7 @@ const Focus = (() => {
                 <button type="button" id="foLarger" aria-label="Larger text">A+</button>
                 <button type="button" id="_fs-yt" title="Play or pause the YouTube video">YT Play</button>
             </div>
+            <button type="button" id="foSilence" class="btn-danger" title="Silence (All Sound Off / Stop Hanging Notes)">Silence</button>
             <button type="button" id="foMix" title="Open the Mixer (its Focus button comes back here)">Mixer</button>
         </div>
         <aside class="fo-panel" id="foPanelSongs" aria-label="Songs of the event">
@@ -42,6 +43,7 @@ const Focus = (() => {
         const on = (id, fn) => $(id).addEventListener('click', fn);
         on('foExit', close);
         on('foSongs', () => toggle());
+        on('foSilence', () => window.silenceAll?.());
         on('foMix', () => { close(); document.querySelector('.nav-tab[data-target="view-mixer"]').click(); window.scrollTo(0, 0); });
         on('foTrnDown', () => RepertorioApp._shiftTranspose(-1));
         on('foTrnUp', () => RepertorioApp._shiftTranspose(1));
