@@ -656,6 +656,7 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
   - **Hecho (v374), JC: "Intercambiar capas":** botón ⇄ en cada tarjeta (U1 ⇄ U2, U2 ⇄ L, L ⇄ U1). Cada tono lleva su EQ; Mute y Solo se quedan en la capa; el volumen puesto a mano vuelve al automático, como en cualquier cambio de tono. El segundo tono sale 0,4 s después para no saturar el Casio. Falta probarlo con el Casio real.
   - **Siguiente propuesto:** tarjetas de capa más bajas. JC no ha dicho qué más mejorar del Mixer.
   - Propuestas del mockup: el botón EQ de una capa abre su EQ; una marca muestra el valor propio del tono y cada control tiene "Reset to N"; no cambia ningún mensaje MIDI. Transpose, Octave, Panic, Focus y el estado MIDI quedan como están (el mockup no dibuja los tres últimos).
+- **App instalable, JC 22 dic: "podemos hacer eso para que la página funcione como una pseudo apk?"** → v375: `manifest.webmanifest` + iconos; en la tableta, Chrome → menú → "Instalar aplicación". Sin service worker a propósito: siempre carga la versión publicada y **necesita internet**. **Falta:** instalarla en la tableta de JC y ver que el Casio conecta. **Por decidir (JC):** que abra sin internet (guardar la app, y aparte el sonido interno de 32 MB y las canciones).
 - [ ] 3. Modo en vivo en tableta: escenas, capas y teclas grandes a pantalla completa.
 - [ ] 4. Library: letra y acordes cómodos en tableta.
 - [ ] 5. Presets separados de los ajustes técnicos.
