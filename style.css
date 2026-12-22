@@ -563,6 +563,8 @@ header h1 {
 .mx-layer.mx-silent .mx-title, .mx-layer.mx-silent .mx-vol { opacity: .55; }
 .mx-head { display: flex; align-items: center; gap: 10px; }
 .mx .mx-badge { min-width: 52px; font-weight: 800; }
+.mx .mx-swap { flex: none; display: flex; align-items: center; gap: 4px; padding: 0 10px; }
+.mx .mx-swap:disabled { opacity: .5; }
 .mx-title { flex: 1; min-width: 0; }
 .mx-tone { font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
 .mx-cat { font-size: 13px; color: var(--text-muted); }

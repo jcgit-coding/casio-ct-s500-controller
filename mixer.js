@@ -15,7 +15,7 @@ const Mixer = (() => {
 
     let tones = [], byId = new Map(), ready = false, queued = false;
     let favs = load('casioToneFavs', []), recent = load('casioToneRecent', []);
-    let cat = 'PIANO', filter = '', query = '', quick = '', tab = 'tones', more = false;
+    let cat = 'PIANO', filter = '', query = '', quick = '', tab = 'tones', more = false, swapping = false;
     // Mute / solo are live state: never saved, never written to eqState (the real volume is kept there).
     const muted = { U1: false, U2: false, L: false };
     let solo = '';
@@ -68,6 +68,23 @@ const Mixer = (() => {
         assign(part, tones[i].id);
     }
 
+    // Each card swaps with the next one, so the three buttons cover every pair.
+    const swapWith = part => PARTS[(PARTS.indexOf(part) + 1) % PARTS.length];
+    // Two layers trade tones; each tone brings its own EQ, mute and solo stay on the layer.
+    function swap(a) {
+        const b = swapWith(a), idA = currentTone[a]?.id, idB = currentTone[b]?.id;
+        if (swapping || !idA || !idB || idA === idB) return;
+        const put = (part, id) => { const chosen = activePart; assign(part, id, true); switchEQ(chosen); };
+        swapping = true;
+        put(a, idB);
+        // Second tone a moment later: two tone changes at once overflow the Casio's MIDI buffer.
+        setTimeout(() => {
+            swapping = false;
+            if (currentTone[b]?.id === idB) put(b, idA); // unless another tone was chosen meanwhile
+            refresh();
+        }, 400);
+    }
+
     function visible() {
         const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
         if (words.length) return tones.filter(t => words.every(w => t.text.includes(w)));
@@ -115,6 +132,7 @@ const Mixer = (() => {
             const r = card.querySelector('input'); if (Number(r.value) !== v) r.value = v;
             r.style.setProperty('--p', (v / 1.27) + '%');
             card.querySelector('.mx-val').textContent = v;
+            card.querySelector('[data-act="swap"]').disabled = swapping || !t || t.id === currentTone[swapWith(p)]?.id;
             [['mute', muted[p]], ['solo', solo === p], ['eq', eq && on]].forEach(([a, s]) => { const b = card.querySelector(`[data-act="${a}"]`); b.classList.toggle('on', s); b.setAttribute('aria-pressed', s); });
             card.classList.toggle('mx-silent', silenced(p));
         });
@@ -148,7 +166,7 @@ const Mixer = (() => {
         tones.forEach(t => counts.set(t.category, (counts.get(t.category) || 0) + 1));
         $('mxLayers').innerHTML = PARTS.map(p => `<div class="mx-layer mx-${p}" id="card-${p}" data-part="${p}">
             <div class="mx-head"><button type="button" class="mx-badge" data-act="arm" aria-label="Choose tones for ${p}">${p}</button>
-            <div class="mx-title"><div class="mx-tone"></div><div class="mx-cat"></div></div></div>
+            <div class="mx-title"><div class="mx-tone"></div><div class="mx-cat"></div></div><button type="button" class="mx-swap" data-act="swap" title="Swap the tones of ${p} and ${swapWith(p)}" aria-label="Swap the tones of ${p} and ${swapWith(p)}"><span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span>${swapWith(p)}</button></div>
             <div class="mx-ctl"><label class="mx-vol">Vol <input type="range" id="mxVol-${p}" min="0" max="127" aria-label="${p} volume"><b class="mx-val"></b></label>
             <div class="mx-btns"><button type="button" data-act="prev" aria-label="Previous tone on ${p}"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button><button type="button" data-act="next" aria-label="Next tone on ${p}"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button><button type="button" data-act="mute">Mute</button><button type="button" data-act="solo">Solo</button><button type="button" data-act="eq">EQ</button></div></div>
         </div>`).join('');
@@ -163,6 +181,7 @@ const Mixer = (() => {
             const act = e.target.closest('[data-act]')?.dataset.act || 'arm';
             if (act === 'prev') step(p, -1);
             else if (act === 'next') step(p, 1);
+            else if (act === 'swap') swap(p);
             else if (act === 'mute') { muted[p] = !muted[p]; sendVolumes(); refresh(); }
             else if (act === 'solo') { solo = solo === p ? '' : p; sendVolumes(); refresh(); }
             else {
