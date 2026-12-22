@@ -563,8 +563,9 @@ header h1 {
 .mx-layer.mx-silent .mx-title, .mx-layer.mx-silent .mx-vol { opacity: .55; }
 .mx-head { display: flex; align-items: center; gap: 10px; }
 .mx .mx-badge { min-width: 52px; font-weight: 800; }
-.mx .mx-swap { flex: none; display: flex; align-items: center; gap: 4px; padding: 0 10px; }
-.mx .mx-swap:disabled { opacity: .5; }
+.mx-move { flex: none; display: flex; gap: 4px; }
+.mx .mx-move button { min-width: 44px; padding: 0 6px; font-weight: 800; }
+.mx .mx-move button:disabled { opacity: .5; }
 .mx-title { flex: 1; min-width: 0; }
 .mx-tone { font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
 .mx-cat { font-size: 13px; color: var(--text-muted); }
@@ -582,7 +583,6 @@ header h1 {
 .mx-bar input { flex: 1 1 220px; min-width: 0; height: 44px; padding: 0 14px; font: inherit; font-size: 16px; color: var(--text); background: var(--input-bg); border: 1px solid var(--text-muted); border-radius: 8px; }
 .mx-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
 .mx button:disabled { cursor: not-allowed; }
-.mx .mx-as:disabled:not(.on) { opacity: .3; }
 .mx-used:empty { display: none; }
 .mx [hidden] { display: none !important; }
 .mx-tabs { display: flex; gap: 4px; padding: 4px; background: var(--input-bg); border: 1px solid var(--mx-line); border-radius: 10px; }

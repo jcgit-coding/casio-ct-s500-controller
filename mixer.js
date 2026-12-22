@@ -60,7 +60,7 @@ const Mixer = (() => {
         store('casioToneRecent', recent);
         if (filter === 'rec') renderList(); else refresh();
     }
-    // A tone can be on one layer only (list, name and arrows). Presets and scenes load as saved.
+    // A tone is on one layer at a time: picking it for another layer swaps both layers. Presets and scenes load as saved.
     const usedBy = (id, part) => PARTS.find(p => p !== part && currentTone[p]?.id === id);
     function step(part, dir) {
         let i = tones.findIndex(t => t.id === currentTone[part]?.id);
@@ -68,11 +68,9 @@ const Mixer = (() => {
         assign(part, tones[i].id);
     }
 
-    // Each card swaps with the next one, so the three buttons cover every pair.
-    const swapWith = part => PARTS[(PARTS.indexOf(part) + 1) % PARTS.length];
-    // Two layers trade tones; each tone brings its own EQ, mute and solo stay on the layer.
-    function swap(a) {
-        const b = swapWith(a), idA = currentTone[a]?.id, idB = currentTone[b]?.id;
+    // Two layers trade tones (a changes first); each tone brings its own EQ, mute and solo stay on the layer.
+    function swap(a, b) {
+        const idA = currentTone[a]?.id, idB = currentTone[b]?.id;
         if (swapping || !idA || !idB || idA === idB) return;
         const put = (part, id) => { const chosen = activePart; assign(part, id, true); switchEQ(chosen); };
         swapping = true;
@@ -83,6 +81,14 @@ const Mixer = (() => {
             if (currentTone[b]?.id === idB) put(b, idA); // unless another tone was chosen meanwhile
             refresh();
         }, 400);
+    }
+
+    // Load a tone from the list. Already on another layer: it moves here and that layer takes ours.
+    function pick(part, id) {
+        const from = currentTone[part]?.id !== id && usedBy(id, part);
+        if (!from) return assign(part, id);
+        switchEQ(part);
+        swap(part, from);
     }
 
     function visible() {
@@ -125,14 +131,12 @@ const Mixer = (() => {
         PARTS.forEach(p => {
             const card = $('card-' + p), t = currentTone[p], on = activePart === p, v = volume(p);
             card.classList.toggle('mx-armed', on);
-            const badge = card.querySelector('.mx-badge');
-            badge.classList.toggle('on', on); badge.setAttribute('aria-pressed', on);
             card.querySelector('.mx-tone').textContent = t ? t.text : '—';
             card.querySelector('.mx-cat').textContent = byId.get(t?.id)?.category || '';
             const r = card.querySelector('input'); if (Number(r.value) !== v) r.value = v;
             r.style.setProperty('--p', (v / 1.27) + '%');
             card.querySelector('.mx-val').textContent = v;
-            card.querySelector('[data-act="swap"]').disabled = swapping || !t || t.id === currentTone[swapWith(p)]?.id;
+            card.querySelectorAll('[data-to]').forEach(b => { b.disabled = b.dataset.to !== p && (swapping || !t || t.id === currentTone[b.dataset.to]?.id); });
             [['mute', muted[p]], ['solo', solo === p], ['eq', eq && on]].forEach(([a, s]) => { const b = card.querySelector(`[data-act="${a}"]`); b.classList.toggle('on', s); b.setAttribute('aria-pressed', s); });
             card.classList.toggle('mx-silent', silenced(p));
         });
@@ -141,9 +145,8 @@ const Mixer = (() => {
         $('mxList').querySelectorAll('.mx-row').forEach(row => {
             const id = Number(row.dataset.id), f = favs.includes(id), s = row.querySelector('.mx-star');
             s.classList.toggle('on', f); s.setAttribute('aria-pressed', f);
-            row.querySelectorAll('.mx-as').forEach(b => { const on = currentTone[b.dataset.part]?.id === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.disabled = !!usedBy(id, b.dataset.part); });
+            row.querySelectorAll('.mx-as').forEach(b => { const on = currentTone[b.dataset.part]?.id === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             const used = PARTS.filter(p => currentTone[p]?.id === id);
-            row.querySelector('.mx-name').disabled = !!usedBy(id, activePart);
             row.querySelector('.mx-used').textContent = used.length ? 'In use on ' + used.join(', ') : '';
         });
         const q = !!query.trim();
@@ -165,8 +168,8 @@ const Mixer = (() => {
         const counts = new Map();
         tones.forEach(t => counts.set(t.category, (counts.get(t.category) || 0) + 1));
         $('mxLayers').innerHTML = PARTS.map(p => `<div class="mx-layer mx-${p}" id="card-${p}" data-part="${p}">
-            <div class="mx-head"><button type="button" class="mx-badge" data-act="arm" aria-label="Choose tones for ${p}">${p}</button>
-            <div class="mx-title"><div class="mx-tone"></div><div class="mx-cat"></div></div><button type="button" class="mx-swap" data-act="swap" title="Swap the tones of ${p} and ${swapWith(p)}" aria-label="Swap the tones of ${p} and ${swapWith(p)}"><span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span>${swapWith(p)}</button></div>
+            <div class="mx-head"><div class="mx-move" role="group" aria-label="Layer of this tone">${PARTS.map(x => x === p ? `<button type="button" class="on" data-act="arm" data-to="${x}" aria-label="On ${x}. Choose tones for ${x}">${x}</button>` : `<button type="button" data-act="swap" data-to="${x}" title="Move this tone to ${x} (swaps ${p} and ${x})" aria-label="Move this tone to ${x}">${x}</button>`).join('')}</div>
+            <div class="mx-title"><div class="mx-tone"></div><div class="mx-cat"></div></div></div>
             <div class="mx-ctl"><label class="mx-vol">Vol <input type="range" id="mxVol-${p}" min="0" max="127" aria-label="${p} volume"><b class="mx-val"></b></label>
             <div class="mx-btns"><button type="button" data-act="prev" aria-label="Previous tone on ${p}"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button><button type="button" data-act="next" aria-label="Next tone on ${p}"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button><button type="button" data-act="mute">Mute</button><button type="button" data-act="solo">Solo</button><button type="button" data-act="eq">EQ</button></div></div>
         </div>`).join('');
@@ -181,7 +184,7 @@ const Mixer = (() => {
             const act = e.target.closest('[data-act]')?.dataset.act || 'arm';
             if (act === 'prev') step(p, -1);
             else if (act === 'next') step(p, 1);
-            else if (act === 'swap') swap(p);
+            else if (act === 'swap') swap(p, e.target.closest('[data-to]').dataset.to);
             else if (act === 'mute') { muted[p] = !muted[p]; sendVolumes(); refresh(); }
             else if (act === 'solo') { solo = solo === p ? '' : p; sendVolumes(); refresh(); }
             else {
@@ -202,7 +205,7 @@ const Mixer = (() => {
                 favs = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id];
                 store('casioToneFavs', favs);
                 if (filter === 'fav' && !query.trim()) renderList(); else refresh();
-            } else assign(b.dataset.part || activePart, id);
+            } else pick(b.dataset.part || activePart, id);
         });
         $('mxTabTones').addEventListener('click', () => showTab('tones'));
         $('mxTabEq').addEventListener('click', () => showTab('eq'));
