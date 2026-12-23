@@ -1226,7 +1226,14 @@ async function sf2Init(source, name) {
             pre.gain.value = 1 / RANGE;
             shaper.curve = curve;
             pre.connect(shaper).connect(spessaCtx.destination);
-            spessaCtx._limiter = pre;
+            // v404: about 12 dB louder, to match the Casio through its AUDIO IN (it has no volume of its own there).
+            // The compressor holds the loud chords, so they get dense but not distorted. It raises the level by
+            // itself (about 1.5 times), so the gain before it is lower than the total.
+            const boost = spessaCtx.createGain(), comp = spessaCtx.createDynamicsCompressor();
+            boost.gain.value = 2.8;
+            comp.threshold.value = -9; comp.knee.value = 6; comp.ratio.value = 20; comp.attack.value = 0.002; comp.release.value = 0.15;
+            boost.connect(comp).connect(pre);
+            spessaCtx._limiter = boost;
         }
         masterGain.connect(spessaCtx._limiter);
 

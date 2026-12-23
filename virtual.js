@@ -324,9 +324,9 @@ const Virtual = (() => {
         else if (cmd === 0xE0) channels(p).forEach(c => window.pcSynth?.bend(c, a | b << 7));
         else if (cmd === 0xB0 && PLAYED.has(a)) cc(p, a, b);
     }
-    // What the browser says its own output takes; the cable adds almost nothing.
+    // What the browser says its own output takes, plus the 6 ms of the compressor; the cable adds almost nothing.
     function showEngine() {
-        const c = window.pcSynth?._ctx, ms = c ? Math.round(((c.baseLatency || 0) + (c.outputLatency || 0)) * 1000) : 0;
+        const c = window.pcSynth?._ctx, ms = c ? Math.round(((c.baseLatency || 0) + (c.outputLatency || 0) + 0.006) * 1000) : 0;
         $('vkDelay').textContent = !ms ? 'Play a Virtual sound to see the delay of this device.' : `Delay of this device: about ${ms} ms. ` + (ms <= 20 ? 'Good for any sound.' : 'Best for pads and strings; keep the piano on the Casio.');
     }
 
