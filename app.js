@@ -5,9 +5,6 @@ let midiAccess  = null;
 let midiInput   = null;
 let midiOutput  = null;
 
-// Active notes of Virtual's sound (pcSynth). Sustain pedal (CC64) is handled natively by SpessaSynth per channel.
-const pcActiveNotes = {};     // "ch:note" -> { ch, shiftedNote }
-let pcSynthEnabled = false;  // the real keyboard also sounds on Virtual (off by default)
 
 // The app has NO sustain control: sustain is handled directly by the player (pedal / Casio panel).
 // The app NEVER sends CC72 (Release Time) to the keyboard: the Casio's own sustain is implemented
@@ -22,65 +19,6 @@ const SUSTAIN_TAPS = [100, 200, 350, 550, 850, 1300];
 // CC1=Modulation, CC5=Portamento Time, CC65=Portamento SW, CC66=Sostenuto, CC67=Soft Pedal
 // (Sostenuto/Soft stay in the app: the player only owns a sustain pedal, CC64.)
 const PERFORMANCE_CCS = new Set([1, 5, 65, 66, 67]);
-
-function pcNoteOff(ch, note) {
-    const info = pcActiveNotes[ch + ':' + note];
-    if (!info) return;
-    delete pcActiveNotes[ch + ':' + note];
-    window.pcSynth.noteOff(info.ch, info.shiftedNote);
-}
-
-// 128 GM instruments organised by category for the instrument picker
-const GM_INSTRUMENTS = [
-    { name: 'Piano', programs: [
-        [0,'Grand Piano'],[1,'Bright Piano'],[2,'Electric Grand'],[3,'Honky-tonk'],
-        [4,'Electric Piano 1'],[5,'Electric Piano 2'],[6,'Harpsichord'],[7,'Clavinet'] ]},
-    { name: 'Chrom. Percussion', programs: [
-        [8,'Celesta'],[9,'Glockenspiel'],[10,'Music Box'],[11,'Vibraphone'],
-        [12,'Marimba'],[13,'Xylophone'],[14,'Campanas'],[15,'Dulcimer'] ]},
-    { name: 'Organ', programs: [
-        [16,'Organ Drawbar'],[17,'Organ Percusivo'],[18,'Rock Organ'],[19,'Organ Iglesia'],
-        [20,'Reed Organ'],[21,'Accordion'],[22,'Harmonica'],[23,'Tango Accordion'] ]},
-    { name: 'Guitarra', programs: [
-        [24,'Guitarra Nylon'],[25,'Guitarra Steel'],[26,'Jazz Guitar'],[27,'Clean Guitar'],
-        [28,'Muted Guitar'],[29,'Overdriven'],[30,'Distortion'],[31,'Guitar Harmonics'] ]},
-    { name: 'Bajo', programs: [
-        [32,'Acoustic Bass'],[33,'Elec. Bass Finger'],[34,'Elec. Bass Pick'],[35,'Fretless Bass'],
-        [36,'Slap Bass 1'],[37,'Slap Bass 2'],[38,'Synth Bass 1'],[39,'Synth Bass 2'] ]},
-    { name: 'Cuerdas', programs: [
-        [40,'Violin'],[41,'Viola'],[42,'Cello'],[43,'Contrabajo'],
-        [44,'Tremolo Strings'],[45,'Pizzicato Strings'],[46,'Arpa'],[47,'Timbal'] ]},
-    { name: 'Ensemble', programs: [
-        [48,'String Ensemble 1'],[49,'String Ensemble 2'],[50,'Synth Strings 1'],[51,'Synth Strings 2'],
-        [52,'Choir Aahs'],[53,'Voice Oohs'],[54,'Synth Voice'],[55,'Orchestra Hit'] ]},
-    { name: 'Metales', programs: [
-        [56,'Trompeta'],[57,'Trombone'],[58,'Tuba'],[59,'Muted Trumpet'],
-        [60,'French Horn'],[61,'Brass Section'],[62,'Synth Brass 1'],[63,'Synth Brass 2'] ]},
-    { name: 'Reed', programs: [
-        [64,'Soprano Sax'],[65,'Alto Sax'],[66,'Tenor Sax'],[67,'Baritone Sax'],
-        [68,'Oboe'],[69,'English Horn'],[70,'Fagot'],[71,'Clarinete'] ]},
-    { name: 'Viento', programs: [
-        [72,'Piccolo'],[73,'Flauta'],[74,'Recorder'],[75,'Pan Flute'],
-        [76,'Blown Bottle'],[77,'Shakuhachi'],[78,'Whistle'],[79,'Ocarina'] ]},
-    { name: 'Synth Lead', programs: [
-        [80,'Lead Square'],[81,'Lead Sawtooth'],[82,'Lead Calliope'],[83,'Lead Chiff'],
-        [84,'Lead Charang'],[85,'Lead Voice'],[86,'Lead Fifths'],[87,'Lead Bass+Lead'] ]},
-    { name: 'Synth Pad', programs: [
-        [88,'Pad New Age'],[89,'Pad Warm'],[90,'Pad Polysynth'],[91,'Pad Choir'],
-        [92,'Pad Bowed'],[93,'Pad Metallic'],[94,'Pad Halo'],[95,'Pad Sweep'] ]},
-    { name: 'Synth FX', programs: [
-        [96,'FX Rain'],[97,'FX Soundtrack'],[98,'FX Crystal'],[99,'FX Atmosphere'],
-        [100,'FX Brightness'],[101,'FX Goblins'],[102,'FX Echoes'],[103,'FX Sci-fi'] ]},
-    { name: 'Ethnic', programs: [
-        [104,'Sitar'],[105,'Banjo'],[106,'Shamisen'],[107,'Koto'],
-        [108,'Kalimba'],[109,'Bag Pipe'],[110,'Fiddle'],[111,'Shanai'] ]},
-    { name: 'Percusivo', programs: [
-        [112,'Tinkle Bell'],[113,'Agogo'],[114,'Steel Drums'],[115,'Woodblock'],
-        [116,'Taiko'],[117,'Melodic Tom'],[118,'Synth Drum'],[119,'Rev. Cymbal'] ]},
-    { name: 'Efectos', programs: [
-        [120,'Guitar Noise'],[121,'Breath Noise'],[122,'Seashore'],[123,'Bird Tweet'],
-        [124,'Telephone'],[125,'Helicopter'],[126,'Applause'],[127,'Gunshot'] ]},
-];
 
 // Global pitch (OCTAVE + TRANSPOSE) lives in pitch.js -- single owner.
 // See Pitch.get() / Pitch.setOctave() / Pitch.setTranspose() / Pitch.reassert().
@@ -358,28 +296,7 @@ function onMIDIMessage(e) {
     if (window.SusTest) SusTest.incoming(e.data);
     if (status >= 0x80 && status <= 0x9F) Virtual.external(status & 0x0F, d1, status >= 0x90 && d2 > 0);
 
-    if (pcSynthEnabled && window.sf2Ready && window.pcSynth) {
-        const cmd    = status & 0xF0;
-        const noteCh = status & 0x0F;
-        if (cmd === 0x90) {
-            if (Virtual.extra) { Virtual.casioNote(noteCh, d1, d2); if (!d2) pcNoteOff(noteCh, d1); }
-            else if (d2 > 0) {
-                const shift = globalTranspose + globalOctave * 12;
-                const shiftedNote = Math.max(0, Math.min(127, d1 + shift));
-                pcActiveNotes[noteCh + ':' + d1] = { ch: noteCh, shiftedNote: shiftedNote };
-                if (window.pcSynth.synth?.ctx?.state === 'suspended') window.pcSynth.synth.ctx.resume();
-                window.pcSynth.noteOn(noteCh, shiftedNote, d2);
-            } else {
-                pcNoteOff(noteCh, d1);
-            }
-        } else if (cmd === 0x80) {
-            Virtual.casioNote(noteCh, d1, 0);
-            pcNoteOff(noteCh, d1);
-        } else if (cmd === 0xB0 && d1 === 64) {
-            Object.values(CHANNEL).forEach(ch => window.pcSynth.applyCC(64, d2, ch));
-            Virtual.casioPedal(d2);
-        }
-    }
+    Virtual.fromCasio(e.data);
 
     if (status >= 0xB0 && status <= 0xBF) {
         const ch   = status & 0x0F;
@@ -393,8 +310,9 @@ function onMIDIMessage(e) {
         // (MIDI Implementation 7.23): put OCTAVE/TRANSPOSE back. Ignore it for 600 ms after our own
         // send so a possible echo can never start a loop.
         if ((d1 === 100 || d1 === 101) && Date.now() - (Pitch.status().last?.at || 0) > 600) Pitch.reassert('casio-rpn', 300);
+        if (d1 === 7 && Virtual.owns(part)) { if (d2) { midiOutput?.send([0xB0 | ch, 7, 0]); Mixer.setVolume(part, d2); } return; } // the Casio stays at 0 on that layer
         if (d1 === 7 && !Mixer.externalVolume(part, d2)) return;
-        if (d1 === 7 && window.pcSynth?.applyCC) window.pcSynth.applyCC(7, d2, ch);
+        if (d1 === 7) Virtual.cc(part, 7, d2);
         if (d1 === 0) { pendingBank[part] = d2; }
         if (d1 === 32) { pendingLSB[part] = d2; }
         if (d1 === 64) { ['U1','U2','L'].forEach(p => { physCC64[p] = d2; }); }
@@ -521,7 +439,7 @@ function initApp() {
             }
         });
         Virtual.releaseAll();
-        Virtual.casioStop();
+        Virtual.dropHeld();
         window.pcSynth?.stopAll();
     };
     window.silenceAll = silenceAll;
@@ -618,10 +536,10 @@ function initApp() {
                 if (t) changeTone(part, t.bank, t.lsb, t.program);
             });
             setTimeout(() => {
-                if (!eqBypass) ['U1', 'U2', 'L'].forEach(part => {
-                    if (activeCategories[part]) applySmartProfile(part, activeCategories[part]);
+                ['U1', 'U2', 'L'].forEach(part => {
+                    if (activeCategories[part] && (!eqBypass || Virtual.owns(part))) applySmartProfile(part, activeCategories[part]);
                 });
-                else applyMixHierarchy(); // BYPASS = every volume at 100 (hand-made volumes are kept)
+                if (eqBypass) applyMixHierarchy(); // BYPASS = every volume at 100 (hand-made volumes are kept)
                 switchEQ(activePart);
                 Pitch.afterProgramChange('bypass');
             }, 700);
@@ -707,6 +625,8 @@ function initToneSearch() {
             });
         });
     });
+
+    allTones.push(...Virtual.tones);
 
     ['U1','U2','L'].forEach(part => {
         const searchEl = document.getElementById('search-' + part);
@@ -814,6 +734,7 @@ function selectToneInList(part, match, keepFilter = false) {
     if (opt.parentElement && opt.parentElement.tagName === 'OPTGROUP') {
         activeCategories[part] = opt.parentElement.label;
     }
+    Virtual.toneChanged(part);
     Mixer.refresh();
     return opt;
 }
@@ -1155,19 +1076,21 @@ function sendCC(part, cc, value) {
     // for its sustain and cut it on every profile / environment / tone change. It is therefore
     // never sent to the keyboard (guard kept in case a future caller adds one); only Virtual gets it.
     if (cc === 72) {
-        if (window.pcSynth?.applyCC) window.pcSynth.applyCC(cc, value, ch);
+        Virtual.cc(part, cc, value);
         return;
     }
 
 
     if (cc === 7) value = Mixer.gate(part, value); // mute / solo
-    if (midiOutput) midiOutput.send([0xB0 | ch, cc, value]);
-    // Mirror CCs a Virtual en el canal de ese part
-    if (window.pcSynth?.applyCC) window.pcSynth.applyCC(cc, value, ch);
+    // A layer with a Virtual sound: every control goes to Virtual and the Casio stays silent on it.
+    const mine = Virtual.owns(part);
+    if (midiOutput && (!mine || cc === 7)) midiOutput.send([0xB0 | ch, cc, mine ? 0 : value]);
+    Virtual.cc(part, cc, value);
 }
 
 function changeTone(part, msb, lsb, pc) {
-    if (!midiOutput) return;
+    Virtual.toneChanged(part);
+    if (!midiOutput || Virtual.owns(part)) return;
     const ch = CHANNEL[part];
     midiOutput.send([0xB0 | ch, 0x00, msb]);
     midiOutput.send([0xB0 | ch, 0x20, lsb || 0]);
@@ -1194,7 +1117,7 @@ function pushAllToKeyboard(skipTones = false) {
         ['U1','U2','L'].forEach(part => {
             EQ_CONTROLS.forEach(ctrl => {
                 if (PERFORMANCE_CCS.has(ctrl.cc)) return; // live-state -- never force on reconnect
-                if (eqBypass && PROFILE_CCS.has(ctrl.cc)) return; // BYPASS = the Casio's own recommended values
+                if (eqBypass && PROFILE_CCS.has(ctrl.cc) && !Virtual.owns(part)) return; // BYPASS = the Casio's own recommended values
                 sendCC(part, ctrl.cc, eqState[part][ctrl.cc] !== undefined ? eqState[part][ctrl.cc] : ctrl.def);
             });
             sendCC(part, 10, 64); // PAN is not an app control: always centred on connect
@@ -1288,7 +1211,7 @@ async function sf2Init(source, name) {
         await spessaSynth.soundBankManager.addSoundBank(sf2Buffer, 'main');
         await spessaSynth.isReady;
 
-        // Virtual's own volume; per-part volume is CC7 on each channel. The curve after it leaves normal levels alone and
+        // The volume of each layer is CC7 on its channels. The curve after it leaves normal levels alone and
         // rounds off what goes over the top (many loud notes at once), with no added delay.
         // Disconnect the previous gain node first to avoid parallel audio paths on SF2 reload.
         if (window.pcSynth?._master) { try { window.pcSynth._master.disconnect(); } catch(e) {} }
@@ -1322,24 +1245,15 @@ async function sf2Init(source, name) {
                 spessaSynth.programChange(channel, prog);
             },
             stopAll() { spessaSynth.stopAll(true); },
-            setVolume(v) { masterGain.gain.setTargetAtTime(v * v, spessaCtx.currentTime, 0.02); }, // squared: even steps to the ear
+            bend(channel, value) { spessaSynth.pitchWheel(channel, value); },
             applyCC(cc, val, channel) {
                 const ch = channel !== undefined ? channel : CHANNEL[activePart];
                 spessaSynth.controllerChange(ch, cc, val);
             }
         };
-        // Sync current mixer state (EQ + neutral release) to the freshly created synth
-        ['U1','U2','L'].forEach(part => {
-            EQ_CONTROLS.forEach(ctrl => {
-                const v = eqState[part][ctrl.cc];
-                const val = v !== undefined ? v : ctrl.def;
-                window.pcSynth.applyCC(ctrl.cc, ctrl.cc === 7 ? Mixer.gate(part, val) : val, CHANNEL[part]);
-            });
-        });
-        ['U1','U2','L'].forEach(part => window.pcSynth.programChange(CHANNEL[part], Virtual.program(part)));
         Virtual.engineReady();
         window.sf2Ready = true;
-        Virtual.refresh();
+        Mixer.refresh();
         if (statusEl) {
             statusEl.dataset.sf2loaded = '1';
             const sp = document.createElement('span'); sp.style.color = 'var(--l)';
@@ -1377,23 +1291,6 @@ document.getElementById('sf2-file')?.addEventListener('change', async e => {
     await sf2Init(file, file.name);
 });
 
-// Casio keys on Virtual, ON/OFF
-document.getElementById('pcSynthToggle')?.addEventListener('change', e => {
-    pcSynthEnabled = e.target.checked;
-    // Stop any currently sounding notes when toggling off
-    if (!pcSynthEnabled) Virtual.casioStop();
-    if (!pcSynthEnabled && window.pcSynth) {
-        for (const note in pcActiveNotes) {
-            const entry = pcActiveNotes[note];
-            const ch = entry?.ch ?? 0;
-            const n  = entry?.shiftedNote ?? 0;
-            try { window.pcSynth.noteOff(ch, n); } catch(e) {}
-        }
-        for (const k in pcActiveNotes) delete pcActiveNotes[k];
-        Object.values(CHANNEL).forEach(ch => { try { window.pcSynth.applyCC(64, 0, ch); } catch(e) {} });
-    }
-});
-
 // Mobile Web Audio API fix: AudioContext MUST be resumed via user gesture
 ['click', 'touchstart', 'touchend'].forEach(evt => {
     document.addEventListener(evt, () => {
@@ -1402,12 +1299,6 @@ document.getElementById('pcSynthToggle')?.addEventListener('change', e => {
         }
     }, { once: false, passive: true });
 });
-// Sync checkbox UI with pcSynthEnabled initial state (script runs after DOM)
-(function syncPcSynthUI() {
-    const pcToggle = document.getElementById('pcSynthToggle');
-    if (pcToggle) pcToggle.checked = pcSynthEnabled;
-})();
-
 // Start application (DOM ready check)
 if (document.readyState === 'loading') {
     document.addEventListener("DOMContentLoaded", initApp);

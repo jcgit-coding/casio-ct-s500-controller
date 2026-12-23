@@ -36,7 +36,7 @@ const Mixer = (() => {
         return true;
     }
 
-    // Hand-made volume from any slider (Mixer or Virtual).
+    // Hand-made volume from the slider.
     function setVolume(part, v) {
         if (v === volume(part)) return; // programmatic echo (Android)
         eqState[part][7] = v;
@@ -113,7 +113,7 @@ const Mixer = (() => {
         $('mxCount').textContent = rows.length + (rows.length === 1 ? ' tone' : ' tones');
         $('mxList').innerHTML = rows.map(t => `<div class="mx-row" data-id="${t.id}">
             <button type="button" class="mx-star" data-fav aria-label="Favorite: ${esc(t.name)}"><span class="material-symbols-outlined" aria-hidden="true">star</span></button>
-            <button type="button" class="mx-name" data-load><span class="mx-num">${t.id}</span> ${esc(t.name)}${showCat ? `<small>${esc(t.category)}</small>` : ''}<small class="mx-used"></small></button>
+            <button type="button" class="mx-name" data-load><span class="mx-num">${Virtual.isVirtual(t.id) ? 'V' : t.id}</span> ${esc(t.name)}${showCat ? `<small>${esc(t.category)}</small>` : ''}<small class="mx-used"></small></button>
             ${PARTS.map(p => `<button type="button" class="mx-as mx-${p}" data-part="${p}" aria-label="Load ${esc(t.name)} on ${p}">${p}</button>`).join('')}
         </div>`).join('') || `<p class="mx-empty">${empty}</p>`;
         if (top) $('mxList').scrollTop = 0;
@@ -135,7 +135,7 @@ const Mixer = (() => {
             const card = $('card-' + p), t = currentTone[p], on = activePart === p, v = volume(p);
             card.classList.toggle('mx-armed', on);
             card.querySelector('.mx-tone').textContent = t ? t.text : '—';
-            card.querySelector('.mx-cat').textContent = byId.get(t?.id)?.category || '';
+            card.querySelector('.mx-cat').textContent = !Virtual.owns(p) ? byId.get(t?.id)?.category || '' : window.sf2Ready ? 'VIRTUAL · on this device' : 'VIRTUAL · loading…';
             const r = card.querySelector('input'); if (Number(r.value) !== v) r.value = v;
             r.style.setProperty('--p', (v / 1.27) + '%');
             card.querySelector('.mx-val').textContent = v;
@@ -176,7 +176,7 @@ const Mixer = (() => {
             <div class="mx-ctl"><label class="mx-vol">Vol <input type="range" id="mxVol-${p}" min="0" max="127" aria-label="${p} volume"><b class="mx-val"></b></label>
             <div class="mx-btns"><button type="button" data-act="prev" aria-label="Previous tone on ${p}"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button><button type="button" data-act="next" aria-label="Next tone on ${p}"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button><button type="button" data-act="mute">Mute</button><button type="button" data-act="solo">Solo</button><button type="button" data-act="eq">EQ</button></div></div>
         </div>`).join('');
-        $('mxCats').innerHTML = [['', 'All', tones.length], ...[...counts].map(([c, n]) => [c, c, n])]
+        $('mxCats').innerHTML = [['', 'All', tones.length], ['VIRTUAL', 'VIRTUAL', counts.get('VIRTUAL')], ...[...counts].filter(([c]) => c !== 'VIRTUAL').map(([c, n]) => [c, c, n])]
             .map(([k, l, n]) => `<button type="button" data-cat="${esc(k)}"><span>${esc(l)}</span><span>${n}</span></button>`).join('');
 
         $('mxQuick').innerHTML = QUICK.map(([l, w]) => `<button type="button" data-q="${w || l.toLowerCase()}">${l}</button>`).join('');

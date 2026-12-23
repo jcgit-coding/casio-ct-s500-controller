@@ -983,8 +983,10 @@ const BYPASS_PROFILE = { 74: 64, 71: 64, 73: 64, 76: 64, 77: 64, 78: 64, 91: 40,
 // ======================================================================
 //  TONE + ENVIRONMENT PRESET RESOLVER
 // ======================================================================
+const VIRTUAL_ROOM = { Studio: 25, Live: 32, Hall: 60, Jazz: 36 };
 function getToneEnvPreset(tone, cat, env) {
     if (eqBypass) return { ...BYPASS_PROFILE };
+    if (Virtual.isVirtual(tone?.id)) return { ...BYPASS_PROFILE, 91: VIRTUAL_ROOM[env] ?? 25 }; // the profiles were made for the Casio's tones
     const name = (tone && (tone.name || tone.text) || '').toUpperCase().trim();
     const c = (cat || (tone && tone.category) || 'PIANO').toUpperCase().trim();
     const role = TONE_ROLE[name] || CAT_ROLE[c] || 'generic';
@@ -1002,9 +1004,6 @@ const MIX_PENALTY = { pad: 22, sustained: 12 };   // every other class = 0 (main
 // A part whose volume the user moved by hand is left alone until ITS OWN tone changes again.
 const volManual = { U1: false, U2: false, L: false };
 function syncMixerVolume(part, v) {
-    const s = document.getElementById('mctrl-vol-' + part), t = document.getElementById('mctrl-vol-' + part + '-val');
-    if (s) s.value = v;
-    if (t) t.innerText = v;
     Mixer.refresh();
 }
 function showVolume(part, v) {
@@ -1028,6 +1027,7 @@ const MIX_NAME_OVERRIDE = { 'EDM PAD': 22, 'SYNTH-VOICE PAD': 22, 'ORGAN PAD': 2
     'TANPURA 1': 12, 'TANPURA 2': 12 };                          // drone: it accompanies, never leads
 function partMixPenalty(part) {
     const tone = currentTone[part];
+    if (Virtual.isVirtual(tone?.id)) return MIX_PENALTY[Virtual.family(tone.id)] || 0;
     const name = (tone && (tone.name || tone.text) || '').toUpperCase().trim();
     const c = ((tone && tone.category) || activeCategories[part] || 'PIANO').toUpperCase().trim();
     const role = TONE_ROLE[name] || CAT_ROLE[c] || 'generic';
@@ -1115,7 +1115,7 @@ function applySmartProfile(part, category, onlyChanged) {
     EQ_CONTROLS.forEach(ctrl => {
         if (PERFORMANCE_CCS.has(ctrl.cc)) return;
         const val = eqState[part][ctrl.cc];
-        if (!(eqBypass && PROFILE_CCS.has(ctrl.cc)) && !(onlyChanged && _sentProfile[part][ctrl.cc] === val)) sendCC(part, ctrl.cc, val);
+        if (!(eqBypass && PROFILE_CCS.has(ctrl.cc) && !Virtual.owns(part)) && !(onlyChanged && _sentProfile[part][ctrl.cc] === val)) sendCC(part, ctrl.cc, val);
         _sentProfile[part][ctrl.cc] = val;
         if (activePart === part) {
             if (ctrl.type === 'switch') {

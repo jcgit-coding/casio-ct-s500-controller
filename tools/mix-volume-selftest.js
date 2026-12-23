@@ -9,7 +9,7 @@ window.mixVolumeSelfTest = (0, eval)(`(async () => {
     midiOutput = { send: m => cap.push([...m]), open: () => Promise.resolve() };
     const keyboard = { U1: null, U2: null, L: null };           // last CC7 actually sent, per part
     const drain = () => { cap.forEach(m => { if ((m[0] & 0xF0) === 0xB0 && m[1] === 7) parts.forEach(p => { if (CHANNEL[p] === (m[0] & 15)) keyboard[p] = m[2]; }); }); cap = []; };
-    const read = () => { drain(); return { state: parts.map(p => eqState[p][7]).join('/'), sent: parts.map(p => keyboard[p]).join('/'), mixer: parts.map(p => document.getElementById('mctrl-vol-' + p + '-val').innerText).join('/') }; };
+    const read = () => { drain(); return { state: parts.map(p => eqState[p][7]).join('/'), sent: parts.map(p => keyboard[p]).join('/'), mixer: parts.map(p => document.querySelector('#card-' + p + ' .mx-val').textContent).join('/') }; };
     const check = (name, want) => { const r = read(); results.push({ name, ok: r.state === want && r.sent === want && r.mixer === want, want, ...r }); };
     const tone = (p, name) => {
         const s = toneSearch[p].searchEl; s.value = ''; s.dispatchEvent(new Event('input'));

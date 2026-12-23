@@ -1,9 +1,63 @@
 // ======================================================================
 //  VIRTUAL VIEW (v370): 61-key keyboard with layers, split, touch velocity and chord display.
-//  Tones and volumes are the Mixer's (one single state). The key you press is sent as it is: the
-//  Casio applies OCTAVE/TRANSPOSE itself (RPN) and Virtual's own sound gets the same shift here.
+//  Tones, volumes and EQ are the Mixer's. Virtual is also a sound engine: its sounds are in the Mixer list (ids over
+//  1000) and any layer can use one; that layer then sounds on this device and stays silent on the Casio.
+//  The key you press is sent as it is: the Casio applies OCTAVE/TRANSPOSE itself (RPN) and Virtual's own sound gets
+//  the same shift here.
 //  Sustain here never sends CC64: note-offs are held back, so the player's pedal is not touched.
 // ======================================================================
+// 128 GM instruments organised by category for the instrument picker
+const GM_INSTRUMENTS = [
+    { name: 'Piano', programs: [
+        [0,'Grand Piano'],[1,'Bright Piano'],[2,'Electric Grand'],[3,'Honky-tonk'],
+        [4,'Electric Piano 1'],[5,'Electric Piano 2'],[6,'Harpsichord'],[7,'Clavinet'] ]},
+    { name: 'Chrom. Percussion', programs: [
+        [8,'Celesta'],[9,'Glockenspiel'],[10,'Music Box'],[11,'Vibraphone'],
+        [12,'Marimba'],[13,'Xylophone'],[14,'Tubular Bells'],[15,'Dulcimer'] ]},
+    { name: 'Organ', programs: [
+        [16,'Drawbar Organ'],[17,'Percussive Organ'],[18,'Rock Organ'],[19,'Church Organ'],
+        [20,'Reed Organ'],[21,'Accordion'],[22,'Harmonica'],[23,'Tango Accordion'] ]},
+    { name: 'Guitar', programs: [
+        [24,'Nylon Guitar'],[25,'Steel Guitar'],[26,'Jazz Guitar'],[27,'Clean Guitar'],
+        [28,'Muted Guitar'],[29,'Overdriven'],[30,'Distortion'],[31,'Guitar Harmonics'] ]},
+    { name: 'Bass', programs: [
+        [32,'Acoustic Bass'],[33,'Elec. Bass Finger'],[34,'Elec. Bass Pick'],[35,'Fretless Bass'],
+        [36,'Slap Bass 1'],[37,'Slap Bass 2'],[38,'Synth Bass 1'],[39,'Synth Bass 2'] ]},
+    { name: 'Strings', programs: [
+        [40,'Violin'],[41,'Viola'],[42,'Cello'],[43,'Contrabass'],
+        [44,'Tremolo Strings'],[45,'Pizzicato Strings'],[46,'Harp'],[47,'Timpani'] ]},
+    { name: 'Ensemble', programs: [
+        [48,'String Ensemble 1'],[49,'String Ensemble 2'],[50,'Synth Strings 1'],[51,'Synth Strings 2'],
+        [52,'Choir Aahs'],[53,'Voice Oohs'],[54,'Synth Voice'],[55,'Orchestra Hit'] ]},
+    { name: 'Brass', programs: [
+        [56,'Trumpet'],[57,'Trombone'],[58,'Tuba'],[59,'Muted Trumpet'],
+        [60,'French Horn'],[61,'Brass Section'],[62,'Synth Brass 1'],[63,'Synth Brass 2'] ]},
+    { name: 'Reed', programs: [
+        [64,'Soprano Sax'],[65,'Alto Sax'],[66,'Tenor Sax'],[67,'Baritone Sax'],
+        [68,'Oboe'],[69,'English Horn'],[70,'Bassoon'],[71,'Clarinet'] ]},
+    { name: 'Pipe', programs: [
+        [72,'Piccolo'],[73,'Flute'],[74,'Recorder'],[75,'Pan Flute'],
+        [76,'Blown Bottle'],[77,'Shakuhachi'],[78,'Whistle'],[79,'Ocarina'] ]},
+    { name: 'Synth Lead', programs: [
+        [80,'Lead Square'],[81,'Lead Sawtooth'],[82,'Lead Calliope'],[83,'Lead Chiff'],
+        [84,'Lead Charang'],[85,'Lead Voice'],[86,'Lead Fifths'],[87,'Lead Bass+Lead'] ]},
+    { name: 'Synth Pad', programs: [
+        [88,'Pad New Age'],[89,'Pad Warm'],[90,'Pad Polysynth'],[91,'Pad Choir'],
+        [92,'Pad Bowed'],[93,'Pad Metallic'],[94,'Pad Halo'],[95,'Pad Sweep'] ]},
+    { name: 'Synth FX', programs: [
+        [96,'FX Rain'],[97,'FX Soundtrack'],[98,'FX Crystal'],[99,'FX Atmosphere'],
+        [100,'FX Brightness'],[101,'FX Goblins'],[102,'FX Echoes'],[103,'FX Sci-fi'] ]},
+    { name: 'Ethnic', programs: [
+        [104,'Sitar'],[105,'Banjo'],[106,'Shamisen'],[107,'Koto'],
+        [108,'Kalimba'],[109,'Bag Pipe'],[110,'Fiddle'],[111,'Shanai'] ]},
+    { name: 'Percussive', programs: [
+        [112,'Tinkle Bell'],[113,'Agogo'],[114,'Steel Drums'],[115,'Woodblock'],
+        [116,'Taiko'],[117,'Melodic Tom'],[118,'Synth Drum'],[119,'Rev. Cymbal'] ]},
+    { name: 'Effects', programs: [
+        [120,'Guitar Noise'],[121,'Breath Noise'],[122,'Seashore'],[123,'Bird Tweet'],
+        [124,'Telephone'],[125,'Helicopter'],[126,'Applause'],[127,'Gunshot'] ]},
+];
+
 const Virtual = (() => {
     const PARTS = ['U1', 'U2', 'L'];
     const $ = id => document.getElementById(id);
@@ -15,35 +69,36 @@ const Virtual = (() => {
     const W = 100 / WHITES.length;
     const left = m => WHITES.filter(x => x < m).length * W;
     const OUTS = [['pc', 'Virtual'], ['casio', 'Casio'], ['both', 'Both']];
-    const KNOBS = [[74, 'Cutoff'], [73, 'Attack'], [91, 'Reverb'], [93, 'Chorus']];
     const SCENES = {
         'Piano':       { U1: 1,   U2: 8,   L: 212, on: ['U1'] },
         'Piano + pad': { U1: 1,   U2: 490, L: 271, on: ['U1', 'U2', 'L'] },
         'Organ':       { U1: 92,  U2: 517, L: 215, on: ['U1', 'U2', 'L'] },
         'Strings':     { U1: 271, U2: 517, L: 266, on: ['U1', 'U2', 'L'] },
     };
-    // The extra layer: one sound of its own for the Casio keys, apart from U1, U2 and L. [program, volume, octaves up]
-    const EXTRA_CH = [3, 4, 5];
-    const BLENDS = {
-        'Worship pad':  [[89, 100, 0], [49, 72, 0], [52, 50, 0]],
-        'Soft strings': [[49, 100, 0], [48, 64, 0]],
-        'Choir pad':    [[52, 92, 0], [89, 72, 0]],
-        'Shimmer pad':  [[89, 100, 0], [49, 52, 1]],
+    const BLENDS = { // [program, volume, octaves up]
+        'WORSHIP PAD':  [[89, 100, 0], [49, 72, 0], [52, 50, 0]],
+        'SOFT STRINGS': [[49, 100, 0], [48, 64, 0]],
+        'CHOIR PAD':    [[52, 92, 0], [89, 72, 0]],
+        'SHIMMER PAD':  [[89, 100, 0], [49, 52, 1]],
     };
+    // Every sound of Virtual, for the Mixer list. The ids stay the same for ever: presets keep them.
+    const VIRTUAL = 'VIRTUAL', voicesOf = new Map(), familyOf = new Map(), tones = [];
+    const addTone = (id, name, voices, family) => { voicesOf.set(id, voices); familyOf.set(id, family); tones.push({ id, name, category: VIRTUAL, bank: -1, lsb: 0, program: -1, label: name }); };
+    Object.entries(BLENDS).forEach(([n, voices], i) => addTone(2001 + i, n, voices, n === 'SOFT STRINGS' ? 'sustained' : 'pad'));
+    GM_INSTRUMENTS.forEach(g => g.programs.forEach(([n, t]) => addTone(1001 + n, t.toUpperCase(), [[n, 100, 0]], g.name === 'Synth Pad' ? 'pad' : n >= 44 && n <= 54 && n !== 46 && n !== 47 ? 'sustained' : '')));
+    const isVirtual = id => voicesOf.has(id);
+    const owns = p => isVirtual(currentTone[p]?.id);
     const PC_KEYS = ['KeyA', 'KeyW', 'KeyS', 'KeyE', 'KeyD', 'KeyF', 'KeyT', 'KeyG', 'KeyY', 'KeyH', 'KeyU', 'KeyJ', 'KeyK', 'KeyO', 'KeyL', 'KeyP', 'Semicolon'];
 
-    const st = { out: 'pc', on: { U1: true, U2: false, L: false }, split: 60, labels: true, vel: 'touch', prog: { U1: -1, U2: -1, L: -1 }, extra: '', gain: 100 };
+    const st = { out: 'pc', on: { U1: true, U2: false, L: false }, split: 60, labels: true, vel: 'touch' };
     try {
         const s = JSON.parse(localStorage.getItem('casioVirtual')) || {};
         if (OUTS.some(o => o[0] === s.out)) st.out = s.out;
         if (WHITES.includes(s.split) && s.split > LOW) st.split = s.split;
         if (s.vel === 'touch' || Number(s.vel) > 0) st.vel = s.vel;
-        if (BLENDS[s.extra] || /^\d+$/.test(s.extra) && s.extra < 128) st.extra = s.extra;
-        if (s.gain >= 0 && s.gain <= 100) st.gain = Number(s.gain);
         if (typeof s.labels === 'boolean') st.labels = s.labels;
         PARTS.forEach(p => {
             if (typeof s.on?.[p] === 'boolean') st.on[p] = s.on[p];
-            if (Number.isInteger(s.prog?.[p]) && s.prog[p] < 128) st.prog[p] = s.prog[p];
         });
     } catch (e) {}
     const save = () => { try { localStorage.setItem('casioVirtual', JSON.stringify(st)); } catch (e) {} };
@@ -64,12 +119,11 @@ const Virtual = (() => {
     }
     function start(m, vel) {
         stop(m); // re-strike of a note the sustain was holding
-        const pcNote = Math.max(0, Math.min(127, m + globalTranspose + globalOctave * 12));
         const targets = [];
         layersFor(m).forEach(p => {
-            const ch = CHANNEL[p];
-            if (st.out !== 'pc' && midiOutput) { midiOutput.send([0x90 | ch, m, vel]); targets.push({ ch, note: m }); }
-            if (st.out !== 'casio' && window.pcSynth) { window.pcSynth.noteOn(ch, pcNote, vel); targets.push({ ch, note: pcNote, pc: true }); }
+            const ch = CHANNEL[p], mine = owns(p);
+            if (!mine && st.out !== 'pc' && midiOutput) { midiOutput.send([0x90 | ch, m, vel]); targets.push({ ch, note: m }); }
+            if (mine || st.out !== 'casio') voiceOn(p, m, vel).forEach(([c, n]) => targets.push({ ch: c, note: n, pc: true }));
         });
         sounding.set(m, targets);
     }
@@ -110,46 +164,69 @@ const Virtual = (() => {
         if (ready && $('view-synth').classList.contains('active')) paintKeys();
     }
 
-    // Casio keys on the extra layer. U1 and U2 send the same key twice: it sounds once, until the last one lets go.
-    const extraNotes = new Map(); // key -> { from: Set of channels, on: [[channel, note]] }
-    const extraParts = () => BLENDS[st.extra] || (st.extra === '' ? [] : [[Number(st.extra), 100, 0]]);
-    function syncExtra() {
-        const s = window.pcSynth; if (!s) return;
-        extraParts().forEach(([prog, vol], i) => {
-            const ch = EXTRA_CH[i];
-            s.programChange(ch, prog); s.applyCC(7, vol, ch); s.applyCC(91, 50, ch);
-        });
-    }
-    function casioNote(ch, key, vel) {
-        const s = window.pcSynth, held = extraNotes.get(key);
-        if (vel > 0) {
-            if (held) return held.from.add(ch);
-            const on = extraParts().map(([, , up], i) => [EXTRA_CH[i], Math.max(0, Math.min(127, key + globalTranspose + (globalOctave + up) * 12))]);
-            extraNotes.set(key, { from: new Set([ch]), on });
-            on.forEach(([c, n]) => s?.noteOn(c, n, vel));
-        } else if (held?.from.delete(ch) && !held.from.size) {
-            extraNotes.delete(key);
-            held.on.forEach(([c, n]) => s?.noteOff(c, n));
-        }
-    }
-    const casioPedal = v => EXTRA_CH.forEach(c => window.pcSynth?.applyCC(64, v, c));
-    function casioStop() {
-        extraNotes.forEach(h => h.on.forEach(([c, n]) => window.pcSynth?.noteOff(c, n)));
-        extraNotes.clear(); casioPedal(0);
-    }
-    function applyGain() { window.pcSynth?.setVolume(st.gain / 100); }
-    // What the browser says its own output takes; the cable and the Casio add almost nothing.
-    function showDelay() {
-        const c = window.pcSynth?._ctx, ms = c ? Math.round(((c.baseLatency || 0) + (c.outputLatency || 0)) * 1000) : 0;
-        $('vkDelay').textContent = !ms ? 'Play a note to see the delay of this device.' : `Delay of this device: about ${ms} ms. ` + (ms <= 20 ? 'Good for any sound.' : 'Best for pads and strings; keep the piano on the Casio.');
-    }
-
-    // Virtual's sound: follows the Mixer tone (the Casio's program numbers follow General MIDI) unless chosen by hand.
-    const program = p => st.prog[p] >= 0 ? st.prog[p] : (currentTone[p]?.program ?? 0);
+    // ---------------- Virtual as a sound engine ----------------
+    // Each layer has three channels of its own, for the sounds of a blend. A layer with a Casio tone uses the closest
+    // sound (the Casio's program numbers follow General MIDI); it is only heard from the keys on the screen.
+    const channels = p => [0, 3, 6].map(x => x + CHANNEL[p]);
+    const voices = p => voicesOf.get(currentTone[p]?.id) || [[Math.max(0, currentTone[p]?.program ?? 0), 100, 0]];
+    const programs = {}; // channel -> program loaded
     function syncPrograms() {
         const s = window.pcSynth; if (!s) return;
-        s._prog = s._prog || {};
-        PARTS.forEach(p => { const n = program(p); if (s._prog[p] !== n) { s._prog[p] = n; s.programChange(CHANNEL[p], n); } });
+        PARTS.forEach(p => voices(p).forEach(([prog], i) => {
+            const c = channels(p)[i];
+            if (programs[c] === prog) return;
+            programs[c] = prog; s.programChange(c, prog);
+        }));
+    }
+    function voiceOn(p, key, vel) {
+        const s = window.pcSynth; if (!s) return [];
+        syncPrograms();
+        return voices(p).map(([, , up], i) => {
+            const t = [channels(p)[i], Math.max(0, Math.min(127, key + globalTranspose + (globalOctave + up) * 12))];
+            s.noteOn(...t, vel);
+            return t;
+        });
+    }
+    // Every control of a layer goes to its channels; the volume keeps the balance inside a blend.
+    function cc(p, num, val) {
+        const s = window.pcSynth; if (!s) return;
+        const list = voices(p);
+        channels(p).forEach((c, i) => s.applyCC(num, num === 7 ? Math.round(val * (list[i]?.[1] ?? 0) / 100) : val, c));
+    }
+    // The sound engine has just loaded: give it the state of the Mixer.
+    function engineReady() {
+        Object.keys(programs).forEach(c => delete programs[c]);
+        syncPrograms();
+        PARTS.forEach(p => EQ_CONTROLS.forEach(ctrl => { const val = eqState[p][ctrl.cc] ?? ctrl.def; cc(p, ctrl.cc, ctrl.cc === 7 ? Mixer.gate(p, val) : val); }));
+    }
+    // A layer took a new tone. On Virtual the Casio goes silent on that layer; a Casio tone gets its volume back with its profile.
+    function toneChanged(p) {
+        dropHeld(p);
+        syncPrograms();
+        cc(p, 7, Mixer.gate(p, eqState[p][7] ?? 100));
+        if (owns(p) && midiOutput) midiOutput.send([0xB0 | CHANNEL[p], 7, 0]);
+        if (ready) showEngine();
+    }
+
+    // Played on the Casio, for the layers that have a Virtual sound.
+    const held = new Map(); // "channel:key" -> notes started
+    function letGo(k) { (held.get(k) || []).forEach(([c, n]) => window.pcSynth?.noteOff(c, n)); held.delete(k); }
+    function dropHeld(p) { [...held.keys()].filter(k => !p || k.startsWith(CHANNEL[p] + ':')).forEach(letGo); }
+    const PLAYED = new Set([1, 5, 11, 65, 66, 67, 71, 73, 74, 75, 76, 77, 78, 91, 93, 94]);
+    function fromCasio([status, a, b]) {
+        const cmd = status & 0xF0, ch = status & 0x0F, p = PARTS.find(x => CHANNEL[x] === ch);
+        if (!p) return;
+        if (cmd === 0x80 || cmd === 0x90 && !b) return letGo(ch + ':' + a);
+        if (cmd === 0xB0 && a === 64) return PARTS.forEach(x => cc(x, 64, b)); // the pedal holds every layer
+        if (!owns(p)) return;
+        if (cmd === 0x90) { letGo(ch + ':' + a); held.set(ch + ':' + a, voiceOn(p, a, b)); }
+        else if (cmd === 0xE0) channels(p).forEach(c => window.pcSynth?.bend(c, a | b << 7));
+        else if (cmd === 0xB0 && PLAYED.has(a)) cc(p, a, b);
+    }
+    // What the browser says its own output takes; the cable adds almost nothing.
+    function showEngine() {
+        const c = window.pcSynth?._ctx, ms = c ? Math.round(((c.baseLatency || 0) + (c.outputLatency || 0)) * 1000) : 0;
+        $('vkDelay').textContent = !ms ? 'Play a Virtual sound to see the delay of this device.' : `Delay of this device: about ${ms} ms. ` + (ms <= 20 ? 'Good for any sound.' : 'Best for pads and strings; keep the piano on the Casio.');
     }
 
     // ---------------- chord ----------------
@@ -181,7 +258,7 @@ const Virtual = (() => {
     }
     function outputProblem() {
         if (!PARTS.some(p => st.on[p])) return 'Turn on U1, U2 or L to hear sound.';
-        if (st.out === 'casio' && !midiOutput) return 'The Casio is not connected. Connect it or choose Virtual.';
+        if (st.out === 'casio' && !midiOutput && !PARTS.some(p => st.on[p] && owns(p))) return 'The Casio is not connected. Connect it or choose Virtual.';
         if (st.out !== 'casio' && !window.pcSynth) return 'The Virtual sound is not ready yet.';
         return '';
     }
@@ -195,15 +272,11 @@ const Virtual = (() => {
     const press01 = (el, on) => { el.classList.toggle('on', on); el.setAttribute('aria-pressed', on); };
     function paint() {
         PARTS.forEach(p => {
-            const card = $('vkLayer-' + p), v = eqState[p][7] ?? 100, r = $('mctrl-vol-' + p);
+            const card = $('vkLayer-' + p);
             card.classList.toggle('mx-armed', st.on[p]);
             press01(card.querySelector('.mx-badge'), st.on[p]);
             card.querySelector('.mx-tone').textContent = currentTone[p]?.text || '—';
-            card.querySelector('.mx-cat').textContent = range(p);
-            if (Number(r.value) !== v) r.value = v;
-            r.style.setProperty('--p', (v / 1.27) + '%');
-            $('mctrl-vol-' + p + '-val').textContent = v;
-            $('sf2-prog-' + p).value = st.prog[p];
+            card.querySelector('.mx-cat').textContent = range(p) + (owns(p) ? ' · Virtual sound' : '');
         });
         document.querySelectorAll('#vkScenes button').forEach(b => {
             const s = SCENES[b.dataset.scene];
@@ -218,13 +291,6 @@ const Virtual = (() => {
             const m = Number(k.dataset.m), p = layersFor(m)[0] || 'U1';
             k.className = (isBlack(m) ? 'vk-b' : 'vk-w') + ' mx-' + p;
             k.textContent = isBlack(m) ? '' : m % 12 === 0 ? name(m) : st.labels ? NAMES[m % 12] : '';
-        });
-        $('vkTarget').textContent = 'Knobs: ' + activePart; $('vkTarget').className = 'on mx-' + activePart;
-        KNOBS.forEach(([cc]) => {
-            const v = eqState[activePart][cc] ?? 64, k = $('vkKnob-' + cc);
-            k.querySelector('input').value = v;
-            k.querySelector('i').style.transform = `rotate(${Math.round(v / 127 * 270 - 135)}deg)`;
-            k.querySelector('output').textContent = v;
         });
         $('vkVelocity').value = st.vel;
         syncPrograms();
@@ -242,33 +308,17 @@ const Virtual = (() => {
         const s = SCENES[key];
         releaseAll();
         PARTS.forEach(p => { st.on[p] = s.on.includes(p); });
-        aimKnobs(); save(); refresh();
+        save(); refresh();
         // One tone at a time: a burst of Program Changes and CCs overflows the Casio's MIDI buffer.
         sceneTimers.forEach(clearTimeout);
         sceneTimers = [...s.on].reverse().filter(p => currentTone[p]?.id !== s[p]).map((p, i) => setTimeout(() => Mixer.assign(p, s[p], true), i * 400));
     }
-    // A knob is a remote for the same EQ fader, so it sends and saves exactly like the EQ panel.
-    function setKnob(cc, v, done) {
-        const f = document.querySelector(`.eq-fader[data-cc="${cc}"]`);
-        f.value = v;
-        f.dispatchEvent(new Event('input'));
-        if (done) f.dispatchEvent(new Event('change'));
-        refresh();
-    }
-
     function keyAt(x, y) {
         const k = document.elementFromPoint(x, y)?.closest?.('#vkKeys button');
         return k ? { m: Number(k.dataset.m), box: k.getBoundingClientRect() } : null;
     }
     // Like striking nearer the edge of the key: the lower you touch, the louder.
     const velocity = (box, y) => st.vel === 'touch' ? Math.round(45 + 75 * Math.max(0, Math.min(1, (y - box.top) / box.height))) : Number(st.vel);
-
-    // The knobs only act on layers that are on.
-    function aimKnobs(next) {
-        const on = PARTS.filter(p => st.on[p]);
-        if (!on.length || (!next && on.includes(activePart))) return;
-        switchEQ(on[(on.indexOf(activePart) + 1) % on.length]);
-    }
 
     function initKeys() {
         const kb = $('vkKeys');
@@ -337,7 +387,7 @@ const Virtual = (() => {
         document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAll(); });
         document.querySelectorAll('.nav-tab').forEach(t => t.addEventListener('click', () => {
             releaseAll();
-            if (t.dataset.target === 'view-synth') { aimKnobs(); refresh(); requestAnimationFrame(() => scrollTo(pcBase)); }
+            if (t.dataset.target === 'view-synth') { refresh(); requestAnimationFrame(() => scrollTo(pcBase)); }
         }));
     }
     function scrollTo(m) { const b = $('vkScroll'); b.scrollLeft = left(m) / 100 * b.scrollWidth - 8; }
@@ -349,49 +399,26 @@ const Virtual = (() => {
             <div class="mx-head"><button type="button" class="mx-badge" aria-label="Turn layer ${p} on or off">${p}</button>
             <div class="mx-title"><div class="mx-tone"></div><div class="mx-cat"></div></div>
             <button type="button" class="vk-change" aria-label="Change the ${p} tone in the Mixer">Change</button></div>
-            <label class="mx-vol">Vol <input type="range" id="mctrl-vol-${p}" min="0" max="127" aria-label="${p} volume"><b class="mx-val" id="mctrl-vol-${p}-val"></b></label>
         </div>`).join('');
-        $('vkKnobs').innerHTML = KNOBS.map(([cc, l]) => `<div class="vk-knobbox" id="vkKnob-${cc}"><label class="vk-knob"><i></i><input type="range" min="0" max="127" aria-label="${l}"></label>${l}<output></output></div>`).join('');
-        $('vkProgs').innerHTML = PARTS.map(p => `<label>${p} <select id="sf2-prog-${p}"><option value="-1">Automatic, from the tone</option>${GM_INSTRUMENTS.map(g => `<optgroup label="${g.name}">${g.programs.map(([n, t]) => `<option value="${n}">${t}</option>`).join('')}</optgroup>`).join('')}</select></label>`).join('');
-        $('vkExtra').innerHTML = `<option value="">Same as U1, U2 and L</option><optgroup label="Blends">${Object.keys(BLENDS).map(b => `<option>${b}</option>`).join('')}</optgroup>` +
-            GM_INSTRUMENTS.map(g => `<optgroup label="${g.name}">${g.programs.map(([n, t]) => `<option value="${n}">${t}</option>`).join('')}</optgroup>`).join('');
-        $('vkExtra').value = st.extra;
-        $('vkExtra').addEventListener('change', e => { casioStop(); st.extra = e.target.value; save(); syncExtra(); });
-        const gain = $('vkGain'), showGain = () => { $('vkGainVal').textContent = st.gain; gain.style.setProperty('--p', st.gain + '%'); };
-        gain.value = st.gain; showGain();
-        gain.addEventListener('input', () => { st.gain = Number(gain.value); applyGain(); showGain(); });
-        gain.addEventListener('change', save);
-        $('vkMore').addEventListener('toggle', showDelay);
-        setInterval(() => { if ($('vkMore').open && !document.hidden && $('view-synth').classList.contains('active')) showDelay(); }, 2000);
+        setInterval(() => { if ($('vkMore').open && !document.hidden && $('view-synth').classList.contains('active')) showEngine(); }, 2000);
+        $('vkMore').addEventListener('toggle', showEngine);
+        // The page closes: a layer that was on Virtual would stay silent on the Casio.
+        window.addEventListener('pagehide', () => PARTS.filter(owns).forEach(p => midiOutput?.send([0xB0 | CHANNEL[p], 7, eqState[p][7] ?? 100])));
+        window.addEventListener('pageshow', e => { if (e.persisted) PARTS.filter(owns).forEach(p => midiOutput?.send([0xB0 | CHANNEL[p], 7, 0])); });
         initKeys();
         initTyping();
 
         $('vkScenes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickScene(b.dataset.scene); });
         $('vkOuts').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; releaseAll(); st.out = b.dataset.out; save(); refresh(); });
         PARTS.forEach(p => {
-            const card = $('vkLayer-' + p), r = $('mctrl-vol-' + p);
-            card.querySelector('.mx-badge').addEventListener('click', () => { releaseAll(); st.on[p] = !st.on[p]; if (st.on[p]) switchEQ(p); else aimKnobs(); save(); refresh(); });
+            const card = $('vkLayer-' + p);
+            card.querySelector('.mx-badge').addEventListener('click', () => { releaseAll(); st.on[p] = !st.on[p]; save(); refresh(); });
             card.querySelector('.vk-change').addEventListener('click', () => {
                 document.querySelector('.nav-tab[data-target="view-mixer"]').click();
                 switchEQ(p);
                 document.querySelector('.mx-browser').scrollIntoView({ block: 'start' });
             });
-            r.addEventListener('input', () => Mixer.setVolume(p, Number(r.value)));
-            r.addEventListener('change', () => saveAppState());
-            $('sf2-prog-' + p).addEventListener('change', e => { st.prog[p] = Number(e.target.value); save(); refresh(); });
         });
-        KNOBS.forEach(([cc]) => {
-            const knob = $('vkKnob-' + cc).querySelector('.vk-knob'), input = knob.querySelector('input');
-            input.addEventListener('input', () => setKnob(cc, Number(input.value)));
-            input.addEventListener('change', () => setKnob(cc, Number(input.value), true));
-            let from = null;
-            knob.addEventListener('pointerdown', e => { e.preventDefault(); input.focus({ preventScroll: true }); knob.setPointerCapture(e.pointerId); from = { x: e.clientX, y: e.clientY, v: Number(input.value) }; });
-            const at = e => Math.round(Math.max(0, Math.min(127, from.v + (from.y - e.clientY + e.clientX - from.x) * .7)));
-            knob.addEventListener('pointermove', e => { if (from) setKnob(cc, at(e)); });
-            knob.addEventListener('pointerup', e => { if (from) { setKnob(cc, at(e), true); from = null; } });
-            knob.addEventListener('pointercancel', () => { from = null; });
-        });
-        $('vkTarget').addEventListener('click', () => aimKnobs(true));
         $('vkSustain').addEventListener('click', () => setSustain(!sustain));
         $('vkLabels').addEventListener('click', () => { st.labels = !st.labels; save(); refresh(); });
         $('vkVelocity').addEventListener('change', e => { st.vel = e.target.value; save(); });
@@ -404,5 +431,5 @@ const Virtual = (() => {
         ready = true;
         paint();
     }
-    return { init, refresh, external, releaseAll, program, casioNote, casioPedal, casioStop, engineReady() { syncExtra(); applyGain(); }, get extra() { return st.extra !== ''; } };
+    return { init, refresh, external, releaseAll, tones, isVirtual, owns, family: id => familyOf.get(id), cc, fromCasio, toneChanged, dropHeld, engineReady };
 })();

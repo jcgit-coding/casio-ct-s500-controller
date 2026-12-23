@@ -309,6 +309,7 @@ const LayerTest = (() => {
         if (running) { stop = true; return; }
         if (!midiOutput) return say('No Casio connected. Connect it and try again.');
         if (kind === 'layer' && new Set(PARTS.map(p => currentTone[p]?.id)).size < 3) return say('Load a different tone on U1, U2 and L first.');
+        if (kind === 'layer' && PARTS.some(Virtual.owns)) return say('Load Casio tones on U1, U2 and L first: a Virtual sound does not come out of the Casio.');
         if (PARTS.some(p => Mixer.gate(p, 1) === 0)) return say('Turn off Mute and Solo in the Mixer first.');
         running = kind; stop = false; report = null;
         paint();
