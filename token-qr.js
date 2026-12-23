@@ -130,27 +130,63 @@ const TokenQr = (() => {
     }
 
     async function scan() {
-        let closed = false, stream = null;
-        open('Scan the token', '<p>On the device that has the token open Presets, tap <b>Show QR</b> and point this camera at it.</p><video playsinline muted></video><p role="status">Allow the camera to continue.</p>');
-        stopAll = () => { closed = true; stream?.getTracks().forEach(t => t.stop()); };
-        const video = box.querySelector('video'), fail = t => { video.hidden = true; say(t); };
+        let closed = false, done = false, stream = null, facing = '';
+        open('Scan the token', '<p>On the device that has the token open Presets, tap <b>Show QR</b> and point this camera at it.</p><video playsinline muted></video><button type="button" class="btn" data-switch hidden>Switch camera</button><p role="status">Allow the camera to continue.</p>');
+        const stop = () => stream?.getTracks().forEach(t => t.stop());
+        stopAll = () => { closed = true; stop(); };
+        const video = box.querySelector('video'), swap = box.querySelector('[data-switch]');
+        const fail = t => { video.hidden = swap.hidden = true; say(t); };
+        const cameraId = () => stream.getVideoTracks()[0].getSettings().deviceId;
+        // Most tablets cannot have two cameras open: the one in use stops before the other starts.
+        async function start(constraints) {
+            stop();
+            const next = await navigator.mediaDevices.getUserMedia({ video: constraints });
+            if (closed || done) return next.getTracks().forEach(t => t.stop());
+            stream = next;
+            facing = stream.getVideoTracks()[0].getSettings().facingMode || '';
+            video.classList.toggle('mirror', facing === 'user'); // only the picture: the code is read unmirrored
+            video.srcObject = stream;
+            await video.play().catch(() => {});
+        }
+        const looking = () => say(`Looking for the QR code${{ user: ' with the front camera', environment: ' with the back camera' }[facing] || ''}…`);
+        const cameras = async () => (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+        swap.addEventListener('click', async () => {
+            const before = cameraId();
+            swap.disabled = true;
+            say('Switching camera…');
+            try {
+                if (facing) await start({ facingMode: facing === 'user' ? 'environment' : 'user' });
+                // Webcams do not say which way they face: take the next one in the list.
+                if (!closed && !done && cameraId() === before) {
+                    const list = await cameras(), at = list.findIndex(d => d.deviceId === before);
+                    if (!closed && !done) await start({ deviceId: { exact: list[(at + 1) % list.length].deviceId } });
+                }
+                if (!closed && !done) looking();
+            } catch (e) {
+                try {
+                    if (!closed && !done) await start({ deviceId: { exact: before } });
+                    if (!closed && !done) say('The other camera did not open. Still using this one.');
+                } catch (e2) { if (!closed && !done) fail('The camera did not open. Close this and tap Scan QR again.'); }
+            }
+            swap.disabled = false;
+        });
         const formats = 'BarcodeDetector' in window ? await BarcodeDetector.getSupportedFormats().catch(() => []) : [];
         if (closed) return;
         if (!formats.includes('qr_code')) return fail('This browser cannot read QR codes. Use Chrome on an Android phone or tablet, or Configure token.');
-        try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); }
+        try { await start({ facingMode: 'environment' }); }
         catch (e) { if (!closed) fail(e.name === 'NotFoundError' ? 'No camera found.' : 'Camera blocked. Tap the lock icon next to the address, then Permissions, and allow the camera.'); return; }
-        if (closed) return stream.getTracks().forEach(t => t.stop());
-        video.srcObject = stream;
-        await video.play().catch(() => {});
-        say('Looking for the QR code…');
+        if (closed) return;
+        looking();
+        cameras().then(list => { if (!closed && !done) swap.hidden = list.length < 2; }).catch(() => {});
         const detector = new BarcodeDetector({ formats: ['qr_code'] });
         while (!closed) {
             const codes = await detector.detect(video).catch(() => []);
             if (closed) return;
             const hit = codes.find(c => c.rawValue.startsWith(PREFIX));
             if (hit) {
-                stream.getTracks().forEach(t => t.stop());
-                video.hidden = true;
+                done = true;
+                stop();
+                video.hidden = swap.hidden = true;
                 return save(hit.rawValue.slice(PREFIX.length).trim(), () => closed);
             }
             if (codes.length) say('That is not the QR code of this app.');
