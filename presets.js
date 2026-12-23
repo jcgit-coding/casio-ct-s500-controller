@@ -325,6 +325,7 @@ function renderPresets() {
 const APP_STATE_VERSION = 322;
 
 function saveAppState() {
+    if (typeof LayerTest !== 'undefined' && LayerTest.running) return; // it moves the tones around and puts them back
     // Deep-copy eqState excluding PERFORMANCE_CCS (live-state -- must not be forced on reload)
     const eqSnap = {};
     ['U1','U2','L'].forEach(p => {

@@ -1389,7 +1389,7 @@ select.search-input { font-size: 14px; font-weight: 600; }
 
 /* ── FOCUS (focus.js) ── the song between a top bar, two optional side panels and Prev / Next */
 #focusUI { display: contents; }
-#focusUI[hidden] { display: none; }
+#focusUI[hidden], #layerTestCopy[hidden] { display: none; }
 body:has(.fullscreen-song) { --fo-t: 60px; --fo-b: 60px; --fo-l: 0px; --fo-r: 0px; overflow: hidden; }
 .fullscreen-song { position: fixed; inset: var(--fo-t) var(--fo-r) var(--fo-b) var(--fo-l); z-index: 9999; margin: 0 !important; max-width: none !important; min-height: 0 !important; height: auto !important; padding: 16px 24px 24px !important; background: var(--bg) !important; border: 0 !important; border-radius: 0 !important; overflow: auto !important; }
 .fullscreen-song .chord { font-size: 1em; }

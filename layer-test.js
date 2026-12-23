@@ -1,0 +1,291 @@
+/* LAYER TEST (v395) -- finds out, with the microphone, whether U1, U2 and L change each other's sound.
+   Plays the same chord on the Casio with the tones loaded now, alone and together, on every layer, with and without
+   Bypass EQ, twice each. The recording is measured here and thrown away: only numbers and MIDI messages are shared.
+   The app state is not saved while it runs (see saveAppState) and is put back at the end, also when it is stopped. */
+const LayerTest = (() => {
+    const PARTS = ['U1', 'U2', 'L'], CHORD = [60, 64, 67], VELOCITY = 90, REPS = 2;
+    const HOLD = 1500, TAKE = 2300;                 // ms: note off, end of the recording of one take
+    const N = 16384, LOW = 36, HIGH = 120;          // FFT size; spectrum in semitones, MIDI notes 36 to 120
+    const STRONG = { 74: 20, 71: 110, 91: 127, 93: 127, 94: 127 }; // EQ far from normal, for the layer that stays silent
+    const $ = id => document.getElementById(id);
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const db = p => 10 * Math.log10(p + 1e-12), pow = d => 10 ** (d / 10);
+    const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+    const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+    let running = false, stop = false, report = null, mic = null;
+
+    const say = t => { $('layerTestOut').textContent = t; };
+    const check = () => { if (stop) throw new Error('Stopped. Your tones and EQ are back.'); };
+    async function wait(ms) { for (const end = Date.now() + ms; Date.now() < end;) { check(); await sleep(Math.min(100, Math.max(1, end - Date.now()))); } }
+
+    // ---------------------------------------------------------------- microphone
+    async function openMic() {
+        if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser gives no access to the microphone.');
+        let stream;
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+        } catch (e) { throw new Error(e.name === 'NotFoundError' ? 'No microphone found.' : 'Microphone blocked. Tap the lock icon next to the address, then Permissions, and allow the microphone.'); }
+        const ctx = new AudioContext(), chunks = [];
+        const close = () => { stream.getTracks().forEach(t => t.stop()); return ctx.close().catch(() => {}); };
+        try {
+            await ctx.resume();
+            const code = 'registerProcessor("mic-tap",class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0}process(i){const c=i[0][0];if(c){this.b.set(c,this.n);this.n+=c.length;if(this.n>=1024){this.port.postMessage(this.b.slice());this.n=0}}return true}})';
+            const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+            await ctx.audioWorklet.addModule(url).finally(() => URL.revokeObjectURL(url));
+            const tap = new AudioWorkletNode(ctx, 'mic-tap', { numberOfOutputs: 1 });
+            tap.port.onmessage = e => chunks.push(e.data);
+            ctx.createMediaStreamSource(stream).connect(tap);
+            tap.connect(ctx.destination); // keeps it running; its output is silent
+        } catch (e) { await close(); throw e; }
+        const s = stream.getAudioTracks()[0].getSettings();
+        return {
+            rate: ctx.sampleRate, close,
+            info: { rate: ctx.sampleRate, autoGain: s.autoGainControl ?? null, noiseSuppression: s.noiseSuppression ?? null, echoCancellation: s.echoCancellation ?? null },
+            start() { chunks.length = 0; },
+            read() { const out = new Float32Array(chunks.length * 1024); chunks.forEach((c, i) => out.set(c, i * 1024)); return out; }
+        };
+    }
+
+    // ---------------------------------------------------------------- measuring
+    function fft(re, im) {
+        const n = re.length;
+        for (let i = 1, j = 0; i < n; i++) {
+            let bit = n >> 1;
+            for (; j & bit; bit >>= 1) j ^= bit;
+            j ^= bit;
+            if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; }
+        }
+        for (let len = 2; len <= n; len <<= 1) {
+            const half = len >> 1, step = -2 * Math.PI / len;
+            for (let k = 0; k < half; k++) {
+                const c = Math.cos(step * k), s = Math.sin(step * k);
+                for (let i = k; i < n; i += len) {
+                    const j = i + half, a = re[j] * c - im[j] * s, b = re[j] * s + im[j] * c;
+                    re[j] = re[i] - a; im[j] = im[i] - b; re[i] += a; im[i] += b;
+                }
+            }
+        }
+    }
+    // Power per semitone, averaged over the window from..to (seconds).
+    function spectrum(x, rate, from, to) {
+        const out = new Float64Array(HIGH - LOW + 1), end = Math.min(x.length, Math.round(to * rate));
+        let frames = 0;
+        for (let at = Math.round(from * rate); at + N <= end; at += N >> 1, frames++) {
+            const re = new Float64Array(N), im = new Float64Array(N);
+            for (let i = 0; i < N; i++) re[i] = x[at + i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
+            fft(re, im);
+            for (let k = 1; k < N / 2; k++) {
+                const s = Math.round(69 + 12 * Math.log2(k * rate / N / 440)) - LOW;
+                if (s >= 0 && s < out.length) out[s] += (re[k] * re[k] + im[k] * im[k]) / (N * N / 16);
+            }
+        }
+        if (!frames) throw new Error('The microphone stopped sending sound. Try again.');
+        return out.map(v => v / frames);
+    }
+    function measure(x, rate) {
+        const spec = spectrum(x, rate, 0.3, 1.45), w = Math.round(rate * 0.02), env = [];
+        let peak = 0;
+        for (let i = 0; i + w <= x.length; i += w) {
+            let e = 0;
+            for (let j = i; j < i + w; j++) { e += x[j] * x[j]; peak = Math.max(peak, Math.abs(x[j])); }
+            env.push(e / w);
+        }
+        const top = Math.max(...env.slice(0, 75));
+        return {
+            level: +db(spec.reduce((a, b) => a + b, 0)).toFixed(1), attack: env.findIndex(e => e >= top / 2) * 20,
+            tail: +(db(mean(env.slice(95, 110))) - db(top)).toFixed(1), peak: +peak.toFixed(3), spec: [...spec].map(p => Math.round(db(p) * 2) / 2)
+        };
+    }
+
+    const level = s => db(s.reduce((a, d) => a + pow(d), 0));
+    const average = specs => specs[0].map((_, i) => db(mean(specs.map(s => pow(s[i])))));
+    // How different two spectra are: loudness (dB), and tone colour once loudness is taken out (dB).
+    function compare(a, b, floor) {
+        const top = Math.max(...a, ...b), d = [], w = [];
+        a.forEach((v, i) => {
+            const m = Math.max(v, b[i]);
+            if (m > top - 35 && m > floor[i] + 8) { d.push(Math.max(-30, Math.min(30, Math.max(v, floor[i]) - Math.max(b[i], floor[i])))); w.push(m - (top - 35)); }
+        });
+        const mid = d.length ? median(d) : 0, sum = w.reduce((x, y) => x + y, 0) || 1;
+        return { level: level(a) - level(b), colour: d.reduce((x, v, i) => x + Math.abs(v - mid) * w[i], 0) / sum };
+    }
+    // Semitones that b is above a (0 when they already match best in place).
+    function shift(a, b) {
+        const flat = s => { const t = Math.max(...s); return s.map(v => Math.max(0, v - t + 40)); }, x = flat(a), y = flat(b);
+        const match = k => {
+            let xy = 0, xx = 0, yy = 0;
+            for (let i = 0; i < x.length; i++) { const v = y[i + k] ?? 0; xy += x[i] * v; xx += x[i] * x[i]; yy += v * v; }
+            return xy / Math.sqrt(xx * yy || 1);
+        };
+        let best = 0;
+        for (let k = -24; k <= 24; k++) if (match(k) > match(best)) best = k;
+        return match(best) > match(0) + 0.1 ? best : 0;
+    }
+
+    function results(cases, floor) {
+        const find = (mode, id) => cases.find(c => c.mode === mode && c.id === id), avg = c => average(c.reps.map(r => r.spec));
+        const own = c => compare(c.reps[0].spec, c.reps[1].spec, floor);
+        const usual = { level: median(cases.map(c => Math.abs(own(c).level))), colour: median(cases.map(c => own(c).colour)) };
+        const judge = (title, a, b, specA, specB, min) => {
+            const d = compare(specA, specB, floor), n = [...a, ...b].map(own);
+            const limit = k => Math.max(min[k], 2.5 * Math.max(usual[k], ...n.map(x => Math.abs(x[k]))));
+            const semis = shift(specB, specA);
+            return { title, level: +d.level.toFixed(1), colour: +d.colour.toFixed(1), semitones: semis, limitLevel: +limit('level').toFixed(1), limitColour: +limit('colour').toFixed(1),
+                different: semis !== 0 || Math.abs(d.level) > limit('level') || d.colour > limit('colour') };
+        };
+        const pair = (title, a, b) => judge(title, [a], [b], avg(a), avg(b), { level: 1.5, colour: 2 });
+        const out = [];
+        ['EQ', 'Bypass'].forEach(mode => {
+            ['A', 'B'].forEach(t => ['U2', 'L'].forEach(p => out.push(pair(`${mode}: tone ${t} on ${p} vs on U1`, find(mode, t + '@' + p), find(mode, t + '@U1')))));
+            const a = find(mode, 'A@U1'), b = find(mode, 'B@U2'), both = find(mode, 'A@U1+B@U2'), x = avg(a), y = avg(b);
+            // Same notes on two layers add up unevenly, so only a clear difference counts here.
+            out.push(judge(`${mode}: A and B together vs the sum of each alone`, [both], [a, b], avg(both), x.map((v, i) => db(pow(v) + pow(y[i]))), { level: 2.5, colour: 4 }));
+        });
+        out.push(pair('Interference: A on U1 while the EQ of U2 is at the extreme', find('EQ', 'A@U1 leak U2'), find('EQ', 'A@U1')));
+        out.push(pair('Interference: B on U2 while the EQ of U1 is at the extreme', find('EQ', 'B@U2 leak U1'), find('EQ', 'B@U2')));
+        out.push(pair('Profile: A on U1 with EQ vs Bypass', find('EQ', 'A@U1'), find('Bypass', 'A@U1')));
+        out.push(pair('Profile: B on U2 with EQ vs Bypass', find('EQ', 'B@U2'), find('Bypass', 'B@U2')));
+        return { usual: { level: +usual.level.toFixed(1), colour: +usual.colour.toFixed(1) }, list: out };
+    }
+
+    const text = r => [
+        `A = ${r.tones.U1}   B = ${r.tones.U2}   C = ${r.tones.L}`,
+        `Normal variation between two equal takes: volume ${r.usual.level} dB, tone colour ${r.usual.colour} dB`,
+        ...r.results.map(x => `${x.different ? 'DIFFERENT' : 'same     '}  ${x.title}: volume ${x.level > 0 ? '+' : ''}${x.level} dB, tone colour ${x.colour} dB${x.semitones ? `, pitch ${x.semitones > 0 ? '+' : ''}${x.semitones} semitones` : ''}`),
+        ...r.notes
+    ].join('\n');
+
+    // ---------------------------------------------------------------- the test
+    async function measureAll() {
+        const start = performance.now(), out = midiOutput, input = midiInput, send = out.send, midi = [], cases = [];
+        const stamp = (dir, d) => midi.push(Math.round(performance.now() - start) + dir + [...d].map(b => b.toString(16).padStart(2, '0')).join(' '));
+        const heard = e => { if (e.data[0] < 0xF0) stamp('<', e.data); };
+        const before = { eq: JSON.parse(JSON.stringify(eqState)), manual: { ...volManual }, bypass: eqBypass, part: activePart };
+        const ids = PARTS.map(p => currentTone[p].id), names = Object.fromEntries(PARTS.map(p => [p, currentTone[p].text]));
+        const notes = (parts, on) => parts.forEach(p => CHORD.forEach(n => out.send([(on ? 0x90 : 0x80) | CHANNEL[p], n, on ? VELOCITY : 0])));
+        const quiet = () => { notes(PARTS, false); PARTS.forEach(p => out.send([0xB0 | CHANNEL[p], 120, 0])); };
+        // The three tones go round the layers, so no tone is ever on two of them.
+        const load = async order => { for (const [i, p] of PARTS.entries()) { Mixer.assign(p, ids[order[i]], true); await sleep(400); } };
+        const total = 32;
+        let floor, done = 0;
+
+        async function take(mode, id, parts, leak) {
+            check();
+            say(`${++done} of ${total}: ${mode === 'EQ' ? 'your EQ' : 'Bypass EQ'}, ${id}\nKeep the room quiet and do not touch the keyboard or the app.`);
+            const eq = v => Object.keys(STRONG).forEach(cc => sendCC(leak, Number(cc), v(cc)));
+            if (leak) { eq(cc => STRONG[cc]); await wait(250); }
+            mic.start();
+            notes(parts, true);
+            await wait(HOLD);
+            notes(parts, false);
+            await wait(TAKE - HOLD);
+            const m = measure(mic.read(), mic.rate);
+            quiet();
+            if (leak) eq(cc => eqState[leak][cc]);
+            await wait(250);
+            if (level(m.spec) < level(floor) + 10) throw new Error('The microphone does not hear the Casio well. Raise its volume, unplug the headphones, or bring this device closer, and try again.');
+            let c = cases.find(x => x.mode === mode && x.id === id);
+            if (!c) cases.push(c = { mode, id, volume: parts.map(p => eqState[p][7]), reps: [] });
+            c.reps.push(m);
+        }
+
+        try {
+            out.send = m => { stamp('>', m); return send.call(out, m); };
+            input?.addEventListener('midimessage', heard);
+            say('Listening to the room. Keep it quiet.');
+            quiet();
+            await wait(600);
+            mic.start();
+            await wait(1600);
+            floor = [...spectrum(mic.read(), mic.rate, 0, 1.45)].map(db);
+            for (const mode of ['EQ', 'Bypass']) {
+                eqBypass = mode === 'Bypass';
+                for (const [order, list] of [
+                    [[0, 1, 2], [['A@U1', ['U1']], ['B@U2', ['U2']], ['A@U1+B@U2', ['U1', 'U2']], ...(mode === 'EQ' ? [['A@U1 leak U2', ['U1'], 'U2'], ['B@U2 leak U1', ['U2'], 'U1']] : [])]],
+                    [[1, 2, 0], [['B@U1', ['U1']], ['A@L', ['L']]]],
+                    [[2, 0, 1], [['A@U2', ['U2']], ['B@L', ['L']]]]
+                ]) {
+                    say(`Loading tones (${done} of ${total})`);
+                    await load(order);
+                    await wait(2600); // the last pitch re-send arrives 2.2 s after a tone change
+                    for (let i = 0; i < REPS; i++) for (const [id, parts, leak] of list) await take(mode, id, parts, leak);
+                }
+            }
+        } finally {
+            say('Putting your tones and EQ back.');
+            eqBypass = before.bypass;
+            try {
+                if (midiOutput === out) {
+                    quiet();
+                    await load([0, 1, 2]);
+                    await sleep(600);
+                }
+                PARTS.forEach(p => { // anything set by hand or by a preset that the tone's own profile does not know
+                    Object.entries(before.eq[p]).forEach(([cc, v]) => { if (eqState[p][cc] !== v) { eqState[p][cc] = v; if (!(eqBypass && PROFILE_CCS.has(Number(cc)))) sendCC(p, Number(cc), v); } });
+                    if (before.manual[p]) markVolumeManual(p, before.eq[p][7]);
+                });
+                switchEQ(before.part);
+            } finally {
+                out.send = send;
+                input?.removeEventListener('midimessage', heard);
+            }
+        }
+        const r = results(cases, floor), info = [];
+        if (mic.info.autoGain) info.push('Note: this device adjusts the microphone volume by itself, so the volume numbers are less reliable.');
+        if (cases.some(c => c.reps.some(x => x.peak > 0.98))) info.push('Note: the sound was too loud for the microphone. Lower the Casio volume and repeat.');
+        return { app: V, date: new Date().toISOString(), tones: names, octave: globalOctave, transpose: globalTranspose, environment: currentEnv, output: out.name, mic: mic.info,
+            usual: r.usual, results: r.list, notes: info, floor: floor.map(v => Math.round(v)), firstNote: LOW, cases, midi };
+    }
+
+    async function run() {
+        if (running) { stop = true; return; }
+        if (!midiOutput) return say('No Casio connected. Connect it and try again.');
+        if (new Set(PARTS.map(p => currentTone[p]?.id)).size < 3) return say('Load a different tone on U1, U2 and L first.');
+        if (PARTS.some(p => Mixer.gate(p, 1) === 0)) return say('Turn off Mute and Solo in the Mixer first.');
+        running = true; stop = false; report = null;
+        paint();
+        const hide = () => { if (document.hidden) stop = true; }; // timers slow down in the background
+        let lock = null;
+        try {
+            say('Allow the microphone to continue.');
+            mic = await openMic();
+            document.addEventListener('visibilitychange', hide);
+            lock = await navigator.wakeLock?.request('screen').catch(() => null);
+            report = await measureAll();
+        } catch (e) { say(e.message); }
+        document.removeEventListener('visibilitychange', hide);
+        lock?.release().catch(() => {});
+        await mic?.close();
+        mic = null; running = false;
+        paint();
+        if (report) await share();
+    }
+
+    // ---------------------------------------------------------------- sending
+    async function share() {
+        const pat = ghPat(), state = s => say(s + '\n\n' + text(report));
+        if (!pat) return state('Done. No GitHub token on this device: tap Copy result and paste it in the chat.');
+        state('Sending to GitHub…');
+        const file = 'telemetry/layer-test-' + report.date.slice(0, 19).replace(/:/g, '-') + '.json';
+        try {
+            const res = await fetch(`https://api.github.com/repos/${RepertoireSync.repoPath}/contents/${file}`, { method: 'PUT', headers: { Authorization: `token ${pat}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: 'chore(telemetry): layer test', content: btoa(unescape(encodeURIComponent(JSON.stringify(report)))) }), signal: AbortSignal.timeout(20000) });
+            if (!res.ok) throw new Error([401, 403, 404].includes(res.status) ? 'GitHub did not accept the token (check it in Presets)' : 'GitHub answered ' + res.status);
+            state('Sent to GitHub ✓');
+        } catch (e) { state((e.message.startsWith('GitHub') ? e.message : 'No internet') + '. Tap Copy result and paste it in the chat.'); }
+    }
+    async function copy() {
+        const { midi, ...short } = report; // the MIDI list is too long to paste
+        try { await navigator.clipboard.writeText(text(report) + '\n\n' + JSON.stringify(short)); $('layerTestCopy').textContent = 'Copied ✓'; }
+        catch (e) { $('layerTestCopy').textContent = 'Could not copy'; }
+        setTimeout(() => { $('layerTestCopy').textContent = 'Copy result'; }, 2000);
+    }
+
+    function paint() {
+        $('layerTestRun').textContent = running ? 'Stop' : 'Layer test';
+        $('layerTestCopy').hidden = !report;
+    }
+    $('layerTestRun').addEventListener('click', run);
+    $('layerTestCopy').addEventListener('click', copy);
+    return { get running() { return running; }, get report() { return report; } };
+})();
