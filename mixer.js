@@ -135,7 +135,7 @@ const Mixer = (() => {
             const card = $('card-' + p), t = currentTone[p], on = activePart === p, v = volume(p);
             card.classList.toggle('mx-armed', on);
             card.querySelector('.mx-tone').textContent = t ? t.text : '—';
-            card.querySelector('.mx-cat').textContent = !Virtual.owns(p) ? byId.get(t?.id)?.category || '' : window.sf2Ready ? 'VIRTUAL · on this device' : 'VIRTUAL · loading…';
+            card.querySelector('.mx-cat').textContent = !Virtual.owns(p) ? byId.get(t?.id)?.category || '' : 'VIRTUAL · ' + Virtual.status(p);
             const r = card.querySelector('input'); if (Number(r.value) !== v) r.value = v;
             r.style.setProperty('--p', (v / 1.27) + '%');
             card.querySelector('.mx-val').textContent = v;
@@ -165,20 +165,30 @@ const Mixer = (() => {
         Promise.resolve().then(() => { queued = false; paint(); });
     }
 
-    function init() {
+    // Reads the tone list, again when the player adds or removes a sound file.
+    function loadTones() {
         tones = window.toneSearch.U1.allTones.map(t => ({ ...t, text: (t.id + ' ' + t.name + ' ' + t.category).toLowerCase() }));
         byId = new Map(tones.map(t => [t.id, t]));
         const counts = new Map();
         tones.forEach(t => counts.set(t.category, (counts.get(t.category) || 0) + 1));
+        $('mxCats').innerHTML = [['', 'All', tones.length], ['VIRTUAL', 'VIRTUAL', counts.get('VIRTUAL')], ...[...counts].filter(([c]) => c !== 'VIRTUAL').map(([c, n]) => [c, c, n])]
+            .map(([k, l, n]) => `<button type="button" data-cat="${esc(k)}"><span>${esc(l)}</span><span>${n}</span></button>`).join('');
+    }
+    function reload() {
+        if (!ready) return;
+        const all = window.toneSearch.U1.allTones; // one list, shared by the three layers
+        all.splice(0, all.length, ...all.filter(t => t.category !== 'VIRTUAL'), ...Virtual.tones);
+        loadTones(); renderList();
+    }
+
+    function init() {
+        loadTones();
         $('mxLayers').innerHTML = PARTS.map(p => `<div class="mx-layer mx-${p}" id="card-${p}" data-part="${p}">
             <div class="mx-head"><div class="mx-move" role="group" aria-label="Layer of this tone">${PARTS.map(x => x === p ? `<button type="button" class="on" data-act="arm" data-to="${x}" aria-label="On ${x}. Choose tones for ${x}">${x}</button>` : `<button type="button" data-act="swap" data-to="${x}" title="Move this tone to ${x} (swaps ${p} and ${x})" aria-label="Move this tone to ${x}">${x}</button>`).join('')}</div>
             <div class="mx-title"><div class="mx-tone"></div><div class="mx-cat"></div></div></div>
             <div class="mx-ctl"><label class="mx-vol">Vol <input type="range" id="mxVol-${p}" min="0" max="127" aria-label="${p} volume"><b class="mx-val"></b></label>
             <div class="mx-btns"><button type="button" data-act="prev" aria-label="Previous tone on ${p}"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button><button type="button" data-act="next" aria-label="Next tone on ${p}"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button><button type="button" data-act="mute">Mute</button><button type="button" data-act="solo">Solo</button><button type="button" data-act="eq">EQ</button></div></div>
         </div>`).join('');
-        $('mxCats').innerHTML = [['', 'All', tones.length], ['VIRTUAL', 'VIRTUAL', counts.get('VIRTUAL')], ...[...counts].filter(([c]) => c !== 'VIRTUAL').map(([c, n]) => [c, c, n])]
-            .map(([k, l, n]) => `<button type="button" data-cat="${esc(k)}"><span>${esc(l)}</span><span>${n}</span></button>`).join('');
-
         $('mxQuick').innerHTML = QUICK.map(([l, w]) => `<button type="button" data-q="${w || l.toLowerCase()}">${l}</button>`).join('');
 
         $('mxLayers').addEventListener('click', e => {
@@ -224,5 +234,5 @@ const Mixer = (() => {
         ready = true;
         renderList();
     }
-    return { init, refresh, gate, externalVolume, assign, setVolume };
+    return { init, reload, refresh, gate, externalVolume, assign, setVolume };
 })();

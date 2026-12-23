@@ -87,6 +87,104 @@ const Virtual = (() => {
     Object.entries(BLENDS).forEach(([n, voices], i) => addTone(2001 + i, n, voices, n === 'SOFT STRINGS' ? 'sustained' : 'pad'));
     GM_INSTRUMENTS.forEach(g => g.programs.forEach(([n, t]) => addTone(1001 + n, t.toUpperCase(), [[n, 100, 0]], g.name === 'Synth Pad' ? 'pad' : n >= 44 && n <= 54 && n !== 46 && n !== 47 ? 'sustained' : '')));
     const isVirtual = id => voicesOf.has(id);
+
+    // ---------------- the player's own sound files (.sf2) ----------------
+    // They stay on this device (IndexedDB) and are never uploaded. Only the list is read at start; a file goes into
+    // memory when a layer uses it. Ids come from the file name, so a preset finds the same file on another device.
+    let own = []; // { id, name, size, bank, sounds: [names] }
+    try { own = JSON.parse(localStorage.getItem('casioOwnSounds')) || []; } catch (e) {}
+    const loaded = new Map(); // file id -> 'loading' | 'ready' | 'missing'
+    const factory = tones.splice(0);
+    function listOwn() {
+        tones.length = 0;
+        own.forEach(f => f.sounds.forEach((n, i) => addTone(f.id + i, (f.sounds.length > 1 ? n : f.name).toUpperCase(), [[i, 100, 0, f.bank, f.id]], '')));
+        tones.push(...factory);
+    }
+    listOwn();
+    async function store(mode, run) {
+        const t = (await sf2OpenIDB()).transaction('sf2cache', mode), req = run(t.objectStore('sf2cache'));
+        return new Promise((ok, no) => { t.oncomplete = () => ok(req.result); t.onabort = t.onerror = () => no(t.error); });
+    }
+    // Finds the sounds of a file and gives them a bank of their own, so they never collide with other files.
+    function readFile(buf, bank) {
+        const d = new DataView(buf), tag = o => String.fromCharCode(...new Uint8Array(buf, o, 4)), names = [];
+        if (buf.byteLength < 100 || tag(0) !== 'RIFF' || tag(8) !== 'sfbk' || d.getUint32(4, true) + 8 > buf.byteLength) return names;
+        for (let o = 12; o + 12 <= buf.byteLength; o += 8 + d.getUint32(o + 4, true) + d.getUint32(o + 4, true) % 2) {
+            if (tag(o) !== 'LIST' || tag(o + 8) !== 'pdta') continue;
+            const at = o + 20, count = Math.min(128, d.getUint32(o + 16, true) / 38 - 1); // phdr comes first
+            for (let i = 0; i < count; i++) {
+                names.push(String.fromCharCode(...new Uint8Array(buf, at + i * 38, 20)).split('\0')[0].trim());
+                d.setUint16(at + i * 38 + 20, i, true); d.setUint16(at + i * 38 + 22, bank, true);
+            }
+            break;
+        }
+        return names;
+    }
+    const say = t => { $('sf2-own-status').textContent = t; };
+    async function addFiles(files) {
+        const problems = [];
+        for (const file of files) {
+            const name = file.name.replace(/\.sf[23]$/i, '').replace(/[_\s]+/g, ' ').trim();
+            say('Adding ' + name + '…');
+            try {
+                const buf = await file.arrayBuffer(), id = 10000 + [...name.toLowerCase()].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9999991, 7) * 128;
+                let bank = own.find(f => f.id === id)?.bank || 40;
+                while (own.some(f => f.id !== id && f.bank === bank)) bank++;
+                const sounds = readFile(buf, bank);
+                if (!sounds.length) { problems.push(name + ' is damaged or is not an .sf2 file.'); continue; }
+                await store('readwrite', s => s.put({ name, buffer: buf }, 'own:' + id));
+                own = [...own.filter(f => f.id !== id), { id, name, size: buf.byteLength, bank, sounds }];
+                localStorage.setItem('casioOwnSounds', JSON.stringify(own));
+                if (loaded.get(id) === 'ready') window.pcSynth.removeBank('own' + id);
+                loaded.delete(id);
+            } catch (e) { console.error('[own sounds]', e); problems.push(name + ' could not be saved: there may not be enough space on this device.'); }
+        }
+        navigator.storage?.persist?.(); // ask the browser not to clear them
+        listOwn(); Mixer.reload(); paintOwn(); engineReady();
+        say(problems.join(' '));
+    }
+    async function removeFile(id) {
+        const f = own.find(x => x.id === id), used = f && PARTS.filter(p => fileOf(p) === id);
+        if (!f) return;
+        if (used.length) return say(f.name + ' is in use on ' + used.join(', ') + '. Choose another tone there first.');
+        if (!confirm(`Remove "${f.name}" from this device?`)) return;
+        await store('readwrite', s => s.delete('own:' + id));
+        own = own.filter(x => x !== f);
+        localStorage.setItem('casioOwnSounds', JSON.stringify(own));
+        if (loaded.get(id) === 'ready') window.pcSynth.removeBank('own' + id);
+        loaded.delete(id); f.sounds.forEach((n, i) => voicesOf.delete(id + i));
+        listOwn(); Mixer.reload(); paintOwn(); say('');
+    }
+    function paintOwn() {
+        $('sf2-own').replaceChildren(...own.map(f => {
+            const li = document.createElement('li'), t = document.createElement('span'), b = document.createElement('button');
+            t.textContent = `${f.name} · ${Math.round(f.size / 1e6)} MB` + (f.sounds.length > 1 ? ` · ${f.sounds.length} sounds` : '');
+            b.type = 'button'; b.textContent = 'Remove'; b.setAttribute('aria-label', 'Remove ' + f.name); b.addEventListener('click', () => removeFile(f.id));
+            li.append(t, b); return li;
+        }));
+    }
+    const fileOf = p => voicesOf.get(currentTone[p]?.id)?.[0][4];
+    let queue = Promise.resolve();
+    function loadFile(id) {
+        if (loaded.has(id) || !window.pcSynth) return;
+        loaded.set(id, 'loading');
+        queue = queue.then(async () => {
+            const inUse = x => PARTS.some(p => fileOf(p) === x);
+            if (!inUse(id)) return loaded.delete(id);
+            // These files are big: the ones no layer uses leave the memory first.
+            [...loaded].forEach(([x, s]) => { if (s === 'ready' && !inUse(x)) { window.pcSynth.removeBank('own' + x); loaded.delete(x); } });
+            const buf = (await store('readonly', s => s.get('own:' + id)))?.buffer;
+            if (!buf) return loaded.set(id, 'missing');
+            readFile(buf, own.find(f => f.id === id).bank);
+            await window.pcSynth.addBank(buf, 'own' + id);
+            loaded.set(id, 'ready');
+            engineReady();
+        }).catch(e => { console.error('[own sounds]', e); loaded.set(id, 'missing'); }).then(() => Mixer.refresh());
+    }
+    function status(p) {
+        const s = fileOf(p) ? loaded.get(fileOf(p)) : 'ready';
+        return s === 'missing' ? 'file not found' : window.sf2Ready && s === 'ready' ? 'on this device' : 'loading…';
+    }
     const owns = p => isVirtual(currentTone[p]?.id);
     const PC_KEYS = ['KeyA', 'KeyW', 'KeyS', 'KeyE', 'KeyD', 'KeyF', 'KeyT', 'KeyG', 'KeyY', 'KeyH', 'KeyU', 'KeyJ', 'KeyK', 'KeyO', 'KeyL', 'KeyP', 'Semicolon'];
 
@@ -172,15 +270,17 @@ const Virtual = (() => {
     const programs = {}; // channel -> program loaded
     function syncPrograms() {
         const s = window.pcSynth; if (!s) return;
-        PARTS.forEach(p => voices(p).forEach(([prog], i) => {
-            const c = channels(p)[i];
-            if (programs[c] === prog) return;
-            programs[c] = prog; s.programChange(c, prog);
+        PARTS.forEach(p => voices(p).forEach(([prog, , , bank = 0, file], i) => {
+            if (file && loaded.get(file) !== 'ready') return loadFile(file);
+            const c = channels(p)[i], key = bank * 128 + prog;
+            if (programs[c] === key) return;
+            programs[c] = key; s.programChange(c, prog, bank);
         }));
     }
     function voiceOn(p, key, vel) {
         const s = window.pcSynth; if (!s) return [];
         syncPrograms();
+        if (fileOf(p) && loaded.get(fileOf(p)) !== 'ready') return []; // still loading
         return voices(p).map(([, , up], i) => {
             const t = [channels(p)[i], Math.max(0, Math.min(127, key + globalTranspose + (globalOctave + up) * 12))];
             s.noteOn(...t, vel);
@@ -195,6 +295,7 @@ const Virtual = (() => {
     }
     // The sound engine has just loaded: give it the state of the Mixer.
     function engineReady() {
+        if (!window.pcSynth) return;
         Object.keys(programs).forEach(c => delete programs[c]);
         syncPrograms();
         PARTS.forEach(p => EQ_CONTROLS.forEach(ctrl => { const val = eqState[p][ctrl.cc] ?? ctrl.def; cc(p, ctrl.cc, ctrl.cc === 7 ? Mixer.gate(p, val) : val); }));
@@ -402,6 +503,8 @@ const Virtual = (() => {
         </div>`).join('');
         setInterval(() => { if ($('vkMore').open && !document.hidden && $('view-synth').classList.contains('active')) showEngine(); }, 2000);
         $('vkMore').addEventListener('toggle', showEngine);
+        paintOwn();
+        $('sf2-file').addEventListener('change', async e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) await addFiles(files); });
         // The page closes: a layer that was on Virtual would stay silent on the Casio.
         window.addEventListener('pagehide', () => PARTS.filter(owns).forEach(p => midiOutput?.send([0xB0 | CHANNEL[p], 7, eqState[p][7] ?? 100])));
         window.addEventListener('pageshow', e => { if (e.persisted) PARTS.filter(owns).forEach(p => midiOutput?.send([0xB0 | CHANNEL[p], 7, 0])); });
@@ -431,5 +534,5 @@ const Virtual = (() => {
         ready = true;
         paint();
     }
-    return { init, refresh, external, releaseAll, tones, isVirtual, owns, family: id => familyOf.get(id), cc, fromCasio, toneChanged, dropHeld, engineReady };
+    return { init, refresh, external, releaseAll, tones, isVirtual, owns, family: id => familyOf.get(id), cc, fromCasio, toneChanged, dropHeld, engineReady, addFiles, status };
 })();

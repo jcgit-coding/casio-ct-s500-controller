@@ -1241,9 +1241,12 @@ async function sf2Init(source, name) {
             noteOff(channel, note) {
                 spessaSynth.noteOff(channel, note);
             },
-            programChange(channel, prog) {
+            programChange(channel, prog, bank = 0) {
+                spessaSynth.controllerChange(channel, 0, bank);
                 spessaSynth.programChange(channel, prog);
             },
+            addBank(buffer, id) { return spessaSynth.soundBankManager.addSoundBank(buffer, id); },
+            removeBank(id) { return spessaSynth.soundBankManager.deleteSoundBank(id); },
             stopAll() { spessaSynth.stopAll(true); },
             bend(channel, value) { spessaSynth.pitchWheel(channel, value); },
             applyCC(cc, val, channel) {
@@ -1272,7 +1275,9 @@ async function sf2Init(source, name) {
 (async () => {
     const statusEl = document.getElementById('sf2-status');
     const cached = await sf2LoadCache();
-    if (cached && await sf2Init(cached.buffer, cached.name)) return;
+    // Before v403 a file chosen by the player replaced the sounds of Virtual: now it is one more sound.
+    if (cached && cached.name !== 'soundfont.sf2') await Virtual.addFiles([{ name: cached.name, arrayBuffer: async () => cached.buffer }]);
+    else if (cached && await sf2Init(cached.buffer, cached.name)) return;
     try {
         if (statusEl) statusEl.innerHTML = '<span style="color:var(--accent);">Downloading…</span>';
         const res = await fetch('./soundfont.sf2');
@@ -1284,12 +1289,6 @@ async function sf2Init(source, name) {
     } catch(err) { console.error('SF2 load error:', err); }
     if (statusEl && !statusEl.dataset.sf2loaded) statusEl.innerHTML = '<span style="color:var(--text-muted);">Could not load the Virtual sound</span>';
 })();
-
-document.getElementById('sf2-file')?.addEventListener('change', async e => {
-    const file = e.target.files[0]; if (!file) return;
-    sf2SaveCache(file.name, await file.arrayBuffer());
-    await sf2Init(file, file.name);
-});
 
 // Mobile Web Audio API fix: AudioContext MUST be resumed via user gesture
 ['click', 'touchstart', 'touchend'].forEach(evt => {

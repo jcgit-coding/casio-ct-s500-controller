@@ -17,7 +17,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <script>
-    var V='v402';
+    var V='v403';
     (function(){
         if(localStorage.getItem('_cv')!==V){
             localStorage.setItem('_cv',V);
@@ -36,7 +36,7 @@
     <link rel="apple-touch-icon" href="icons/icon-192.png">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
-    <link rel="stylesheet" href="style.css?v402">
+    <link rel="stylesheet" href="style.css?v403">
 
 </head>
 <body>
@@ -102,7 +102,7 @@
                     <span id="statusText">Searching MIDI…</span>
                 </div>
                 <span id="appInfo">
-                <span id="appVersionBadge" style="font-size:13px; color: var(--text-muted); font-weight: 600; opacity: 0.5; padding-left: 5px; cursor: default;" title="App Version">v402</span>
+                <span id="appVersionBadge" style="font-size:13px; color: var(--text-muted); font-weight: 600; opacity: 0.5; padding-left: 5px; cursor: default;" title="App Version">v403</span>
                 <span id="offlineState" style="font-size:13px; font-weight:600; color:var(--text-muted);" role="status" title="A copy of the app and the songs is kept on this device to open without internet"></span>
                 </span>
                 <script>
@@ -541,7 +541,10 @@
                     <summary>Virtual sound <span id="sf2-status">Loading…</span></summary>
                     <p>Virtual has sounds of its own. Choose them in the Mixer, in the VIRTUAL category, and put them on U1, U2 or L like any Casio tone: the volume and the EQ of that layer then move Virtual, and the Casio stays silent on it.</p>
                     <p>They come out of this device, also when you play on the Casio. Connect its headphone output to a mixer, an amplifier or a speaker, or to AUDIO IN on the Casio with a 3.5 mm stereo cable to hear both together. Start with the volume low. <span id="vkDelay"></span></p>
-                    <label class="vk-file">Load another sound file (.sf2) <input type="file" id="sf2-file" accept=".sf2"></label>
+                    <label class="vk-file">Add your own sounds (.sf2) <input type="file" id="sf2-file" accept=".sf2" multiple></label>
+                    <p>They appear first in the VIRTUAL category of the Mixer. They stay on this device and are not uploaded: add them on each device you play with.</p>
+                    <ul class="vk-own" id="sf2-own"></ul>
+                    <p id="sf2-own-status" role="status"></p>
                     <p><b>Video calls (Zoom, OBS):</b> use Voicemeeter to send the browser audio to the call. If you prefer plugins (Kontakt, Keyscape), choose LoopMIDI as the MIDI output, play with "Play on: Casio" and receive the notes in the plugin.</p>
                 </details>
             </div>
@@ -867,21 +870,21 @@
 
     <script src="raw_tones.js"></script>
     <script src="raw_rhythms.js"></script>
-    <script src="eq.js?v402"></script>
-    <script src="pitch.js?v402"></script>
-    <script src="presets.js?v402"></script>
-    <script src="mixer.js?v402"></script>
-    <script src="virtual.js?v402"></script>
-    <script src="update.js?v402"></script>
-    <script src="app.js?v402"></script>
-    <script src="chords.js?v402"></script>
-    <script src="harmony.js?v402"></script>
-    <script src="focus.js?v402"></script>
-    <script src="events-sync.js?v402"></script>
-    <script src="library.js?v402"></script>
-    <script src="trainer.js?v402"></script>
-    <script src="layer-test.js?v402"></script>
-    <script src="token-qr.js?v402"></script>
+    <script src="eq.js?v403"></script>
+    <script src="pitch.js?v403"></script>
+    <script src="presets.js?v403"></script>
+    <script src="mixer.js?v403"></script>
+    <script src="virtual.js?v403"></script>
+    <script src="update.js?v403"></script>
+    <script src="app.js?v403"></script>
+    <script src="chords.js?v403"></script>
+    <script src="harmony.js?v403"></script>
+    <script src="focus.js?v403"></script>
+    <script src="events-sync.js?v403"></script>
+    <script src="library.js?v403"></script>
+    <script src="trainer.js?v403"></script>
+    <script src="layer-test.js?v403"></script>
+    <script src="token-qr.js?v403"></script>
 </body>
 </html>
 
