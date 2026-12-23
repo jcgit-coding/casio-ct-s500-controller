@@ -68,13 +68,6 @@ const Virtual = (() => {
     const WHITES = []; for (let m = LOW; m <= HIGH; m++) if (!isBlack(m)) WHITES.push(m);
     const W = 100 / WHITES.length;
     const left = m => WHITES.filter(x => x < m).length * W;
-    const OUTS = [['pc', 'Virtual'], ['casio', 'Casio'], ['both', 'Both']];
-    const SCENES = {
-        'Piano':       { U1: 1,   U2: 8,   L: 212, on: ['U1'] },
-        'Piano + pad': { U1: 1,   U2: 490, L: 271, on: ['U1', 'U2', 'L'] },
-        'Organ':       { U1: 92,  U2: 517, L: 215, on: ['U1', 'U2', 'L'] },
-        'Strings':     { U1: 271, U2: 517, L: 266, on: ['U1', 'U2', 'L'] },
-    };
     const BLENDS = { // [program, volume, octaves up]
         'WORSHIP PAD':  [[89, 100, 0], [49, 72, 0], [52, 50, 0]],
         'SOFT STRINGS': [[49, 100, 0], [48, 64, 0]],
@@ -194,10 +187,9 @@ const Virtual = (() => {
     const owns = p => isVirtual(currentTone[p]?.id);
     const PC_KEYS = ['KeyA', 'KeyW', 'KeyS', 'KeyE', 'KeyD', 'KeyF', 'KeyT', 'KeyG', 'KeyY', 'KeyH', 'KeyU', 'KeyJ', 'KeyK', 'KeyO', 'KeyL', 'KeyP', 'Semicolon'];
 
-    const st = { out: 'pc', on: { U1: true, U2: false, L: false }, power: true, split: 60, labels: true, vel: 'touch' };
+    const st = { on: { U1: true, U2: false, L: false }, power: true, split: 60, labels: true, vel: 'touch' };
     try {
         const s = JSON.parse(localStorage.getItem('casioVirtual')) || {};
-        if (OUTS.some(o => o[0] === s.out)) st.out = s.out;
         if (WHITES.includes(s.split) && s.split > LOW) st.split = s.split;
         if (s.vel === 'touch' || Number(s.vel) > 0) st.vel = s.vel;
         if (typeof s.power === 'boolean') st.power = s.power;
@@ -208,7 +200,7 @@ const Virtual = (() => {
     } catch (e) {}
     const save = () => { try { localStorage.setItem('casioVirtual', JSON.stringify(st)); } catch (e) {} };
 
-    let ready = false, sustain = false, pcBase = 60, sceneTimers = [];
+    let ready = false, sustain = false, pcBase = 60;
     const pointers = new Map(); // pointerId -> note under that finger (null = off the keys)
     const pressed = new Map();  // note -> Set of sources (fingers, computer keys)
     const sounding = new Map(); // note -> targets started at note-on, released on exactly those
@@ -222,13 +214,15 @@ const Virtual = (() => {
         if (!st.on.L) return upper;
         return !upper.length || m < st.split ? ['L'] : upper;
     }
+    // Each layer sounds where its tone is: Casio tones on the Casio, Virtual sounds on this device.
+    // Without a Casio connected, its tones are imitated here, to practise.
     function start(m, vel) {
         stop(m); // re-strike of a note the sustain was holding
         const targets = [];
         layersFor(m).forEach(p => {
-            const ch = CHANNEL[p], mine = owns(p);
-            if (!mine && (st.out !== 'pc' || !st.power) && midiOutput) { midiOutput.send([0x90 | ch, m, vel]); targets.push({ ch, note: m }); }
-            if (mine || st.out !== 'casio') voiceOn(p, m, vel).forEach(([c, n]) => targets.push({ ch: c, note: n, pc: true }));
+            const ch = CHANNEL[p];
+            if (!owns(p) && midiOutput) { midiOutput.send([0x90 | ch, m, vel]); targets.push({ ch, note: m }); }
+            else voiceOn(p, m, vel).forEach(([c, n]) => targets.push({ ch: c, note: n, pc: true }));
         });
         sounding.set(m, targets);
     }
@@ -432,8 +426,9 @@ const Virtual = (() => {
     function outputProblem() {
         if (!st.power) return midiOutput ? 'Virtual is off: these keys play on the Casio.' : 'Virtual is off and the Casio is not connected. Turn Virtual on in the Mixer.';
         if (!PARTS.some(p => st.on[p])) return 'Turn on U1, U2 or L to hear sound.';
-        if (st.out === 'casio' && !midiOutput && !PARTS.some(p => st.on[p] && owns(p))) return 'The Casio is not connected. Connect it or choose Virtual.';
-        if (st.out !== 'casio' && !window.pcSynth) return 'The Virtual sound is not ready yet.';
+        const here = PARTS.filter(p => st.on[p] && (owns(p) || !midiOutput));
+        if (here.length && !window.pcSynth) return 'The Virtual sound is not ready yet.';
+        if (!midiOutput && here.some(p => !owns(p))) return 'The Casio is not connected: its tones are imitated on this device.';
         return '';
     }
     function range(p) {
@@ -447,18 +442,13 @@ const Virtual = (() => {
     function paint() {
         PARTS.forEach(p => {
             const card = $('vkLayer-' + p);
-            card.classList.toggle('mx-armed', st.on[p]);
-            press01(card.querySelector('.mx-badge'), st.on[p]);
-            card.querySelector('.mx-tone').textContent = currentTone[p]?.text || '—';
-            card.querySelector('.mx-cat').textContent = range(p) + (owns(p) ? ' · Virtual sound' : '');
+            press01(card, st.on[p]);
+            card.querySelector('.vk-tone').textContent = currentTone[p]?.text || '—';
+            card.querySelector('small').textContent = range(p) + (owns(p) ? ' · Virtual' : '');
         });
-        document.querySelectorAll('#vkScenes button').forEach(b => {
-            const s = SCENES[b.dataset.scene];
-            press01(b, PARTS.every(p => st.on[p] === s.on.includes(p) && (!st.on[p] || currentTone[p]?.id === s[p])));
-        });
-        document.querySelectorAll('#vkOuts button').forEach(b => { press01(b, b.dataset.out === (st.power ? st.out : 'casio')); b.disabled = !st.power && b.dataset.out !== 'casio'; });
         press01($('vkLabels'), st.labels);
-        const upper = ['U1', 'U2'].filter(p => st.on[p]), split = st.on.L && upper.length, at = left(st.split);
+        const upper = ['U1', 'U2'].filter(p => st.on[p]), split = !!(st.on.L && upper.length), at = left(st.split);
+        $('vkSplitDown').hidden = $('vkSplitUp').hidden = !split;
         $('vkZones').innerHTML = [...(st.on.L ? [['L', 0, split ? at : 100, 0, 2]] : []), ...upper.map((p, i) => [p, split ? at : 0, split ? 100 - at : 100, upper.length > 1 ? i : 0, upper.length > 1 ? 1 : 2])]
             .map(([p, x, w, row, h]) => `<div class="mx-${p}" style="left:${x}%;width:${w}%;top:${row * 26}px;height:${h * 26 - 2}px">${p}</div>`).join('');
         document.querySelectorAll('#vkKeys button').forEach(k => {
@@ -478,15 +468,6 @@ const Virtual = (() => {
     }
 
     // ---------------- controls ----------------
-    function pickScene(key) {
-        const s = SCENES[key];
-        releaseAll();
-        PARTS.forEach(p => { st.on[p] = s.on.includes(p); });
-        save(); refresh();
-        // One tone at a time: a burst of Program Changes and CCs overflows the Casio's MIDI buffer.
-        sceneTimers.forEach(clearTimeout);
-        sceneTimers = [...s.on].reverse().filter(p => currentTone[p]?.id !== s[p]).map((p, i) => setTimeout(() => Mixer.assign(p, s[p], true), i * 400));
-    }
     function keyAt(x, y) {
         const k = document.elementFromPoint(x, y)?.closest?.('#vkKeys button');
         return k ? { m: Number(k.dataset.m), box: k.getBoundingClientRect() } : null;
@@ -567,13 +548,7 @@ const Virtual = (() => {
     function scrollTo(m) { const b = $('vkScroll'); b.scrollLeft = left(m) / 100 * b.scrollWidth - 8; }
 
     function init() {
-        $('vkScenes').innerHTML = Object.keys(SCENES).map(s => `<button type="button" data-scene="${s}">${s}</button>`).join('');
-        $('vkOuts').innerHTML = OUTS.map(([k, l]) => `<button type="button" data-out="${k}">${l}</button>`).join('');
-        $('vkLayers').innerHTML = PARTS.map(p => `<div class="mx-layer mx-${p}" id="vkLayer-${p}" data-part="${p}">
-            <div class="mx-head"><button type="button" class="mx-badge" aria-label="Turn layer ${p} on or off">${p}</button>
-            <div class="mx-title"><div class="mx-tone"></div><div class="mx-cat"></div></div>
-            <button type="button" class="vk-change" aria-label="Change the ${p} tone in the Mixer">Change</button></div>
-        </div>`).join('');
+        $('vkLayers').innerHTML = PARTS.map(p => `<button type="button" class="vk-layer mx-${p}" id="vkLayer-${p}"><b>${p}</b><span><span class="vk-tone"></span><small></small></span></button>`).join('');
         setInterval(() => { if ($('vkMore').open && !document.hidden && $('view-synth').classList.contains('active')) showEngine(); }, 2000);
         $('vkMore').addEventListener('toggle', showEngine);
         paintOwn(); showSus(); paintPower();
@@ -585,17 +560,7 @@ const Virtual = (() => {
         initKeys();
         initTyping();
 
-        $('vkScenes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickScene(b.dataset.scene); });
-        $('vkOuts').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; releaseAll(); st.out = b.dataset.out; save(); refresh(); });
-        PARTS.forEach(p => {
-            const card = $('vkLayer-' + p);
-            card.querySelector('.mx-badge').addEventListener('click', () => { releaseAll(); st.on[p] = !st.on[p]; save(); refresh(); });
-            card.querySelector('.vk-change').addEventListener('click', () => {
-                document.querySelector('.nav-tab[data-target="view-mixer"]').click();
-                switchEQ(p);
-                document.querySelector('.mx-browser').scrollIntoView({ block: 'start' });
-            });
-        });
+        PARTS.forEach(p => $('vkLayer-' + p).addEventListener('click', () => { releaseAll(); st.on[p] = !st.on[p]; save(); refresh(); }));
         $('vkSustain').addEventListener('click', () => setSustain(!sustain));
         $('vkLabels').addEventListener('click', () => { st.labels = !st.labels; save(); refresh(); });
         $('vkVelocity').addEventListener('change', e => { st.vel = e.target.value; save(); });

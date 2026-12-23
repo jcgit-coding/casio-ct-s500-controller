@@ -17,7 +17,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <script>
-    var V='v406';
+    var V='v407';
     (function(){
         if(localStorage.getItem('_cv')!==V){
             localStorage.setItem('_cv',V);
@@ -36,7 +36,7 @@
     <link rel="apple-touch-icon" href="icons/icon-192.png">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
-    <link rel="stylesheet" href="style.css?v406">
+    <link rel="stylesheet" href="style.css?v407">
 
 </head>
 <body>
@@ -103,7 +103,7 @@
                     <span id="statusText">Searching MIDI…</span>
                 </div>
                 <span id="appInfo">
-                <span id="appVersionBadge" style="font-size:13px; color: var(--text-muted); font-weight: 600; opacity: 0.5; padding-left: 5px; cursor: default;" title="App Version">v406</span>
+                <span id="appVersionBadge" style="font-size:13px; color: var(--text-muted); font-weight: 600; opacity: 0.5; padding-left: 5px; cursor: default;" title="App Version">v407</span>
                 <span id="offlineState" style="font-size:13px; font-weight:600; color:var(--text-muted);" role="status" title="A copy of the app and the songs is kept on this device to open without internet"></span>
                 </span>
                 <script>
@@ -508,15 +508,10 @@
         <!-- VIEW: VIRTUAL (teclado virtual; id view-synth) -->
         <div class="app-view" id="view-synth">
             <div class="mx vk">
-                <div class="vk-top">
-                    <h2>Virtual keyboard</h2>
-                    <div class="vk-group" id="vkScenes" role="group" aria-label="Scenes" title="They change the U1, U2 and L tones, on the Casio too"></div>
-                    <div class="vk-group vk-right"><b>Play on</b><span class="vk-group" id="vkOuts" role="group" aria-label="Play on"></span></div>
-                </div>
-                <div class="mx-layers" id="vkLayers"></div>
                 <section class="vk-body" aria-label="Instrument">
                     <div class="vk-panel">
                         <div class="vk-lcd" aria-live="polite"><div id="vkChord"></div><div id="vkNotes"></div></div>
+                        <div class="vk-layers" id="vkLayers" role="group" aria-label="Layers these keys play"></div>
                         <div class="vk-btns">
                             <button type="button" id="vkSustain">Sustain</button>
                             <button type="button" id="vkLabels">Note names</button>
@@ -548,7 +543,7 @@
                     <p>They appear first in the VIRTUAL category of the Mixer. They stay on this device and are not uploaded: add them on each device you play with.</p>
                     <ul class="vk-own" id="sf2-own"></ul>
                     <p id="sf2-own-status" role="status"></p>
-                    <p><b>Video calls (Zoom, OBS):</b> use Voicemeeter to send the browser audio to the call. If you prefer plugins (Kontakt, Keyscape), choose LoopMIDI as the MIDI output, play with "Play on: Casio" and receive the notes in the plugin.</p>
+                    <p><b>Video calls (Zoom, OBS):</b> use Voicemeeter to send the browser audio to the call. If you prefer plugins (Kontakt, Keyscape), choose LoopMIDI as the MIDI output, play a layer with a Casio tone and receive the notes in the plugin.</p>
                 </details>
             </div>
         </div>
@@ -873,21 +868,21 @@
 
     <script src="raw_tones.js"></script>
     <script src="raw_rhythms.js"></script>
-    <script src="eq.js?v406"></script>
-    <script src="pitch.js?v406"></script>
-    <script src="presets.js?v406"></script>
-    <script src="mixer.js?v406"></script>
-    <script src="virtual.js?v406"></script>
-    <script src="update.js?v406"></script>
-    <script src="app.js?v406"></script>
-    <script src="chords.js?v406"></script>
-    <script src="harmony.js?v406"></script>
-    <script src="focus.js?v406"></script>
-    <script src="events-sync.js?v406"></script>
-    <script src="library.js?v406"></script>
-    <script src="trainer.js?v406"></script>
-    <script src="layer-test.js?v406"></script>
-    <script src="token-qr.js?v406"></script>
+    <script src="eq.js?v407"></script>
+    <script src="pitch.js?v407"></script>
+    <script src="presets.js?v407"></script>
+    <script src="mixer.js?v407"></script>
+    <script src="virtual.js?v407"></script>
+    <script src="update.js?v407"></script>
+    <script src="app.js?v407"></script>
+    <script src="chords.js?v407"></script>
+    <script src="harmony.js?v407"></script>
+    <script src="focus.js?v407"></script>
+    <script src="events-sync.js?v407"></script>
+    <script src="library.js?v407"></script>
+    <script src="trainer.js?v407"></script>
+    <script src="layer-test.js?v407"></script>
+    <script src="token-qr.js?v407"></script>
 </body>
 </html>
 

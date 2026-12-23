@@ -654,17 +654,21 @@ header h1 {
 /* ── VIRTUAL: 61-KEY KEYBOARD (virtual.js, shares the .mx tokens) ── */
 /* The instrument body is dark in both themes, like the real keyboard. */
 .vk { --kb-body: #1d2027; --kb-btn: #2b303a; --kb-line: #4a505c; --kb-ink: #fff; --kb-mut: #b9c0cc; --kb-lcd: #07222b; --kb-lcd-ink: #8ef0ff; --kb-felt: #8c1024; --kb-white: #fbfbf8; --kb-shade: #d5d5d0; --kb-edge: #8d9096; --kb-label: #4a4f58; --kb-black: #17191d; --kb-black-hi: #33373f; }
-.vk-top, .vk-group, .vk-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.vk-top { gap: 10px 20px; }
-.vk-top h2 { font-size: 20px; font-weight: 800; }
-.vk-right { margin-left: auto; }
-.vk .mx-layer { cursor: default; }
+.vk-group, .vk-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .vk-body { background: var(--kb-body); color: var(--kb-ink); border-radius: 14px; padding: 16px; min-width: 0; }
-.vk-panel { gap: 16px 24px; margin-bottom: 14px; }
-.vk-lcd { flex: 1 1 240px; min-width: 0; min-height: 92px; padding: 12px 16px; border-radius: 8px; background: var(--kb-lcd); color: var(--kb-lcd-ink); }
-#vkChord { font-size: 32px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
-#vkNotes { font-weight: 600; margin-top: 4px; min-height: 19px; white-space: pre-wrap; }
-.vk-btns { display: grid; grid-template-columns: repeat(3, auto); gap: 8px; }
+.vk-panel { gap: 10px 12px; margin-bottom: 12px; }
+.vk-layers { flex: 3 1 480px; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.vk-body .vk-layer { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 12px; text-align: left; background: var(--kb-btn); border: 2px solid var(--kb-line); color: var(--kb-mut); }
+.vk-body .vk-layer.on { background: var(--kb-btn); border-color: var(--c); color: var(--kb-ink); }
+.vk-layer b { flex: none; min-width: 34px; padding: 6px 4px; border-radius: 6px; text-align: center; border: 1px solid var(--kb-line); }
+.vk-layer.on b { background: var(--c); color: var(--on); border-color: var(--c); }
+.vk-layer > span { min-width: 0; }
+.vk-tone, .vk-layer small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vk-layer small { font-size: 12px; font-weight: 500; }
+.vk-lcd { flex: 1 1 240px; min-width: 0; min-height: 64px; padding: 6px 16px; border-radius: 8px; background: var(--kb-lcd); color: var(--kb-lcd-ink); }
+#vkChord { font-size: 26px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+#vkNotes { font-weight: 600; margin-top: 4px; min-height: 19px; font-size: 14px; white-space: pre-wrap; }
+.vk-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .vk-body .vk-btns button:not(.on), .vk-btns select { background: var(--kb-btn); border-color: var(--kb-line); color: var(--kb-ink); }
 .vk select { min-height: 44px; max-width: 100%; padding: 0 10px; font: inherit; font-weight: 600; border: 1px solid var(--mx-line); border-radius: 8px; }
 .vk .vk-slide { display: none; }
@@ -688,14 +692,15 @@ header h1 {
 .vk-own li { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; overflow-wrap: anywhere; }
 .vk-own button { flex: none; }
 .vk-file input { display: block; margin-top: 6px; max-width: 100%; min-height: 32px; }
+@media (min-width: 1001px) and (min-height: 600px) { .vk-keys { height: clamp(170px, calc(100dvh - 440px), 460px); } }
 @media (max-width: 1200px), (max-width: 1300px) and (pointer: coarse) { .vk .vk-slide { display: block; } }
 @media (max-width: 1300px) and (pointer: coarse), (max-width: 768px) { .vk-wide { min-width: 1584px; } .vk-help { display: none; } }
 @media (max-width: 768px) and (min-height: 501px) {
-    .vk-right { margin-left: 0; }
     .vk-body { padding: 10px; }
     .vk-panel { gap: 12px; }
     .vk-lcd { flex-basis: 100%; min-height: 0; }
-    .vk-btns { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .vk-layers { flex-basis: 100%; grid-template-columns: minmax(0, 1fr); }
+    .vk-btns { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ── RESPONSIVE DESIGN (TABLETS & MOBILE) ────────────── */
@@ -1242,10 +1247,6 @@ select.search-input { font-size: 14px; font-weight: 600; }
     /* Virtual: the keys take the height that is left */
     .mx.vk { gap: 10px; }
     .vk-body { padding: 12px 16px; }
-    .vk-btns { grid-template-columns: repeat(4, auto); }
-    .vk-panel { flex-wrap: nowrap; gap: 16px; margin-bottom: 10px; }
-    .vk-lcd { flex-basis: 160px; }
-    .vk-keys { height: clamp(170px, calc(100dvh - 552px), 420px); }
 
     /* Harmony: the chord buttons and the keyboard they light up, side by side */
     .harmony-grid { padding-bottom: 0; margin-bottom: 12px !important; }
@@ -1299,10 +1300,6 @@ select.search-input { font-size: 14px; font-weight: 600; }
 }
 @media (min-width: 1001px) and (max-width: 1199px) and (min-height: 600px) {
     #mxPanel .mx-quick { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); }
-    .vk-panel { flex-wrap: wrap; gap: 10px 16px; }
-    .vk-btns { flex: 1 0 100%; grid-template-columns: repeat(8, auto); }
-    .vk-btns > * { padding: 0 8px !important; }
-    .vk-keys { height: clamp(140px, calc(100dvh - 612px), 420px); }
 }
 @media (min-width: 1200px) and (max-width: 1400px) and (min-height: 600px) {
     /* one row of controls: version and offline state go to the free corner of the header */
@@ -1378,12 +1375,10 @@ select.search-input { font-size: 14px; font-weight: 600; }
     #mxPanel .mx-tool-eq select { width: 100%; min-width: 0; padding-left: 6px; font-size: 13px; }
 
     /* Virtual: the keys first, the rest of the panel below */
-    .vk-top { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; order: -2; }
-    .vk-top h2 { display: none; }
-    .vk-top > *, .vk-top .vk-group { flex: none; flex-wrap: nowrap; margin: 0; }
     .mx.vk { gap: 6px; }
     .vk-body { order: -1; padding: 6px 8px; display: flex; flex-direction: column; }
     .vk-panel { order: 2; margin: 12px 0 4px; }
+    .vk-layers { flex-basis: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .vk-keys { height: calc(100dvh - 176px); min-height: 110px; }
     .vk-wide { min-width: 1584px; }
 
