@@ -371,7 +371,7 @@ const LayerTest = (() => {
         try {
             const res = await fetch(`https://api.github.com/repos/${RepertoireSync.repoPath}/contents/${file}`, { method: 'PUT', headers: { Authorization: `token ${pat}`, 'Content-Type': 'application/json' },
                 body: JSON.stringify({ message: `chore(telemetry): ${report.kind} test`, content: btoa(unescape(encodeURIComponent(JSON.stringify(report)))) }), signal: AbortSignal.timeout(20000) });
-            if (!res.ok) throw new Error([401, 403, 404].includes(res.status) ? 'GitHub did not accept the token (check it in Presets)' : 'GitHub answered ' + res.status);
+            if (!res.ok) throw new Error([401, 403, 404].includes(res.status) ? 'GitHub did not accept the token (check it in Settings)' : 'GitHub answered ' + res.status);
             state('Sent to GitHub ✓');
         } catch (e) { state((e.message.startsWith('GitHub') ? e.message : 'No internet') + '. Tap Copy result and paste it in the chat.'); }
     }

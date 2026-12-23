@@ -114,13 +114,14 @@ const TokenQr = (() => {
     }
     const say = t => { const p = box.querySelector('[role=status]'); if (p) p.textContent = t; };
 
+    const tell = t => { document.getElementById('syncTokenDisplay').innerText = t; };
     function show() {
         const token = ghPat();
-        if (!token) return updateSyncStatus('No token on this device yet. Tap Configure token first.');
+        if (!token) return tell('No token on this device yet. Type it above and press Save first.');
         let m;
-        try { m = QrCode.make(PREFIX + token); } catch (e) { return updateSyncStatus('This token is too long for a QR code.'); }
+        try { m = QrCode.make(PREFIX + token); } catch (e) { return tell('This token is too long for a QR code.'); }
         const n = m.length, path = m.map((row, y) => row.map((on, x) => (on ? `M${x + 4} ${y + 4}h1v1h-1z` : '')).join('')).join('');
-        open('Pass the token to another device', `<p>On the other device open Presets, tap <b>Scan QR</b> and point its camera here. Anyone who scans it gets the token, so do not let others photograph it.</p>
+        open('Pass the token to another device', `<p>On the other device open Settings, GitHub, tap <b>Scan QR</b> and point its camera here. Anyone who scans it gets the token, so do not let others photograph it.</p>
             <svg viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="QR code with the GitHub token" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${path}" fill="#000"/></svg><p role="status"></p>`);
         let left = SECONDS;
         const tick = () => { if (left <= 0) return shut(); say(`Hides in ${left--} s`); };
@@ -131,7 +132,7 @@ const TokenQr = (() => {
 
     async function scan() {
         let closed = false, done = false, stream = null, facing = '';
-        open('Scan the token', '<p>On the device that has the token open Presets, tap <b>Show QR</b> and point this camera at it.</p><video playsinline muted></video><button type="button" class="btn" data-switch hidden>Switch camera</button><p role="status">Allow the camera to continue.</p>');
+        open('Scan the token', '<p>On the device that has the token open Settings, GitHub, tap <b>Show QR</b> and point this camera at it.</p><video playsinline muted></video><button type="button" class="btn" data-switch hidden>Switch camera</button><p role="status">Allow the camera to continue.</p>');
         const stop = () => stream?.getTracks().forEach(t => t.stop());
         stopAll = () => { closed = true; stop(); };
         const video = box.querySelector('video'), swap = box.querySelector('[data-switch]');
@@ -203,7 +204,7 @@ const TokenQr = (() => {
         setGhPat(token);
         const field = document.getElementById('api-key-github');
         if (field) field.value = token;
-        document.getElementById('syncTokenDisplay').innerText = '✔ Token configured';
+        showTokenState();
         say(status ? 'Token saved on this device ✓' : 'Token saved on this device ✓ No internet to check it yet.');
         EventsSync.sync();
         syncPush();

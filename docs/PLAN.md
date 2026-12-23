@@ -780,9 +780,13 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
 - [x] 4ab. **23 dic, JC: "la tablet está reenviando audio al casio cuando toco sonidos del casio, revisa porque tengo esa duda"; "debe haber una forma de apagar el virtual, no siempre tengo el cable conectado"** → **v406**.
   - **Audio:** medido en PC con teclas simuladas en las tres capas y el pedal pisado: con tonos del Casio salen 0 notas y silencio. Solo suena la capa que tiene un sonido Virtual (también al volver a un tono del Casio queda muda).
   - **Botón *Virtual: On / Off*** en la barra del Mixer; se recuerda por equipo. Off: el motor de audio se detiene, la categoría VIRTUAL se oculta y las capas con sonido Virtual pasan a un tono parecido del Casio (los presets también). On: vuelven los sonidos que había, con el volumen puesto a mano.
-- [ ] 5. Presets separados de los ajustes técnicos.
+- [x] 5. Presets separados de los ajustes técnicos.
   - **23 dic, JC: "sigue con el mockup de Presets"** → mockup interactivo y privado: https://claude.ai/artifact/HgDitV2hzgQkKNJhSRaD2n. La app no se tocó. **Espera su OK.**
   - Hoy la página empieza por el token, la conexión y las pruebas; los presets quedan abajo. Propuesta: dos pestañas dentro de Presets, como Tones y EQ en el Mixer. *Presets*: sonido actual, guardar, y una tarjeta por preset con sus tonos, Room, Transpose y Octave. *Settings*: Connection, GitHub, PA console y Tests.
   - No se quita ninguna función. Cambios de forma: el token de GitHub se escribe en un solo lugar (hoy hay dos); el botón *Save* de cada preset, que sobrescribe, pasa a llamarse *Replace*; la confirmación sale en la tarjeta; "Valor" y "Nota" pasan a inglés; *Copy result* sigue saliendo al terminar una prueba. Nuevo: la marca *Loaded*.
   - Hallazgo: `presets.json` en GitHub está vacío; ningún preset se ha guardado allí. Revisar en la tableta si hay presets solo en ese equipo.
+  - **23 dic, JC: "separamos presets de mixer de settings?"; "por ejemplo que preset tenga su propio tab y que settings el suyo"** → **HECHO en v408**: *Presets* y *Settings* son dos pestañas del menú.
+    - *Presets*: sonido actual, guardar y una tarjeta por preset (Load, Replace, Delete, marca *Loaded*). Las cuatro escenas de Virtual están abajo, en *Ready-made sounds*; no se guardan en GitHub y usan el Room, Transpose y Octave del momento.
+    - *Settings*: Connection, GitHub (token en un solo lugar, QR), PA console y Tests. No se quitó ninguna función.
+    - **Falta JC:** revisar en la tableta que aparezcan sus presets.
 - [ ] 6. Arranger, Harmony y Trainer: revisar si basta con la base común.

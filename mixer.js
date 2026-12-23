@@ -160,6 +160,7 @@ const Mixer = (() => {
     // Coalesced repaint: app.js / eq.js call it on every tone, volume or part change.
     function refresh() {
         Virtual.refresh();
+        refreshPresets();
         if (!ready || queued) return;
         queued = true;
         Promise.resolve().then(() => { queued = false; paint(); });

@@ -518,7 +518,9 @@ function initCloudSync() {
 
         btnSaveKeys.addEventListener('click', () => {
             setGhPat(document.getElementById('api-key-github').value.trim());
+            showTokenState();
             EventsSync.sync();
+            if (ghPat()) syncPush(); else updateSyncStatus('Token removed');
             btnSaveKeys.innerText = 'Saved!';
             btnSaveKeys.style.background = '#00ffcc';
             btnSaveKeys.style.color = 'var(--on-accent)';
@@ -1081,8 +1083,8 @@ if (btnSaveCloud) {
     btnSaveCloud.addEventListener('click', async () => {
         const pat = ghPat();
         if (!pat) {
-            alert("Please go to PRESETS and configure your GitHub PAT to save to the cloud.");
-            document.querySelector('[data-target="view-settings"]')?.click();
+            alert("Add your GitHub token in Settings to save to the cloud.");
+            openSettings('setGithub');
             return;
         }
         

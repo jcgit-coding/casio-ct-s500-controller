@@ -131,10 +131,10 @@ const EventsSync = (() => {
         if (!b) return;
         const n = ops().filter(o => !o.hold).length, some = `${n} ${n === 1 ? 'change' : 'changes'}`;
         b.textContent = state === 'busy' ? 'Syncing events…'
-            : state === 'token' ? `GitHub did not accept the token${n ? `: ${some} not shared` : ''}. Check it in Presets`
+            : state === 'token' ? `GitHub did not accept the token${n ? `: ${some} not shared` : ''}. Check it in Settings`
             : state === 'offline' ? `No internet${n ? `: ${some} waiting` : ''}. Tap to retry`
             : state === 'error' ? `Could not sync${n ? ` ${some}` : ''}. Tap to retry`
-            : n && !ghPat() ? `${some} only on this device. Add your GitHub token in Presets to share`
+            : n && !ghPat() ? `${some} only on this device. Add your GitHub token in Settings to share`
             : n ? `${some} waiting…` : state === 'ok' ? 'Events synced ✓' : 'Events up to date';
         b.classList.toggle('warn', state === 'token' || state === 'error' || (n > 0 && !ghPat()));
     }

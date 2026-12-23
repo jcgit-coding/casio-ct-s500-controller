@@ -17,7 +17,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <script>
-    var V='v407';
+    var V='v408';
     (function(){
         if(localStorage.getItem('_cv')!==V){
             localStorage.setItem('_cv',V);
@@ -36,7 +36,7 @@
     <link rel="apple-touch-icon" href="icons/icon-192.png">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
-    <link rel="stylesheet" href="style.css?v407">
+    <link rel="stylesheet" href="style.css?v408">
 
 </head>
 <body>
@@ -50,11 +50,12 @@
             <div class="view-nav">
                 <button class="nav-tab active" data-target="view-mixer"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">tune</span>Mixer</button>
                 <button class="nav-tab" data-target="view-arranger"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">queue_music</span>Arranger</button>
-                <button class="nav-tab" data-target="view-settings"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">settings</span>Presets</button>
+                <button class="nav-tab" data-target="view-presets"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">folder</span>Presets</button>
                 <button class="nav-tab" data-target="view-harmony"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">music_note</span>Harmony</button>
                 <button class="nav-tab" data-target="view-synth"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">piano</span>Virtual</button>
                 <button class="nav-tab" data-target="view-library"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">library_music</span>Library</button>
                 <button class="nav-tab" data-target="view-trainer"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">model_training</span>Trainer</button>
+                <button class="nav-tab" data-target="view-settings"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">settings</span>Settings</button>
                 <button class="nav-tab nav-tab-external" id="btnOpenGraphs" title="Architecture graph: opens in a browser window"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">hub</span>Graphs</button>
             </div>
             <button type="button" id="btnUpdate" class="btn" title="Restart the app. If there is a new version, it loads that one">Reset app</button>
@@ -103,7 +104,7 @@
                     <span id="statusText">Searching MIDI…</span>
                 </div>
                 <span id="appInfo">
-                <span id="appVersionBadge" style="font-size:13px; color: var(--text-muted); font-weight: 600; opacity: 0.5; padding-left: 5px; cursor: default;" title="App Version">v407</span>
+                <span id="appVersionBadge" style="font-size:13px; color: var(--text-muted); font-weight: 600; opacity: 0.5; padding-left: 5px; cursor: default;" title="App Version">v408</span>
                 <span id="offlineState" style="font-size:13px; font-weight:600; color:var(--text-muted);" role="status" title="A copy of the app and the songs is kept on this device to open without internet"></span>
                 </span>
                 <script>
@@ -346,143 +347,111 @@
 
         </div>
 
-        <!-- =========== VIEW: SETTINGS & PRESETS =========== -->
-                <div class="app-view" id="view-settings">
-
-            <!-- Cloud Integration row -->
-            <div class="panel">
-                <div class="panel-title">Cloud Sync</div>
-                <div style="display:flex; flex-direction:column; gap:16px;">
-                    <p style="font-size:14px; color:var(--text-muted); line-height:1.5;">
-                        GitHub token used to save songs and share your events between devices. It is saved <b>only on this device</b>.
-                    </p>
+        <!-- VIEW: PRESETS (the sound of the Mixer, saved by name) -->
+        <div class="app-view" id="view-presets">
+            <div class="mx pr">
+                <section class="mx-browser pr-now">
                     <div>
-                        <label style="display:block; font-size:13px; font-weight:bold; margin-bottom:4px; color:var(--accent);">GitHub PAT (Cloud Sync)</label>
-                        <input type="password" id="api-key-github" class="search-input" placeholder="github_pat_..." style="width:100%" />
+                        <h2>Current sound</h2>
+                        <ul class="pr-lay" id="prNow"></ul>
+                        <p class="pr-info" id="prNowInfo"></p>
                     </div>
-                    <div style="display:flex; justify-content:flex-end;">
-                        <button id="btnSaveApiKeys" class="btn btn-primary">Save</button>
+                    <form id="presetForm">
+                        <input type="text" id="presetName" class="search-input" placeholder="New preset name..." aria-label="New preset name" autocomplete="off">
+                        <button class="on" id="btnSavePreset">Save</button>
+                    </form>
+                </section>
+                <div class="pr-bar">
+                    <h2>My presets <span id="prCount"></span></h2>
+                    <span id="syncAutoStatus" role="status">Loading...</span>
+                    <div class="pr-tools">
+                        <button type="button" id="btnSyncPull" title="Load the presets saved on GitHub">Refresh</button>
+                        <button type="button" id="btnSyncPush" title="Save the presets to GitHub">Save now</button>
+                        <button type="button" id="btnExportPresets">Export (.json)</button>
+                        <button type="button" id="btnImportPresets">Import (.json)</button>
+                        <input type="file" id="fileImportPresets" accept=".json" hidden>
                     </div>
                 </div>
+                <div class="pr-grid" id="presetsList"></div>
+                <h2>Ready-made sounds</h2>
+                <div class="pr-grid" id="presetsReady"></div>
             </div>
+        </div>
 
-            <!-- MIDI Connection row -->
-            <div class="panel">
-                <div class="panel-title">MIDI Connection</div>
-                <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
-                    <p style="flex:1; font-size:14px; color:var(--muted); line-height:1.5; min-width:200px;">
-                        If keyboard is not detected on Android:<br>
-                        1. Use a <b>USB-OTG cable</b> (the WU-BT10 Bluetooth adapter is not visible to Chrome Android).<br>
-                        2. Open the page via <b>HTTPS</b>.<br>
-                        3. If you denied permission before: tap the lock icon next to the URL &rarr; Permissions &rarr; <b>MIDI &rarr; Allow</b>.
-                    </p>
-                    <div id="midiPermissionWarn" style="display:none; margin-top:12px; padding:14px 16px; background:rgba(255,51,102,0.12); border:1px solid rgba(255,51,102,0.45); border-radius:10px; font-size:14px; line-height:1.6;">
+        <!-- VIEW: SETTINGS -->
+        <div class="app-view" id="view-settings">
+            <div class="set">
+                <nav class="panel set-side" id="setSide" aria-label="Settings">
+                    <button type="button" class="btn" data-sec="setMidi">Connection</button>
+                    <button type="button" class="btn" data-sec="setGithub">GitHub</button>
+                    <button type="button" class="btn" data-sec="setPa">PA console</button>
+                    <button type="button" class="btn" data-sec="setTests">Tests</button>
+                </nav>
+                <section class="panel set-sec" id="setMidi">
+                    <div>
+                        <h2>MIDI connection</h2>
+                        <div class="set-row">
+                            <select id="midiTransport" class="search-input" aria-label="Connection" title="Auto: USB cable first, Bluetooth if there is no cable">
+                                <option value="auto">Auto (cable first)</option>
+                                <option value="wired">USB cable only</option>
+                                <option value="ble">Bluetooth only (WU-BT10)</option>
+                            </select>
+                            <button id="connectBtn" class="btn btn-primary">Reconnect MIDI</button>
+                        </div>
+                        <code id="midiTransportInfo">—</code>
+                        <div id="midiPermissionWarn" style="display:none; margin-top:12px; padding:14px 16px; background:rgba(255,51,102,0.12); border:1px solid rgba(255,51,102,0.45); border-radius:10px; font-size:14px; line-height:1.6;">
                         <b style="color:var(--danger);">MIDI Permission Blocked</b><br>
                         Chrome saved your previous denial. To reset it:<br>
                         1. Tap the <b>lock</b> icon next to the site URL.<br>
                         2. Go to <b>Permissions</b> and enable <b>MIDI Devices &rarr; Allow</b>.<br>
                         3. If it does not appear, use <b>Reset permissions</b>, reload and accept the prompt.
                     </div>
-                    <button id="connectBtn" class="btn btn-primary" style="white-space:nowrap">Reconnect MIDI</button>
-                    <div style="flex-basis:100%; display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:10px;">
-                        <span class="pitch-label" style="font-size:13px;">Connection</span>
-                        <select id="midiTransport" class="search-input" title="Auto: USB cable first, Bluetooth if there is no cable">
-                            <option value="auto">Auto (cable first)</option>
-                            <option value="wired">USB cable only</option>
-                            <option value="ble">Bluetooth only (WU-BT10)</option>
-                        </select>
-                        <code id="midiTransportInfo" style="flex:1; min-width:240px; font-size:13px; color:var(--text-muted); font-family:var(--font-mono);">—</code>
                     </div>
-                    <p style="flex-basis:100%; font-size:13px; color:var(--text-muted); line-height:1.5; margin:6px 0 0;">
-                        <b>Bluetooth on Windows:</b> the WU-BT10 only pairs as <i>audio</i>; its Bluetooth MIDI does not work on Windows (Casio limits it to Android/iOS with Chordana). For MIDI on the PC use the <b>USB cable</b> or a standard BLE MIDI adapter. This option only helps if Windows exposes a Bluetooth MIDI port.
-                    </p>
-                    <div style="flex-basis:100%; margin-top:14px; padding-top:12px; border-top:1px solid var(--panel-border); display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                        <span class="pitch-label" style="font-size:13px;">Pitch</span>
-                        <code id="pitchDiag" style="flex:1; min-width:240px; font-size:13px; color:var(--text-muted); font-family:var(--font-mono); line-height:1.6; white-space:pre-line;">—</code>
-                        <button id="pitchResync" class="btn">Re-sync</button>
-                        <button id="pitchSelftest" class="btn">Selftest</button>
-                        <button id="pitchCheck" class="btn" title="Plays Middle C on U1, then U2, then L, then all three together. With the SAME tone on the three parts they must sound at the same pitch; different tones can differ by their own recommended octave (the Casio sets a recommended octave shift per tone).">Pitch check</button>
+                    <div>
+                        <h3>If the keyboard is not detected on Android</h3>
+                        <p>1. Use a <b>USB-OTG cable</b> (the WU-BT10 Bluetooth adapter is not visible to Chrome Android).<br>
+                        2. Open the page via <b>HTTPS</b>.<br>
+                        3. If you denied permission before: tap the lock icon next to the URL &rarr; Permissions &rarr; <b>MIDI &rarr; Allow</b>.</p>
                     </div>
-                    <div style="flex-basis:100%; margin-top:14px; padding-top:12px; border-top:1px solid var(--panel-border); display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                        <span class="pitch-label" style="font-size:13px;">Layer test</span>
-                        <span style="flex:1; min-width:240px; font-size:13px; color:var(--text-muted); line-height:1.5;">Plays the tones of U1, U2 and L on the Casio for about 2 minutes and compares them with the microphone, to find out if one layer changes another. Use the Casio's own speakers, in a quiet room. The recording stays on this device: only numbers and MIDI messages go to GitHub. <b>Mix test</b> takes about 4 minutes: it loads 8 worship mixes, each in its Room, and measures how their tones blend. Both put your tones and EQ back and change no preset.</span>
-                        <button class="btn" id="layerTestRun">Layer test</button>
-                        <button class="btn" id="mixTestRun">Mix test</button>
-                        <button class="btn" id="layerTestCopy" hidden>Copy result</button>
-                        <code id="layerTestOut" role="status" style="flex-basis:100%; font-size:13px; color:var(--text-muted); font-family:var(--font-mono); line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere;">—</code>
+                    <div>
+                        <h3>Bluetooth on Windows</h3>
+                        <p>The WU-BT10 only pairs as <i>audio</i>; its Bluetooth MIDI does not work on Windows (Casio limits it to Android/iOS with Chordana). For MIDI on the PC use the <b>USB cable</b> or a standard BLE MIDI adapter. This option only helps if Windows exposes a Bluetooth MIDI port.</p>
                     </div>
-                    <div style="flex-basis:100%; margin-top:14px; padding-top:12px; border-top:1px solid var(--panel-border); display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                        <span class="pitch-label" style="font-size:13px;">Sustain test</span>
-                        <span style="flex-basis:100%; font-size:13px; color:var(--text-muted); line-height:1.5;">Turn on the Casio's own sustain (no pedal needed), play a chord, press ONE button, and note which one cuts the sound. Needs the Casio connected. The log also shows whether the Casio reports its sustain as CC64.</span>
-                        <button class="btn" id="susT1" title="Re-sends the current Cutoff value on U1 (no audible change)">1 CC</button>
-                        <button class="btn" id="susT2" title="Re-sends all current EQ values on U1 (no audible change)">EQ burst U1</button>
-                        <button class="btn" id="susT3" title="Re-sends the current tone (Bank + Program Change) on U1">Same tone U1</button>
-                        <button class="btn" id="susT4" title="Re-sends OCTAVE/TRANSPOSE to the 3 channels">Pitch RPN</button>
-                        <button class="btn" id="susT5" title="Re-applies the profile (all EQ values) on U1, U2 and L">Profile, 3 parts</button>
-                        <button class="btn" id="susT6" title="Cutoff on U1 +8 for half a second, then back to the current value">Cutoff +8, back</button>
-                        <button class="btn" id="susT7" title="Re-sends the current Reverb value on U1">Reverb same, U1</button>
-                        <button class="btn" id="susT8" title="Sends CC64 = 127 on U1 (sustain on over MIDI)">CC64 on U1</button>
-                        <button class="btn" id="susT9" title="Sends CC64 = 0 on U1 (sustain off over MIDI)">CC64 off U1</button>
-                        <button class="btn" id="susT10" title="Sends a raw CC72 (Release) on U1. The app no longer sends CC72 because it overwrites the Casio's own sustain; this button is only to confirm that">CC72 raw U1</button>
-                        <button class="btn" id="susT11" title="Re-applies the full profile on U1 only (12 msgs)">Profile U1 only</button>
-                        <button class="btn" id="susT12" title="Re-applies the full profile on U2 only (12 msgs)">Profile U2 only</button>
-                        <button class="btn" id="susT13" title="Re-applies the full profile on L only (12 msgs)">Profile L only</button>
-                        <code id="susLog" style="flex-basis:100%; font-size:13px; color:var(--text-muted); font-family:var(--font-mono); line-height:1.6; white-space:pre-line;">—</code>
+                </section>
+                <section class="panel set-sec" id="setGithub" hidden>
+                    <div>
+                        <h2>GitHub token</h2>
+                        <p>One token for presets, songs and events. It is saved <b>only on this device</b>. Leave it empty and press Save to remove it.</p>
+                        <div class="set-row">
+                            <input type="password" id="api-key-github" class="search-input" placeholder="github_pat_..." aria-label="GitHub token" autocomplete="off">
+                            <button id="btnSaveApiKeys" class="btn btn-primary">Save</button>
+                        </div>
+                        <p id="syncTokenDisplay" role="status">—</p>
                     </div>
-                </div>
-            </div>
-
-            
-              <!-- GitHub Presets -->
-              <div class="panel">
-                  <div class="panel-title" style="font-size:13px; margin-bottom:12px;"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">cloud_sync</span> Presets on GitHub</div>
-                  <div style="display:flex; flex-direction:column; gap:10px;">
-                      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                          <span id="syncAutoStatus" style="font-size:13px; color:var(--muted);">Loading...</span>
-                          <span id="syncTokenDisplay" style="font-size:13px; color:var(--muted);">—</span>
-                          <a href="#" id="btnSyncCreate" style="font-size:13px; color:var(--cat-color); font-weight:bold; text-decoration:none; margin-left:auto;">Configure token</a>
-                      </div>
-                      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                          <input type="text" id="syncToken" style="display:none;">
-                          <button class="btn btn-accent" id="btnSyncPull">Refresh</button>
-                          <button class="btn" id="btnSyncPush">Save now</button>
-                          <button class="btn" id="btnTokenShow" title="Show this device's GitHub token as a QR code for another device">Show QR</button>
-                          <button class="btn" id="btnTokenScan" title="Read the GitHub token from another device with the camera">Scan QR</button>
-                      </div>
-                      <p style="font-size:13px; color:var(--muted); line-height:1.4; margin:0;">Presets are automatically loaded from GitHub upon opening the app. To save changes you need a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--cat-color);">GitHub token</a>: choose only the repository <code>casio-ct-s500-controller</code> and the permission <b>Contents: Read and write</b>. Configure it once, then pass it to your other devices with <b>Show QR</b> and <b>Scan QR</b>.</p>
-                  </div>
-              </div>
-
-              <!-- Presets library - full width, no grid constraint -->
-            <div class="panel presets-panel">
-                <div class="panel-title" style="font-size:13px; margin-bottom:16px;"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">folder</span> Presets Library</div>
-                <div class="preset-save-row">
-                    <input type="text" id="presetName" class="search-input" placeholder="New preset name...">
-                    <button class="btn btn-accent" id="btnSavePreset">Save</button>
-                </div>
-                
-                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-                    <button class="btn" id="btnExportPresets" style="flex:1"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px; font-size:16px;">download</span> Export Library (.json)</button>
-                    <button class="btn" id="btnImportPresets" style="flex:1"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px; font-size:16px;">upload</span> Import (.json)</button>
-                    <input type="file" id="fileImportPresets" accept=".json" style="display:none;">
-                </div>
-                <div class="presets-list" id="presetsList"></div>
-            </div>
-
-
-              <!-- Consola PA -->
-              <div class="panel">
-                  <div class="panel-title" style="font-size:13px; margin-bottom:14px;"><span class="material-symbols-outlined" style="vertical-align:middle; margin-right:5px;">speaker</span> PA console &mdash; Casio CT-S500</div>
-                  <div style="background:rgba(255,80,80,.08); border:1px solid rgba(255,80,80,.3); border-radius:8px; padding:10px 14px; margin-bottom:12px; font-size:13px; line-height:1.6; color:var(--danger);">
-                      <b>&#9888; Distortion:</b> the main cause is GAIN set too high. On a LINE input the Casio already arrives loud &mdash; lower it first.
-                  </div>
-                  <table style="width:100%; border-collapse:collapse; font-size:13px;">
+                    <div>
+                        <h3>Pass it to another device</h3>
+                        <div class="set-row">
+                            <button class="btn" id="btnTokenShow" title="Show this device's GitHub token as a QR code for another device">Show QR</button>
+                            <button class="btn" id="btnTokenScan" title="Read the GitHub token from another device with the camera">Scan QR</button>
+                        </div>
+                    </div>
+                    <div>
+                        <h3>How to get one</h3>
+                        <p>Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub token</a>: choose only the repository <code>casio-ct-s500-controller</code> and the permission <b>Contents: Read and write</b>. Configure it once, then pass it to your other devices with <b>Show QR</b> and <b>Scan QR</b>.</p>
+                    </div>
+                </section>
+                <section class="panel set-sec" id="setPa" hidden>
+                    <div>
+                        <h2>PA console &mdash; Casio CT-S500</h2>
+                        <p class="set-warn"><b>Distortion:</b> the main cause is GAIN set too high. On a LINE input the Casio already arrives loud &mdash; lower it first.</p>
+                    </div>
+                    <table style="width:100%; border-collapse:collapse; font-size:13px;">
                       <colgroup><col style="width:110px"><col style="width:130px"><col></colgroup>
                       <thead>
                           <tr style="color:var(--muted); font-size:13px; letter-spacing:.6px; border-bottom:1px solid var(--border);">
                               <th style="text-align:left; padding:4px 8px 6px 0;">Control</th>
-                              <th style="text-align:left; padding:4px 8px 6px;">Valor</th>
-                              <th style="text-align:left; padding:4px 0 6px;">Nota</th>
+                              <th style="text-align:left; padding:4px 8px 6px;">Value</th>
+                              <th style="text-align:left; padding:4px 0 6px;">Note</th>
                           </tr>
                       </thead>
                       <tbody>
@@ -497,14 +466,53 @@
                           <tr><td style="padding:7px 8px 7px 0; font-weight:700;">Fader</td><td style="padding:7px 8px; color:var(--accent);">Unity (0 dB)</td><td style="padding:7px 0; color:var(--muted); font-size:13px;">The line marked "0" on the channel</td></tr>
                       </tbody>
                   </table>
-                  <div style="margin-top:12px; padding:9px 13px; background:rgba(79,195,247,.07); border:1px solid rgba(79,195,247,.25); border-radius:7px; font-size:13px; color:var(--accent); line-height:1.6;">
-                      &#128161; <b>Right order:</b> raise GAIN (channel muted) to ~0 dB on loud passages &rarr; fader at unity &rarr; master fader for the room volume.
-                  </div>
-              </div>
+                    <p><b>Right order:</b> raise GAIN (channel muted) to ~0 dB on loud passages &rarr; fader at unity &rarr; master fader for the room volume.</p>
+                </section>
+                <section class="panel set-sec" id="setTests" hidden>
+                    <div>
+                        <h2>Pitch</h2>
+                        <div class="set-row">
+                            <button id="pitchResync" class="btn">Re-sync</button>
+                            <button id="pitchSelftest" class="btn">Selftest</button>
+                            <button id="pitchCheck" class="btn" title="Plays Middle C on U1, then U2, then L, then all three together. With the SAME tone on the three parts they must sound at the same pitch; different tones can differ by their own recommended octave (the Casio sets a recommended octave shift per tone).">Pitch check</button>
+                        </div>
+                        <code id="pitchDiag">—</code>
+                    </div>
+                    <div>
+                        <h2>Layer test and Mix test</h2>
+                        <p>Plays the tones of U1, U2 and L on the Casio for about 2 minutes and compares them with the microphone, to find out if one layer changes another. Use the Casio's own speakers, in a quiet room. The recording stays on this device: only numbers and MIDI messages go to GitHub. <b>Mix test</b> takes about 4 minutes: it loads 8 worship mixes, each in its Room, and measures how their tones blend. Both put your tones and EQ back and change no preset.</p>
+                        <div class="set-row">
+                            <button class="btn" id="layerTestRun">Layer test</button>
+                            <button class="btn" id="mixTestRun">Mix test</button>
+                            <button class="btn" id="layerTestCopy" hidden>Copy result</button>
+                        </div>
+                        <code id="layerTestOut" role="status">—</code>
+                    </div>
+                    <div>
+                        <h2>Sustain test</h2>
+                        <p>Turn on the Casio's own sustain (no pedal needed), play a chord, press ONE button, and note which one cuts the sound. Needs the Casio connected. The log also shows whether the Casio reports its sustain as CC64.</p>
+                        <div class="set-row">
+                        <button class="btn" id="susT1" title="Re-sends the current Cutoff value on U1 (no audible change)">1 CC</button>
+                        <button class="btn" id="susT2" title="Re-sends all current EQ values on U1 (no audible change)">EQ burst U1</button>
+                        <button class="btn" id="susT3" title="Re-sends the current tone (Bank + Program Change) on U1">Same tone U1</button>
+                        <button class="btn" id="susT4" title="Re-sends OCTAVE/TRANSPOSE to the 3 channels">Pitch RPN</button>
+                        <button class="btn" id="susT5" title="Re-applies the profile (all EQ values) on U1, U2 and L">Profile, 3 parts</button>
+                        <button class="btn" id="susT6" title="Cutoff on U1 +8 for half a second, then back to the current value">Cutoff +8, back</button>
+                        <button class="btn" id="susT7" title="Re-sends the current Reverb value on U1">Reverb same, U1</button>
+                        <button class="btn" id="susT8" title="Sends CC64 = 127 on U1 (sustain on over MIDI)">CC64 on U1</button>
+                        <button class="btn" id="susT9" title="Sends CC64 = 0 on U1 (sustain off over MIDI)">CC64 off U1</button>
+                        <button class="btn" id="susT10" title="Sends a raw CC72 (Release) on U1. The app no longer sends CC72 because it overwrites the Casio's own sustain; this button is only to confirm that">CC72 raw U1</button>
+                        <button class="btn" id="susT11" title="Re-applies the full profile on U1 only (12 msgs)">Profile U1 only</button>
+                        <button class="btn" id="susT12" title="Re-applies the full profile on U2 only (12 msgs)">Profile U2 only</button>
+                        <button class="btn" id="susT13" title="Re-applies the full profile on L only (12 msgs)">Profile L only</button>
+                        </div>
+                        <code id="susLog">—</code>
+                    </div>
+                </section>
+            </div>
         </div>
 
 
-        
         <!-- VIEW: VIRTUAL (teclado virtual; id view-synth) -->
         <div class="app-view" id="view-synth">
             <div class="mx vk">
@@ -868,21 +876,21 @@
 
     <script src="raw_tones.js"></script>
     <script src="raw_rhythms.js"></script>
-    <script src="eq.js?v407"></script>
-    <script src="pitch.js?v407"></script>
-    <script src="presets.js?v407"></script>
-    <script src="mixer.js?v407"></script>
-    <script src="virtual.js?v407"></script>
-    <script src="update.js?v407"></script>
-    <script src="app.js?v407"></script>
-    <script src="chords.js?v407"></script>
-    <script src="harmony.js?v407"></script>
-    <script src="focus.js?v407"></script>
-    <script src="events-sync.js?v407"></script>
-    <script src="library.js?v407"></script>
-    <script src="trainer.js?v407"></script>
-    <script src="layer-test.js?v407"></script>
-    <script src="token-qr.js?v407"></script>
+    <script src="eq.js?v408"></script>
+    <script src="pitch.js?v408"></script>
+    <script src="presets.js?v408"></script>
+    <script src="mixer.js?v408"></script>
+    <script src="virtual.js?v408"></script>
+    <script src="update.js?v408"></script>
+    <script src="app.js?v408"></script>
+    <script src="chords.js?v408"></script>
+    <script src="harmony.js?v408"></script>
+    <script src="focus.js?v408"></script>
+    <script src="events-sync.js?v408"></script>
+    <script src="library.js?v408"></script>
+    <script src="trainer.js?v408"></script>
+    <script src="layer-test.js?v408"></script>
+    <script src="token-qr.js?v408"></script>
 </body>
 </html>
 
