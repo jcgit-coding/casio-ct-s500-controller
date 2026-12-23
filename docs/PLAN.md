@@ -718,5 +718,14 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
   - **P5, registro:** la octava −1 es global; piano, pad y strings quedan en la misma zona, y un acorde en L por debajo del Do central baja a una zona donde las notas juntas suenan turbias. Es C2 de §2.0.
   - **P6, menores:** el vibrato no hace nada en 6 perfiles (123 tonos: rate/delay sin depth); pads y strings de apoyo llevan vibrato añadido (+4 a +6); en Live, coros y órgano de tubos bajan menos que el resto (40 → 35 frente a 40 → 28).
   - Orden propuesto: P1 y H1 (errores); luego, con Layer test hecho, P2 y P3 solo en capas de apoyo. Falta: OK de JC.
+- [ ] 4m. **22 dic, JC (corrige 4l: no era bass): "era brass, perdón, tambien revisa otros casos donde reverb pueda afectar cuando esté usando sustain en el casio, activo el sustain manualmente en el teclado, tuve malas experiencias por eso no lo activo desde la app, pero reverb puede estar afectando strings, pad, leads, synth, brass, etc, revisa a detalle".** Regla: la app no activa ni controla el sustain. Revisado.
+  - Tablas en `docs/REVISION_EQ.md` (sección SUS). Modelo de cálculo y MIDI simulado; nada oído. No se cambió la app.
+  - **S1, la app no toca el SUS:** 12 acciones probadas, ninguna manda CC72 ni CC64 (sin pedal pisado). Pero cambiar un tono desde la app hace que el Casio devuelva la caída de esa capa a su valor recomendado (guía ES-63); Bypass, cargar un preset, reconectar y Layer test reenvían los tres tonos y afectan a las tres capas. Room, EQ, volumen, octava y Focus no.
+  - **S2, reverb y SUS:** con SUS corto o apagado el reverb manda (strings: de 0,11 a 0,36 s; brass: de 0,11 a 0,23 s). Con SUS largo manda el propio SUS y el reverb añade poco (4 s: +5 %). Strings, pads, brass, leads, sax y órgano no decaen solos como el piano: con SUS el acorde anterior sigue a volumen pleno al empezar la caída.
+  - **S3, combinaciones con brass:** piano + BRASS +3,2 dB de reverb sobre el piano solo; + STRINGS +6,7; + WARM PAD +7,0. En esas mezclas el pad o las strings ponen 55–58 % del reverb y el brass 22–23 %. Con las capas de apoyo limitadas a 16: +1,5 / +2,6 / +2,4.
+  - **S4, volumen:** brass y synth-brass están como apoyo (igual que strings). Con strings sin piano quedan los dos en 100 y el pad en 90: ninguno destaca. Decidir con JC.
+  - **S5, echo:** leads, EDM, arpegios y guitarras eléctricas llevan echo 8–12; las repeticiones se suman a la cola del SUS.
+  - **Sin tocar la app:** el SUS se ajusta por capa en el Casio (guía ES-49, 0 a 9; 0 lo apaga en esa capa). Corrige P4: el SUS es intencional, no hay que apagarlo del todo. P1 (pedal) solo aplica si se usa pedal o si el Casio transmite el SUS como CC64, sin confirmar.
+  - Propuesta: limitar el reverb solo cuando la capa acompaña a otra; el tono solo conserva su sonido. Falta: OK de JC.
 - [ ] 5. Presets separados de los ajustes técnicos.
 - [ ] 6. Arranger, Harmony y Trainer: revisar si basta con la base común.

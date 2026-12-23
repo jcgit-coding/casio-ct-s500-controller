@@ -67,3 +67,30 @@ Cutoff a Vib. delay: diferencia respecto al diseño del propio tono (0 = sin cam
 | sfx | 7 | 100 | 0 | 0 | −10 | 0 | 0 | 0 | 30 / 28 / 40 / 30 | 0 | 8 | GM SF, GM SEASHORE | Jazz igual a Studio |
 
 Los faders Expression, Modulation, Glide time, Portamento, Sostenuto y Soft pedal no forman parte de ningún perfil: quedan como los dejes.
+
+## Reverb con el SUS del teclado activado
+
+JC activa el sustain a mano en el Casio; la app no lo controla. **Modelo de cálculo, no medición:** supone 2 s de reverb, faders lineales y que el envío al máximo iguala al sonido directo. El Casio no publica cuántos segundos es cada nivel de SUS (0 a 9).
+
+Segundos hasta que el acorde anterior baja 20 dB:
+
+| Cola del tono al soltar (60 dB) | Sin reverb | Reverb 26 (brass) | Reverb 40 (strings, coros) | Reverb 48 (pads) | Reverb 59 (pads en Hall) |
+|---|---|---|---|---|---|
+| Corta, 0,3 s | 0,11 | 0,23 | 0,36 | 0,41 | 0,47 |
+| 1 s | 0,34 | 0,40 | 0,46 | 0,50 | 0,55 |
+| 2 s | 0,67 | 0,70 | 0,74 | 0,76 | 0,80 |
+| 4 s | 1,33 | 1,36 | 1,39 | 1,41 | 1,44 |
+
+| Familia | Tonos | Reverb Studio / Live / Hall / Jazz | Echo | Con SUS |
+|---|---|---|---|---|
+| Pads | 52 | 46-50 / 32-36 / 57-60 / 50 | 0 | El caso con más reverb |
+| Strings (conjunto) | 20 | 40 / 28 / 52 / 40 | 0 | Alto |
+| Synth-strings | 18 | 36-40 / 25-28 / 47-51 / 40-44 | 0 | Alto |
+| Coros y órgano de tubos | 33 | 40 / 35 / 52 / 40 | 0 | Alto; en Live casi no baja |
+| Violín, viola, cello solistas | 14 | 32 / 22 / 46 / 36 | 0 | Medio |
+| Flautas | 35 | 32-34 / 22-24 / 46-48 / 36-38 | 0 | Medio |
+| Brass (conjunto y solista) | 35 | 22-26 / 15-18 / 36-40 / 26-30 | 0 | Moderado; sube mucho en Hall |
+| Synth-brass | 14 | 22 / 15 / 36 / 26 | 0 | Moderado; sube mucho en Hall |
+| Sax y reed | 39 | 26 / 18 / 40 / 30 | 0 | Moderado; sube mucho en Hall |
+| Leads | 59 | 22-26 / 15-18 / 33-37 / 26-30 | 8-10 | Moderado, más repeticiones del echo |
+| EDM, arpegios y plucks | 30 | 18-24 / 13-17 / 29-35 / 22-28 | 0-12 | Bajo, más repeticiones del echo |
