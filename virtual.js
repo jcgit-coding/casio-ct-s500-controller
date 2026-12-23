@@ -1,7 +1,7 @@
 // ======================================================================
 //  VIRTUAL VIEW (v370): 61-key keyboard with layers, split, touch velocity and chord display.
 //  Tones and volumes are the Mixer's (one single state). The key you press is sent as it is: the
-//  Casio applies OCTAVE/TRANSPOSE itself (RPN) and the PC synth gets the same shift here.
+//  Casio applies OCTAVE/TRANSPOSE itself (RPN) and Virtual's own sound gets the same shift here.
 //  Sustain here never sends CC64: note-offs are held back, so the player's pedal is not touched.
 // ======================================================================
 const Virtual = (() => {
@@ -14,7 +14,7 @@ const Virtual = (() => {
     const WHITES = []; for (let m = LOW; m <= HIGH; m++) if (!isBlack(m)) WHITES.push(m);
     const W = 100 / WHITES.length;
     const left = m => WHITES.filter(x => x < m).length * W;
-    const OUTS = [['pc', 'PC'], ['casio', 'Casio'], ['both', 'Both']];
+    const OUTS = [['pc', 'Virtual'], ['casio', 'Casio'], ['both', 'Both']];
     const KNOBS = [[74, 'Cutoff'], [73, 'Attack'], [91, 'Reverb'], [93, 'Chorus']];
     const SCENES = {
         'Piano':       { U1: 1,   U2: 8,   L: 212, on: ['U1'] },
@@ -22,14 +22,24 @@ const Virtual = (() => {
         'Organ':       { U1: 92,  U2: 517, L: 215, on: ['U1', 'U2', 'L'] },
         'Strings':     { U1: 271, U2: 517, L: 266, on: ['U1', 'U2', 'L'] },
     };
+    // The extra layer: one sound of its own for the Casio keys, apart from U1, U2 and L. [program, volume, octaves up]
+    const EXTRA_CH = [3, 4, 5];
+    const BLENDS = {
+        'Worship pad':  [[89, 100, 0], [49, 72, 0], [52, 50, 0]],
+        'Soft strings': [[49, 100, 0], [48, 64, 0]],
+        'Choir pad':    [[52, 92, 0], [89, 72, 0]],
+        'Shimmer pad':  [[89, 100, 0], [49, 52, 1]],
+    };
     const PC_KEYS = ['KeyA', 'KeyW', 'KeyS', 'KeyE', 'KeyD', 'KeyF', 'KeyT', 'KeyG', 'KeyY', 'KeyH', 'KeyU', 'KeyJ', 'KeyK', 'KeyO', 'KeyL', 'KeyP', 'Semicolon'];
 
-    const st = { out: 'pc', on: { U1: true, U2: false, L: false }, split: 60, labels: true, vel: 'touch', prog: { U1: -1, U2: -1, L: -1 } };
+    const st = { out: 'pc', on: { U1: true, U2: false, L: false }, split: 60, labels: true, vel: 'touch', prog: { U1: -1, U2: -1, L: -1 }, extra: '', gain: 100 };
     try {
         const s = JSON.parse(localStorage.getItem('casioVirtual')) || {};
         if (OUTS.some(o => o[0] === s.out)) st.out = s.out;
         if (WHITES.includes(s.split) && s.split > LOW) st.split = s.split;
         if (s.vel === 'touch' || Number(s.vel) > 0) st.vel = s.vel;
+        if (BLENDS[s.extra] || /^\d+$/.test(s.extra) && s.extra < 128) st.extra = s.extra;
+        if (s.gain >= 0 && s.gain <= 100) st.gain = Number(s.gain);
         if (typeof s.labels === 'boolean') st.labels = s.labels;
         PARTS.forEach(p => {
             if (typeof s.on?.[p] === 'boolean') st.on[p] = s.on[p];
@@ -100,7 +110,41 @@ const Virtual = (() => {
         if (ready && $('view-synth').classList.contains('active')) paintKeys();
     }
 
-    // PC sound: follows the Mixer tone (the Casio's program numbers follow General MIDI) unless chosen by hand.
+    // Casio keys on the extra layer. U1 and U2 send the same key twice: it sounds once, until the last one lets go.
+    const extraNotes = new Map(); // key -> { from: Set of channels, on: [[channel, note]] }
+    const extraParts = () => BLENDS[st.extra] || (st.extra === '' ? [] : [[Number(st.extra), 100, 0]]);
+    function syncExtra() {
+        const s = window.pcSynth; if (!s) return;
+        extraParts().forEach(([prog, vol], i) => {
+            const ch = EXTRA_CH[i];
+            s.programChange(ch, prog); s.applyCC(7, vol, ch); s.applyCC(91, 50, ch);
+        });
+    }
+    function casioNote(ch, key, vel) {
+        const s = window.pcSynth, held = extraNotes.get(key);
+        if (vel > 0) {
+            if (held) return held.from.add(ch);
+            const on = extraParts().map(([, , up], i) => [EXTRA_CH[i], Math.max(0, Math.min(127, key + globalTranspose + (globalOctave + up) * 12))]);
+            extraNotes.set(key, { from: new Set([ch]), on });
+            on.forEach(([c, n]) => s?.noteOn(c, n, vel));
+        } else if (held?.from.delete(ch) && !held.from.size) {
+            extraNotes.delete(key);
+            held.on.forEach(([c, n]) => s?.noteOff(c, n));
+        }
+    }
+    const casioPedal = v => EXTRA_CH.forEach(c => window.pcSynth?.applyCC(64, v, c));
+    function casioStop() {
+        extraNotes.forEach(h => h.on.forEach(([c, n]) => window.pcSynth?.noteOff(c, n)));
+        extraNotes.clear(); casioPedal(0);
+    }
+    function applyGain() { window.pcSynth?.setVolume(st.gain / 100); }
+    // What the browser says its own output takes; the cable and the Casio add almost nothing.
+    function showDelay() {
+        const c = window.pcSynth?._ctx, ms = c ? Math.round(((c.baseLatency || 0) + (c.outputLatency || 0)) * 1000) : 0;
+        $('vkDelay').textContent = !ms ? 'Play a note to see the delay of this device.' : `Delay of this device: about ${ms} ms. ` + (ms <= 20 ? 'Good for any sound.' : 'Best for pads and strings; keep the piano on the Casio.');
+    }
+
+    // Virtual's sound: follows the Mixer tone (the Casio's program numbers follow General MIDI) unless chosen by hand.
     const program = p => st.prog[p] >= 0 ? st.prog[p] : (currentTone[p]?.program ?? 0);
     function syncPrograms() {
         const s = window.pcSynth; if (!s) return;
@@ -137,8 +181,8 @@ const Virtual = (() => {
     }
     function outputProblem() {
         if (!PARTS.some(p => st.on[p])) return 'Turn on U1, U2 or L to hear sound.';
-        if (st.out === 'casio' && !midiOutput) return 'The Casio is not connected. Connect it or choose PC.';
-        if (st.out !== 'casio' && !window.pcSynth) return 'The PC sound is not ready yet.';
+        if (st.out === 'casio' && !midiOutput) return 'The Casio is not connected. Connect it or choose Virtual.';
+        if (st.out !== 'casio' && !window.pcSynth) return 'The Virtual sound is not ready yet.';
         return '';
     }
     function range(p) {
@@ -309,6 +353,16 @@ const Virtual = (() => {
         </div>`).join('');
         $('vkKnobs').innerHTML = KNOBS.map(([cc, l]) => `<div class="vk-knobbox" id="vkKnob-${cc}"><label class="vk-knob"><i></i><input type="range" min="0" max="127" aria-label="${l}"></label>${l}<output></output></div>`).join('');
         $('vkProgs').innerHTML = PARTS.map(p => `<label>${p} <select id="sf2-prog-${p}"><option value="-1">Automatic, from the tone</option>${GM_INSTRUMENTS.map(g => `<optgroup label="${g.name}">${g.programs.map(([n, t]) => `<option value="${n}">${t}</option>`).join('')}</optgroup>`).join('')}</select></label>`).join('');
+        $('vkExtra').innerHTML = `<option value="">Same as U1, U2 and L</option><optgroup label="Blends">${Object.keys(BLENDS).map(b => `<option>${b}</option>`).join('')}</optgroup>` +
+            GM_INSTRUMENTS.map(g => `<optgroup label="${g.name}">${g.programs.map(([n, t]) => `<option value="${n}">${t}</option>`).join('')}</optgroup>`).join('');
+        $('vkExtra').value = st.extra;
+        $('vkExtra').addEventListener('change', e => { casioStop(); st.extra = e.target.value; save(); syncExtra(); });
+        const gain = $('vkGain'), showGain = () => { $('vkGainVal').textContent = st.gain; gain.style.setProperty('--p', st.gain + '%'); };
+        gain.value = st.gain; showGain();
+        gain.addEventListener('input', () => { st.gain = Number(gain.value); applyGain(); showGain(); });
+        gain.addEventListener('change', save);
+        $('vkMore').addEventListener('toggle', showDelay);
+        setInterval(() => { if ($('vkMore').open && !document.hidden && $('view-synth').classList.contains('active')) showDelay(); }, 2000);
         initKeys();
         initTyping();
 
@@ -350,5 +404,5 @@ const Virtual = (() => {
         ready = true;
         paint();
     }
-    return { init, refresh, external, releaseAll, program };
+    return { init, refresh, external, releaseAll, program, casioNote, casioPedal, casioStop, engineReady() { syncExtra(); applyGain(); }, get extra() { return st.extra !== ''; } };
 })();

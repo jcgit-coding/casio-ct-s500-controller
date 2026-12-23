@@ -695,6 +695,9 @@ header h1 {
 .vk-check input { width: 22px; height: 22px; flex: none; }
 .vk-progs { display: flex; flex-wrap: wrap; gap: 10px 20px; }
 .vk-progs label { display: flex; align-items: center; gap: 8px; font-weight: 700; min-width: 0; }
+.vk-progs select { min-height: 44px; max-width: 100%; }
+.vk .vk-gain { flex: 1; min-width: 260px; max-width: 460px; margin: 0; --c: var(--accent); }
+.vk .vk-gain input { min-height: 44px; }
 .vk-file { display: block; font-weight: 600; }
 .vk-file input { display: block; margin-top: 6px; max-width: 100%; min-height: 32px; }
 @media (max-width: 1200px), (max-width: 1300px) and (pointer: coarse) { .vk .vk-slide { display: block; } }

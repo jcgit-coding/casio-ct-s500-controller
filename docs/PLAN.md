@@ -746,6 +746,8 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
   - **Solo Virtual, sin el Casio:** MENU → ajustes → Local Control Off en el teclado (guía ES-197); de fábrica On.
   - **Retraso medido en el PC de JC** (Chrome sin ventana): unos 5 a 14 ms de proceso más unos 42 ms que declara la salida de audio; se nota en piano, menos en pads y strings. Falta medir la tableta.
   - **Fallas encontradas:** con 30 notas fuertes Virtual pasa del máximo (pico 1,23) y puede distorsionar; su volumen es el de las capas del Casio, no tiene uno propio; en la app dice "PC sound" aunque suene en la tableta.
-  - **Propuesta, espera OK:** volumen propio, límite contra distorsión, nombre Virtual en los textos y mejores sonidos (pads y strings primero).
+  - **JC: "sí". HECHO en v401** (`virtual.js`, `app.js`), en Virtual → Virtual sound: *Sound for the Casio keys* (una capa propia, aparte de U1, U2 y L; el Mixer no la cambia; cada tecla suena una vez aunque U1 y U2 la manden dos), cuatro mezclas (Worship pad, Soft strings, Choir pad, Shimmer pad), *Virtual volume*, protección contra distorsión sin retraso añadido, y el retraso que declara el equipo. Textos "PC sound" → "Virtual sound". Sigue apagado de fábrica.
+  - Probado en navegador con teclas simuladas: capa, volumen, pedal, Silence, 45 notas fuertes sin pasar del máximo, 5 tamaños. **Falta:** JC lo oye en la tableta con el cable; nadie ha escuchado aún las mezclas.
+  - **Pendiente:** sonidos grabados mejores (otro banco .sf2): elegir archivo, licencia y tamaño, y pedir permiso para descargarlo.
 - [ ] 5. Presets separados de los ajustes técnicos.
 - [ ] 6. Arranger, Harmony y Trainer: revisar si basta con la base común.

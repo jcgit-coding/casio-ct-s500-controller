@@ -296,7 +296,7 @@ const TrainerApp = {
         // SpessaSynth must be initialized (PC Synth toggle ON + SF2 loaded)
         const synth = window.spessaSynth;
         if (!synth) {
-            this._showMidiStatus('The PC sound is not ready. Check it in Virtual, PC sound.', 'warn');
+            this._showMidiStatus('The Virtual sound is not ready. Check it in Virtual, Virtual sound.', 'warn');
             return;
         }
 

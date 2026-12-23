@@ -5,9 +5,9 @@ let midiAccess  = null;
 let midiInput   = null;
 let midiOutput  = null;
 
-// PC Synth active notes. Sustain pedal (CC64) is handled natively by SpessaSynth per channel.
+// Active notes of Virtual's sound (pcSynth). Sustain pedal (CC64) is handled natively by SpessaSynth per channel.
 const pcActiveNotes = {};     // "ch:note" -> { ch, shiftedNote }
-let pcSynthEnabled = false;  // the real keyboard also sounds through the PC synth (off by default)
+let pcSynthEnabled = false;  // the real keyboard also sounds on Virtual (off by default)
 
 // The app has NO sustain control: sustain is handled directly by the player (pedal / Casio panel).
 // The app NEVER sends CC72 (Release Time) to the keyboard: the Casio's own sustain is implemented
@@ -261,7 +261,7 @@ function initMIDI() {
 }
 
 function reconnectMIDI() {
-    // Detach old input handler first -- prevents ghost messages and PC Synth duplicate notes
+    // Detach old input handler first -- prevents ghost messages and Virtual duplicate notes
     if (midiInput) { midiInput.onmidimessage = null; }
     midiInput  = null;
     midiOutput = null;
@@ -362,7 +362,8 @@ function onMIDIMessage(e) {
         const cmd    = status & 0xF0;
         const noteCh = status & 0x0F;
         if (cmd === 0x90) {
-            if (d2 > 0) {
+            if (Virtual.extra) { Virtual.casioNote(noteCh, d1, d2); if (!d2) pcNoteOff(noteCh, d1); }
+            else if (d2 > 0) {
                 const shift = globalTranspose + globalOctave * 12;
                 const shiftedNote = Math.max(0, Math.min(127, d1 + shift));
                 pcActiveNotes[noteCh + ':' + d1] = { ch: noteCh, shiftedNote: shiftedNote };
@@ -372,9 +373,11 @@ function onMIDIMessage(e) {
                 pcNoteOff(noteCh, d1);
             }
         } else if (cmd === 0x80) {
+            Virtual.casioNote(noteCh, d1, 0);
             pcNoteOff(noteCh, d1);
         } else if (cmd === 0xB0 && d1 === 64) {
             Object.values(CHANNEL).forEach(ch => window.pcSynth.applyCC(64, d2, ch));
+            Virtual.casioPedal(d2);
         }
     }
 
@@ -486,7 +489,7 @@ function initApp() {
     }
     document.addEventListener("click", () => {
         if (!midiInitAttempted) { midiInitAttempted = true; initMIDI(); }
-        // Pre-init AudioContext on first gesture so PC synth is ready immediately
+        // Pre-init AudioContext on first gesture so Virtual is ready immediately
         if (window.pcSynth && typeof window.pcSynth._audio === 'function') window.pcSynth._audio();
     }, { once: true });
 
@@ -518,6 +521,7 @@ function initApp() {
             }
         });
         Virtual.releaseAll();
+        Virtual.casioStop();
         window.pcSynth?.stopAll();
     };
     window.silenceAll = silenceAll;
@@ -1149,7 +1153,7 @@ function sendCC(part, cc, value) {
     // CC72 (Release Time) belongs to the Casio's own sustain: MIDI Implementation 7.13 says it
     // "will be changed when sustain is used". Sending it overwrote the release the keyboard set
     // for its sustain and cut it on every profile / environment / tone change. It is therefore
-    // never sent to the keyboard (guard kept in case a future caller adds one); only the PC synth mirror gets it.
+    // never sent to the keyboard (guard kept in case a future caller adds one); only Virtual gets it.
     if (cc === 72) {
         if (window.pcSynth?.applyCC) window.pcSynth.applyCC(cc, value, ch);
         return;
@@ -1158,7 +1162,7 @@ function sendCC(part, cc, value) {
 
     if (cc === 7) value = Mixer.gate(part, value); // mute / solo
     if (midiOutput) midiOutput.send([0xB0 | ch, cc, value]);
-    // Mirror CCs al PC Synth en el canal de ese part
+    // Mirror CCs a Virtual en el canal de ese part
     if (window.pcSynth?.applyCC) window.pcSynth.applyCC(cc, value, ch);
 }
 
@@ -1221,7 +1225,7 @@ function _getSavedToneId(part) {
 }
 
 
-// --- PC SYNTH -- SpessaSynth: AudioWorklet (thread separado), SF2 nativo ---
+// --- VIRTUAL SOUND (pcSynth) -- SpessaSynth: AudioWorklet (thread separado), SF2 nativo ---
 window.pcSynth = null;
 window.sf2Ready = false;
 
@@ -1253,7 +1257,7 @@ let spessaSynth = null;
 
 async function sf2Init(source, name) {
     const statusEl = document.getElementById('sf2-status');
-    if (statusEl) statusEl.innerHTML = '<span style="color:var(--accent);">Loading PC sound…</span>';
+    if (statusEl) statusEl.innerHTML = '<span style="color:var(--accent);">Loading…</span>';
     try {
         // Local bundle on purpose: the CDN build pulled the latest spessasynth_core and broke the synth (v368).
         const { WorkletSynthesizer } = await import('./spessasynth_lib.min.js');
@@ -1284,13 +1288,24 @@ async function sf2Init(source, name) {
         await spessaSynth.soundBankManager.addSoundBank(sf2Buffer, 'main');
         await spessaSynth.isReady;
 
-        // Master gain at unity -- per-part volume is CC7 on each channel.
+        // Virtual's own volume; per-part volume is CC7 on each channel. The curve after it leaves normal levels alone and
+        // rounds off what goes over the top (many loud notes at once), with no added delay.
         // Disconnect the previous gain node first to avoid parallel audio paths on SF2 reload.
         if (window.pcSynth?._master) { try { window.pcSynth._master.disconnect(); } catch(e) {} }
         const masterGain = spessaCtx.createGain();
-        masterGain.gain.value = 1.0;
         spessaSynth.connect(masterGain);
-        masterGain.connect(spessaCtx.destination);
+        if (!spessaCtx._limiter) {
+            const RANGE = 4, KNEE = 0.7, pre = spessaCtx.createGain(), curve = new Float32Array(8193), shaper = spessaCtx.createWaveShaper();
+            curve.forEach((_, i) => {
+                const x = (i / 4096 - 1) * RANGE, a = Math.abs(x);
+                curve[i] = Math.sign(x) * (a <= KNEE ? a : KNEE + (0.98 - KNEE) * Math.tanh((a - KNEE) / (0.98 - KNEE)));
+            });
+            pre.gain.value = 1 / RANGE;
+            shaper.curve = curve;
+            pre.connect(shaper).connect(spessaCtx.destination);
+            spessaCtx._limiter = pre;
+        }
+        masterGain.connect(spessaCtx._limiter);
 
         window.pcSynth = {
             _synth: spessaSynth, _ctx: spessaCtx,
@@ -1307,6 +1322,7 @@ async function sf2Init(source, name) {
                 spessaSynth.programChange(channel, prog);
             },
             stopAll() { spessaSynth.stopAll(true); },
+            setVolume(v) { masterGain.gain.setTargetAtTime(v * v, spessaCtx.currentTime, 0.02); }, // squared: even steps to the ear
             applyCC(cc, val, channel) {
                 const ch = channel !== undefined ? channel : CHANNEL[activePart];
                 spessaSynth.controllerChange(ch, cc, val);
@@ -1321,6 +1337,7 @@ async function sf2Init(source, name) {
             });
         });
         ['U1','U2','L'].forEach(part => window.pcSynth.programChange(CHANNEL[part], Virtual.program(part)));
+        Virtual.engineReady();
         window.sf2Ready = true;
         Virtual.refresh();
         if (statusEl) {
@@ -1332,7 +1349,7 @@ async function sf2Init(source, name) {
         return true;
     } catch(err) {
         console.error('SF2 init error:', err);
-        if (statusEl) statusEl.innerHTML = '<span style="color:var(--text-muted);">Could not load the PC sound</span>';
+        if (statusEl) statusEl.innerHTML = '<span style="color:var(--text-muted);">Could not load the Virtual sound</span>';
         return false;
     }
 }
@@ -1343,7 +1360,7 @@ async function sf2Init(source, name) {
     const cached = await sf2LoadCache();
     if (cached && await sf2Init(cached.buffer, cached.name)) return;
     try {
-        if (statusEl) statusEl.innerHTML = '<span style="color:var(--accent);">Downloading PC sound…</span>';
+        if (statusEl) statusEl.innerHTML = '<span style="color:var(--accent);">Downloading…</span>';
         const res = await fetch('./soundfont.sf2');
         if (!res.ok) throw new Error('SF2 fetch failed: ' + res.status);
         const buffer = await res.arrayBuffer();
@@ -1351,7 +1368,7 @@ async function sf2Init(source, name) {
         await sf2Init(buffer, 'soundfont.sf2');
         return;
     } catch(err) { console.error('SF2 load error:', err); }
-    if (statusEl && !statusEl.dataset.sf2loaded) statusEl.innerHTML = '<span style="color:var(--text-muted);">Could not load the PC sound</span>';
+    if (statusEl && !statusEl.dataset.sf2loaded) statusEl.innerHTML = '<span style="color:var(--text-muted);">Could not load the Virtual sound</span>';
 })();
 
 document.getElementById('sf2-file')?.addEventListener('change', async e => {
@@ -1360,10 +1377,11 @@ document.getElementById('sf2-file')?.addEventListener('change', async e => {
     await sf2Init(file, file.name);
 });
 
-// PC Synth ON/OFF toggle
+// Casio keys on Virtual, ON/OFF
 document.getElementById('pcSynthToggle')?.addEventListener('change', e => {
     pcSynthEnabled = e.target.checked;
     // Stop any currently sounding notes when toggling off
+    if (!pcSynthEnabled) Virtual.casioStop();
     if (!pcSynthEnabled && window.pcSynth) {
         for (const note in pcActiveNotes) {
             const entry = pcActiveNotes[note];
