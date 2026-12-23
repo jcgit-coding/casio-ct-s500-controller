@@ -391,7 +391,10 @@ const LayerTest = (() => {
     }
     $('layerTestRun').addEventListener('click', () => run('layer'));
     $('mixTestRun').addEventListener('click', () => run('mix'));
-    $('vkMatch').addEventListener('click', () => { if (!window.pcSynth) return; run('match'); });
+    $('vkMatch').addEventListener('click', () => {
+        if (!window.pcSynth || !Virtual.power) { $('vkMatchOut').textContent = Virtual.power ? 'The Virtual sound is not ready yet.' : 'Turn Virtual on in the Mixer first.'; return; }
+        run('match');
+    });
     $('layerTestCopy').addEventListener('click', copy);
     return { get running() { return !!running; }, get report() { return report; } };
 })();

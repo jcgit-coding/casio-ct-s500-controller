@@ -249,7 +249,7 @@ function loadPreset(data) {
             }
             const byId = typeof data.tones[part] === 'number';
             selectToneInList(part, byId
-                ? (d)    => d.id === data.tones[part]
+                ? (d)    => d.id === Virtual.resolve(data.tones[part])
                 : (d, o) => o.text === data.tones[part]);
         }
     });

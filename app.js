@@ -1295,7 +1295,7 @@ async function sf2Init(source, name) {
 // Mobile Web Audio API fix: AudioContext MUST be resumed via user gesture
 ['click', 'touchstart', 'touchend'].forEach(evt => {
     document.addEventListener(evt, () => {
-        if (window.pcSynth && window.pcSynth.synth && window.pcSynth.synth.ctx && window.pcSynth.synth.ctx.state === 'suspended') {
+        if (window.pcSynth && window.pcSynth.synth && window.pcSynth.synth.ctx && window.pcSynth.synth.ctx.state === 'suspended' && Virtual.power) {
             window.pcSynth.synth.ctx.resume();
         }
     }, { once: false, passive: true });

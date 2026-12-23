@@ -194,12 +194,13 @@ const Virtual = (() => {
     const owns = p => isVirtual(currentTone[p]?.id);
     const PC_KEYS = ['KeyA', 'KeyW', 'KeyS', 'KeyE', 'KeyD', 'KeyF', 'KeyT', 'KeyG', 'KeyY', 'KeyH', 'KeyU', 'KeyJ', 'KeyK', 'KeyO', 'KeyL', 'KeyP', 'Semicolon'];
 
-    const st = { out: 'pc', on: { U1: true, U2: false, L: false }, split: 60, labels: true, vel: 'touch' };
+    const st = { out: 'pc', on: { U1: true, U2: false, L: false }, power: true, split: 60, labels: true, vel: 'touch' };
     try {
         const s = JSON.parse(localStorage.getItem('casioVirtual')) || {};
         if (OUTS.some(o => o[0] === s.out)) st.out = s.out;
         if (WHITES.includes(s.split) && s.split > LOW) st.split = s.split;
         if (s.vel === 'touch' || Number(s.vel) > 0) st.vel = s.vel;
+        if (typeof s.power === 'boolean') st.power = s.power;
         if (typeof s.labels === 'boolean') st.labels = s.labels;
         PARTS.forEach(p => {
             if (typeof s.on?.[p] === 'boolean') st.on[p] = s.on[p];
@@ -226,7 +227,7 @@ const Virtual = (() => {
         const targets = [];
         layersFor(m).forEach(p => {
             const ch = CHANNEL[p], mine = owns(p);
-            if (!mine && st.out !== 'pc' && midiOutput) { midiOutput.send([0x90 | ch, m, vel]); targets.push({ ch, note: m }); }
+            if (!mine && (st.out !== 'pc' || !st.power) && midiOutput) { midiOutput.send([0x90 | ch, m, vel]); targets.push({ ch, note: m }); }
             if (mine || st.out !== 'casio') voiceOn(p, m, vel).forEach(([c, n]) => targets.push({ ch: c, note: n, pc: true }));
         });
         sounding.set(m, targets);
@@ -284,7 +285,7 @@ const Virtual = (() => {
         }));
     }
     function voiceOn(p, key, vel) {
-        const s = window.pcSynth; if (!s) return [];
+        const s = window.pcSynth; if (!s || !st.power) return [];
         syncPrograms();
         if (fileOf(p) && loaded.get(fileOf(p)) !== 'ready') return []; // still loading
         return voices(p).map(([, , up], i) => {
@@ -325,6 +326,52 @@ const Virtual = (() => {
         const ch = CHANNEL[p];
         [[0xB0 | ch, 7, 0], [0xB0 | ch, 0, 1], [0xB0 | ch, 32, 0], [0xC0 | ch, 0], [0xB0 | ch, 7, 0]].forEach(m => midiOutput.send(m));
     }
+    // ---------------- on / off ----------------
+    // Off: this device makes no sound at all (no cable connected, for example). The layers that had a Virtual sound take
+    // the most similar tone of the Casio, and get their Virtual sound back when it is turned on.
+    let replaced = {}, powerTimers = [];
+    function substitute(id) {
+        if (!isVirtual(id)) return id;
+        const blend = { 2001: 490, 2002: 271, 2003: 517, 2004: 490 }[id];
+        if (blend) return blend;
+        if (id <= 1128) return 637 + id - 1001; // GM TONES of the Casio, same order
+        const n = own.find(f => id >= f.id && id < f.id + 128)?.name || '';
+        return /guitar/i.test(n) ? 664 : /pad/i.test(n) ? 490 : /string/i.test(n) ? 271 : /organ/i.test(n) ? 92 : /choir|voice/i.test(n) ? 517 : 1;
+    }
+    const resolve = id => st.power ? id : substitute(id); // tones of a preset
+    function setPower(on) {
+        powerTimers.forEach(clearTimeout); powerTimers = [];
+        releaseAll(); dropHeld(); window.pcSynth?.stopAll();
+        const jobs = [], ctx = window.pcSynth?._ctx;
+        if (on) {
+            PARTS.forEach(p => { const r = replaced[p]; if (r && currentTone[p]?.id === r.now && isVirtual(r.was)) jobs.push([p, r.was]); });
+            replaced = {};
+        } else {
+            const busy = PARTS.filter(p => !owns(p)).map(p => currentTone[p]?.id);
+            PARTS.filter(owns).forEach(p => {
+                const was = currentTone[p].id, now = [substitute(was), 490, 271, 517, 1].find(x => !busy.includes(x));
+                busy.push(now); replaced[p] = { was, now }; jobs.push([p, now]);
+            });
+        }
+        st.power = on; save();
+        Mixer.reload();
+        if (on) ctx?.resume(); else ctx?.suspend();
+        // One tone at a time, like the scenes. A volume set by hand stays.
+        jobs.forEach(([p, id], i) => powerTimers.push(setTimeout(() => {
+            const chosen = activePart, vol = volManual[p] ? eqState[p][7] : null;
+            Mixer.assign(p, id, true);
+            if (vol !== null) { eqState[p][7] = vol; markVolumeManual(p, vol); sendCC(p, 7, vol); }
+            switchEQ(chosen);
+        }, i * 400)));
+        paintPower(); refresh();
+    }
+    function paintPower() {
+        const b = $('btnVirtual');
+        b.textContent = 'Virtual: ' + (st.power ? 'On' : 'Off');
+        b.setAttribute('aria-pressed', st.power);
+        b.classList.toggle('active-tab', st.power);
+    }
+
     // Level of Virtual against the Casio: one number per device, found with the microphone (Match the Casio volume).
     let gain = 2;
     try { const g = Number(localStorage.getItem('casioVirtualGain')); if (g > 0) gain = g; } catch (e) {}
@@ -383,6 +430,7 @@ const Virtual = (() => {
         $('vkNotes').textContent = problem || [text, moved.join(' · ')].filter(Boolean).join('   ');
     }
     function outputProblem() {
+        if (!st.power) return midiOutput ? 'Virtual is off: these keys play on the Casio.' : 'Virtual is off and the Casio is not connected. Turn Virtual on in the Mixer.';
         if (!PARTS.some(p => st.on[p])) return 'Turn on U1, U2 or L to hear sound.';
         if (st.out === 'casio' && !midiOutput && !PARTS.some(p => st.on[p] && owns(p))) return 'The Casio is not connected. Connect it or choose Virtual.';
         if (st.out !== 'casio' && !window.pcSynth) return 'The Virtual sound is not ready yet.';
@@ -408,7 +456,7 @@ const Virtual = (() => {
             const s = SCENES[b.dataset.scene];
             press01(b, PARTS.every(p => st.on[p] === s.on.includes(p) && (!st.on[p] || currentTone[p]?.id === s[p])));
         });
-        document.querySelectorAll('#vkOuts button').forEach(b => press01(b, b.dataset.out === st.out));
+        document.querySelectorAll('#vkOuts button').forEach(b => { press01(b, b.dataset.out === (st.power ? st.out : 'casio')); b.disabled = !st.power && b.dataset.out !== 'casio'; });
         press01($('vkLabels'), st.labels);
         const upper = ['U1', 'U2'].filter(p => st.on[p]), split = st.on.L && upper.length, at = left(st.split);
         $('vkZones').innerHTML = [...(st.on.L ? [['L', 0, split ? at : 100, 0, 2]] : []), ...upper.map((p, i) => [p, split ? at : 0, split ? 100 - at : 100, upper.length > 1 ? i : 0, upper.length > 1 ? 1 : 2])]
@@ -528,7 +576,8 @@ const Virtual = (() => {
         </div>`).join('');
         setInterval(() => { if ($('vkMore').open && !document.hidden && $('view-synth').classList.contains('active')) showEngine(); }, 2000);
         $('vkMore').addEventListener('toggle', showEngine);
-        paintOwn(); showSus();
+        paintOwn(); showSus(); paintPower();
+        $('btnVirtual').addEventListener('click', () => setPower(!st.power));
         $('sf2-file').addEventListener('change', async e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) await addFiles(files); });
         // The page closes: a layer that was on Virtual would stay silent on the Casio.
         window.addEventListener('pagehide', () => PARTS.filter(owns).forEach(p => midiOutput?.send([0xB0 | CHANNEL[p], 7, eqState[p][7] ?? 100])));
@@ -559,5 +608,5 @@ const Virtual = (() => {
         ready = true;
         paint();
     }
-    return { init, refresh, external, releaseAll, tones, isVirtual, owns, family: id => familyOf.get(id), cc, fromCasio, toneChanged, dropHeld, engineReady, addFiles, status, prepareCasio, setGain, get gain() { return gain; } };
+    return { init, refresh, external, releaseAll, get tones() { return st.power ? tones : []; }, get power() { return st.power; }, resolve, isVirtual, owns, family: id => familyOf.get(id), cc, fromCasio, toneChanged, dropHeld, engineReady, addFiles, status, prepareCasio, setGain, get gain() { return gain; } };
 })();

@@ -171,14 +171,16 @@ const Mixer = (() => {
         byId = new Map(tones.map(t => [t.id, t]));
         const counts = new Map();
         tones.forEach(t => counts.set(t.category, (counts.get(t.category) || 0) + 1));
-        $('mxCats').innerHTML = [['', 'All', tones.length], ['VIRTUAL', 'VIRTUAL', counts.get('VIRTUAL')], ...[...counts].filter(([c]) => c !== 'VIRTUAL').map(([c, n]) => [c, c, n])]
+        $('mxCats').innerHTML = [['', 'All', tones.length], ...(counts.has('VIRTUAL') ? [['VIRTUAL', 'VIRTUAL', counts.get('VIRTUAL')]] : []), ...[...counts].filter(([c]) => c !== 'VIRTUAL').map(([c, n]) => [c, c, n])]
             .map(([k, l, n]) => `<button type="button" data-cat="${esc(k)}"><span>${esc(l)}</span><span>${n}</span></button>`).join('');
     }
     function reload() {
         if (!ready) return;
         const all = window.toneSearch.U1.allTones; // one list, shared by the three layers
         all.splice(0, all.length, ...all.filter(t => t.category !== 'VIRTUAL'), ...Virtual.tones);
-        loadTones(); renderList();
+        loadTones();
+        if (cat && !tones.some(t => t.category === cat)) cat = 'PIANO';
+        renderList();
     }
 
     function init() {
