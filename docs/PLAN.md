@@ -760,4 +760,8 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
   - Layer test pide tonos del Casio en las tres capas (Virtual no sale por el Casio).
   - Probado en navegador con Casio simulado: lista, un solo fader, Mute, Solo, EQ, Room, intercambio, Bypass, reconexión, pedal, Silence, presets, escenas, 5 tamaños; Layer test sin cambios. **Falta:** JC con el Casio y la tableta reales. U2 y L deben estar encendidas en el Casio para mandar sus notas.
 - [ ] 5. Presets separados de los ajustes técnicos.
+  - **23 dic, JC: "sigue con el mockup de Presets"** → mockup interactivo y privado: https://claude.ai/artifact/HgDitV2hzgQkKNJhSRaD2n. La app no se tocó. **Espera su OK.**
+  - Hoy la página empieza por el token, la conexión y las pruebas; los presets quedan abajo. Propuesta: dos pestañas dentro de Presets, como Tones y EQ en el Mixer. *Presets*: sonido actual, guardar, y una tarjeta por preset con sus tonos, Room, Transpose y Octave. *Settings*: Connection, GitHub, PA console y Tests.
+  - No se quita ninguna función. Cambios de forma: el token de GitHub se escribe en un solo lugar (hoy hay dos); el botón *Save* de cada preset, que sobrescribe, pasa a llamarse *Replace*; la confirmación sale en la tarjeta; "Valor" y "Nota" pasan a inglés; *Copy result* sigue saliendo al terminar una prueba. Nuevo: la marca *Loaded*.
+  - Hallazgo: `presets.json` en GitHub está vacío; ningún preset se ha guardado allí. Revisar en la tableta si hay presets solo en ese equipo.
 - [ ] 6. Arranger, Harmony y Trainer: revisar si basta con la base común.
