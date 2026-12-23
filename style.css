@@ -1472,6 +1472,14 @@ body:has(.fullscreen-song) { --fo-t: 60px; --fo-b: 60px; --fo-l: 0px; --fo-r: 0p
 .section-toc button { flex: none; min-width: 56px; min-height: 44px; }
 @media (max-width: 768px), (max-height: 500px) { .section-toc button { min-height: 36px; } }
 @media (max-width: 768px) { #view-library .main-col, #view-library .sidebar-col { min-width: 0; } }
+#token-dialog { width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow: auto; color: var(--text); background: var(--card-bg); border: 1px solid var(--line); border-radius: 14px; }
+#token-dialog::backdrop { background: rgba(0, 0, 0, .6); }
+#token-dialog > div { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+#token-dialog h2 { margin: 0; font-size: 18px; }
+#token-dialog p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-muted); }
+#token-dialog svg, #token-dialog video { display: block; width: min(100%, 62dvh); aspect-ratio: 1; margin: 0 auto; border-radius: 8px; object-fit: cover; background: #000; }
+#token-dialog video[hidden] { display: none; }
+#token-dialog .btn { min-height: 44px; justify-content: center; }
 #lib-add-dialog { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow: hidden; color: var(--text); background: var(--card-bg); border: 1px solid var(--line); border-radius: 14px; }
 #lib-add-dialog::backdrop { background: rgba(0, 0, 0, .6); }
 #lib-add-dialog > div { max-height: calc(100dvh - 26px); padding: 16px; display: flex; flex-direction: column; }

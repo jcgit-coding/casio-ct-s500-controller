@@ -17,7 +17,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <script>
-    var V='v395';
+    var V='v396';
     (function(){
         if(localStorage.getItem('_cv')!==V){
             localStorage.setItem('_cv',V);
@@ -36,7 +36,7 @@
     <link rel="apple-touch-icon" href="icons/icon-192.png">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
-    <link rel="stylesheet" href="style.css?v395">
+    <link rel="stylesheet" href="style.css?v396">
 
 </head>
 <body>
@@ -102,7 +102,7 @@
                     <span id="statusText">Searching MIDI…</span>
                 </div>
                 <span id="appInfo">
-                <span id="appVersionBadge" style="font-size:13px; color: var(--text-muted); font-weight: 600; opacity: 0.5; padding-left: 5px; cursor: default;" title="App Version">v395</span>
+                <span id="appVersionBadge" style="font-size:13px; color: var(--text-muted); font-weight: 600; opacity: 0.5; padding-left: 5px; cursor: default;" title="App Version">v396</span>
                 <span id="offlineState" style="font-size:13px; font-weight:600; color:var(--text-muted);" role="status" title="A copy of the app and the songs is kept on this device to open without internet"></span>
                 </span>
                 <script>
@@ -440,12 +440,14 @@
                           <span id="syncTokenDisplay" style="font-size:13px; color:var(--muted);">—</span>
                           <a href="#" id="btnSyncCreate" style="font-size:13px; color:var(--cat-color); font-weight:bold; text-decoration:none; margin-left:auto;">Configure token</a>
                       </div>
-                      <div style="display:flex; gap:8px;">
+                      <div style="display:flex; gap:8px; flex-wrap:wrap;">
                           <input type="text" id="syncToken" style="display:none;">
                           <button class="btn btn-accent" id="btnSyncPull">Refresh</button>
                           <button class="btn" id="btnSyncPush">Save now</button>
+                          <button class="btn" id="btnTokenShow" title="Show this device's GitHub token as a QR code for another device">Show QR</button>
+                          <button class="btn" id="btnTokenScan" title="Read the GitHub token from another device with the camera">Scan QR</button>
                       </div>
-                      <p style="font-size:13px; color:var(--muted); line-height:1.4; margin:0;">Presets are automatically loaded from GitHub upon opening the app. To save changes you need a <a href="https://github.com/settings/tokens/new?scopes=public_repo&description=CasioController" target="_blank" style="color:var(--cat-color);">GitHub token</a> (scope: <code>public_repo</code>) — configure it once per device.</p>
+                      <p style="font-size:13px; color:var(--muted); line-height:1.4; margin:0;">Presets are automatically loaded from GitHub upon opening the app. To save changes you need a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--cat-color);">GitHub token</a>: choose only the repository <code>casio-ct-s500-controller</code> and the permission <b>Contents: Read and write</b>. Configure it once, then pass it to your other devices with <b>Show QR</b> and <b>Scan QR</b>.</p>
                   </div>
               </div>
 
@@ -867,20 +869,21 @@
 
     <script src="raw_tones.js"></script>
     <script src="raw_rhythms.js"></script>
-    <script src="eq.js?v395"></script>
-    <script src="pitch.js?v395"></script>
-    <script src="presets.js?v395"></script>
-    <script src="mixer.js?v395"></script>
-    <script src="virtual.js?v395"></script>
-    <script src="update.js?v395"></script>
-    <script src="app.js?v395"></script>
-    <script src="chords.js?v395"></script>
-    <script src="harmony.js?v395"></script>
-    <script src="focus.js?v395"></script>
-    <script src="events-sync.js?v395"></script>
-    <script src="library.js?v395"></script>
-    <script src="trainer.js?v395"></script>
-    <script src="layer-test.js?v395"></script>
+    <script src="eq.js?v396"></script>
+    <script src="pitch.js?v396"></script>
+    <script src="presets.js?v396"></script>
+    <script src="mixer.js?v396"></script>
+    <script src="virtual.js?v396"></script>
+    <script src="update.js?v396"></script>
+    <script src="app.js?v396"></script>
+    <script src="chords.js?v396"></script>
+    <script src="harmony.js?v396"></script>
+    <script src="focus.js?v396"></script>
+    <script src="events-sync.js?v396"></script>
+    <script src="library.js?v396"></script>
+    <script src="trainer.js?v396"></script>
+    <script src="layer-test.js?v396"></script>
+    <script src="token-qr.js?v396"></script>
 </body>
 </html>
 
