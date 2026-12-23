@@ -896,6 +896,26 @@ button {
     min-width: 160px !important;
     scroll-snap-align: start;
 }
+.harm-card { display: flex; flex-direction: column; gap: 8px; padding: 10px; background: var(--panel-bg); border: 1px solid var(--border); border-radius: 8px; }
+.harm-card.on { border-color: var(--accent); }
+.harm-head { display: grid; grid-template-columns: auto 1fr; align-items: baseline; padding: 0 0 6px; background: none; border: 0; border-bottom: 1px solid var(--border); color: var(--text); font-family: inherit; cursor: pointer; }
+.harm-deg { color: var(--accent); font-weight: 800; font-size: 14px; }
+.harm-name { font-size: 24px; font-weight: 800; text-align: right; }
+.harm-notes { grid-column: 1 / -1; font-size: 14px; color: var(--text-muted); text-align: right; }
+.harm-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.harm-btn { min-height: 44px; padding: 0 12px; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.harm-btn.in-scale { border-color: var(--accent); }
+.harm-btn[aria-pressed=true] { color: var(--on-accent); background: var(--accent); }
+#harm-scale { width: 100%; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+.harm-scale-title { margin-bottom: 10px; font-size: 16px; font-weight: 700; text-align: center; }
+.harm-hands { margin-top: 8px; font-size: 14px; line-height: 1.6; color: var(--text-muted); text-align: center; }
+.harm-hands b { color: var(--text); }
+/* Large screen: the seven degrees fill the width, the chord and the scale side by side */
+@media (min-width: 1500px) {
+    .harmony-grid > div { flex: 1 1 0 !important; width: auto !important; }
+    #harm-master-keyboard { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 28px; flex-grow: 2.4 !important; }
+    #harm-scale { grid-column: 2; grid-row: 1 / 3; margin: 0; padding: 0 0 0 28px; border-top: 0; border-left: 1px solid var(--border); }
+}
 .harmony-grid::-webkit-scrollbar {
     height: 8px;
 }
