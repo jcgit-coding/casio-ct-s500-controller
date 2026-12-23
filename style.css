@@ -906,15 +906,21 @@ button {
 .harm-btn { min-height: 44px; padding: 0 12px; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
 .harm-btn.in-scale { border-color: var(--accent); }
 .harm-btn[aria-pressed=true] { color: var(--on-accent); background: var(--accent); }
-#harm-scale { width: 100%; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+#harm-scale { flex: 2 1 350px; min-width: 0; padding: 16px 20px; background: var(--panel-bg); border: 1px solid var(--border); border-radius: 8px; }
 .harm-scale-title { margin-bottom: 10px; font-size: 16px; font-weight: 700; text-align: center; }
-.harm-hands { margin-top: 8px; font-size: 14px; line-height: 1.6; color: var(--text-muted); text-align: center; }
-.harm-hands b { color: var(--text); }
-/* Large screen: the seven degrees fill the width, the chord and the scale side by side */
+/* Left hand on the left; when they do not fit side by side the right hand goes on top, as in a score */
+.harm-hands { display: flex; flex-wrap: wrap-reverse; gap: 14px 20px; }
+.harm-hand { flex: 1 1 330px; min-width: 0; font-size: 14px; color: var(--text-muted); text-align: center; }
+.harm-hand b { color: var(--text); font-size: 15px; }
+.harm-hand svg { display: block; max-width: 480px; margin: 8px auto 0; }
+.harm-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 12px; font-size: 14px; color: var(--text); }
+.harm-legend i { display: inline-block; width: 24px; margin-right: 6px; border-radius: 12px; line-height: 24px; font-style: normal; font-weight: 800; text-align: center; color: #111; }
+.harm-down { margin-top: 8px; font-size: 14px; text-align: center; color: var(--text-muted); }
+/* Large screen: the seven degrees fill the width; chord, hands and mode in one row */
 @media (min-width: 1500px) {
     .harmony-grid > div { flex: 1 1 0 !important; width: auto !important; }
-    #harm-master-keyboard { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 28px; flex-grow: 2.4 !important; }
-    #harm-scale { grid-column: 2; grid-row: 1 / 3; margin: 0; padding: 0 0 0 28px; border-top: 0; border-left: 1px solid var(--border); }
+    #harm-scale { flex: 0 1 960px; }
+    #harm-mode-info { flex: 0 1 300px !important; }
 }
 .harmony-grid::-webkit-scrollbar {
     height: 8px;
@@ -1261,6 +1267,7 @@ select.search-input { font-size: 14px; font-weight: 600; }
     #harm-bottom-section { display: contents !important; }
     #harm-all-chords { margin-bottom: 12px !important; }
     #harm-master-keyboard { padding: 12px !important; min-width: 0 !important; margin-bottom: 12px; }
+    #harm-scale { grid-column: 1 / -1; margin-bottom: 12px; padding: 14px; }
     #harm-mode-info { grid-column: 1 / -1; padding: 14px !important; }
 
     /* Arranger: transport and accompaniment side by side, the rhythm list below */

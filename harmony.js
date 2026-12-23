@@ -157,21 +157,20 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    function scaleSVG(tonic, intervals, names, hands) {
+    // One keyboard per hand: each key takes the colour of its finger and carries its number, so colour is never the only clue.
+    const FINGERS = [['Thumb', '#ff7070'], ['Index', '#ffb52e'], ['Middle', '#5fdc74'], ['Ring', '#56bdff'], ['Little', '#d596ff']];
+    function handSVG(tonic, intervals, names, fingers, hand) {
         const W = 40, isBlack = k => BLACK.includes(mod(k, 12)), keys = [];
         for (let k = isBlack(tonic) ? tonic - 1 : tonic; k <= tonic + 12 + (isBlack(tonic) ? 1 : 0); k++) keys.push(k);
-        const whites = keys.filter(k => !isBlack(k));
-        const x = k => isBlack(k) ? (whites.indexOf(k - 1) + 1) * W : whites.indexOf(k) * W + W / 2;
-        const notes = [...intervals, 12].map(iv => tonic + iv), left = 34;
-        const key = (k, w, h, idle) => `<rect x="${left + x(k) - w / 2}" y="34" width="${w}" height="${h}" rx="2" fill="${notes.includes(k) ? '#4a90e2' : idle}" stroke="#222" stroke-width="1.5"/>`;
-        const row = (label, fingers, y) => `<text x="2" y="${y + 5}" font-size="14" font-weight="800" fill="var(--text-muted)">${label}</text>` + notes.map((k, i) => {
-            const thumb = fingers[i] === 1;
-            return `<circle cx="${left + x(k)}" cy="${y}" r="11" fill="${thumb ? 'var(--accent)' : 'none'}"/><text x="${left + x(k)}" y="${y + 6}" font-size="17" font-weight="800" text-anchor="middle" fill="${thumb ? 'var(--on-accent)' : 'var(--text)'}">${fingers[i]}</text>`;
-        }).join('');
-        return `<svg viewBox="0 0 ${left + whites.length * W + 2} 172" width="100%" style="max-width:550px;display:block;margin:0 auto;" font-family="sans-serif" role="img" aria-label="Right hand ${hands.right.fingers.join(' ')}, left hand ${hands.left.fingers.join(' ')}">`
-            + whites.map(k => key(k, W, 100, 'white')).join('') + keys.filter(isBlack).map(k => key(k, 26, 58, '#222')).join('')
-            + notes.map(k => `<text x="${left + x(k)}" y="${isBlack(k) ? 84 : 126}" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">${names[mod(k, 12)]}</text>`).join('')
-            + row('RH', hands.right.fingers, 16) + row('LH', hands.left.fingers, 154) + '</svg>';
+        const whites = keys.filter(k => !isBlack(k)), notes = [...intervals, 12].map(iv => tonic + iv);
+        const draw = k => {
+            const black = isBlack(k), i = notes.indexOf(k), w = black ? 28 : W, h = black ? 74 : 128;
+            const x = black ? (whites.indexOf(k - 1) + 1) * W : whites.indexOf(k) * W + W / 2;
+            const text = (y, size, s) => `<text x="${x + 1}" y="${y}" font-size="${size}" font-weight="800" text-anchor="middle" fill="#111">${s}</text>`;
+            return `<rect x="${x + 1 - w / 2}" y="1" width="${w}" height="${h}" rx="3" fill="${i >= 0 ? FINGERS[fingers[i] - 1][1] : black ? '#222' : '#fff'}" stroke="#222" stroke-width="1.5"/>`
+                + (i < 0 ? '' : text(black ? 46 : 104, black ? 20 : 23, fingers[i]) + text(black ? 65 : 122, 13, names[mod(k, 12)]));
+        };
+        return `<svg viewBox="0 0 ${whites.length * W + 2} 130" width="100%" font-family="sans-serif" role="img" aria-label="${hand}: ${notes.map((k, i) => names[mod(k, 12)] + ' ' + fingers[i]).join(', ')}">${whites.map(draw).join('')}${keys.filter(isBlack).map(draw).join('')}</svg>`;
     }
 
     const allSection = document.createElement('div');
@@ -253,13 +252,14 @@ document.addEventListener('DOMContentLoaded', () => {
         chordsContainer.querySelector('.harm-btn').click();
 
         const hands = fingering(tonic, mode.intervals);
-        const line = (hand, h) => {
+        const board = (hand, h) => {
             const thumbs = [...new Set(h.fingers.map((f, i) => f === 1 ? scale.names[(tonic + [...mode.intervals, 12][i]) % 12] : '').filter(Boolean))];
-            return `<div><b>${hand}${h.group ? ' ' + h.group : ''}</b> · thumb on ${thumbs.join(' and ')}</div>`;
+            return `<div class="harm-hand"><div><b>${hand}${h.group ? ' ' + h.group : ''}</b> · thumb on ${thumbs.join(' and ')}</div>${handSVG(tonic, mode.intervals, scale.names, h.fingers, hand)}</div>`;
         };
         document.getElementById('harm-scale').innerHTML = `<div class="harm-scale-title">${scale.names[tonic]} ${harmModeSelect.selectedOptions[0].text} scale: fingers going up</div>`
-            + scaleSVG(tonic, mode.intervals, scale.names, hands)
-            + `<div class="harm-hands">${line('Right hand', hands.right)}${line('Left hand', hands.left)}<div>Going down: the same fingers in reverse.</div></div>`;
+            + `<div class="harm-hands">${board('Left hand', hands.left)}${board('Right hand', hands.right)}</div>`
+            + `<div class="harm-legend">${FINGERS.map(([name, color], i) => `<span><i style="background:${color}">${i + 1}</i>${name}</span>`).join('')}</div>`
+            + '<div class="harm-down">Going down: the same fingers in reverse.</div>';
     }
 
     window.HarmonyScale = { spelling, fingering, MODES, EXT_INTERVALS };
