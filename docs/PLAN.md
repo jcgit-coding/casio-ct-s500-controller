@@ -709,5 +709,14 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
   - **H3, Room:** las etiquetas no dicen lo que hace: "Studio (Dry)" tiene más reverb que "Live (Bright)" y Live no cambia el brillo. Jazz solo suma 0–4 de reverb; en 141 tonos es igual a Studio.
   - **H4, presets:** al cargar un preset con EQ a mano y cambiar Room, ese EQ se pierde (probado: cutoff 90 → 67 aunque se vuelva al mismo Room). `presets.json` en GitHub está vacío; los que haya solo en la tablet no se pudieron revisar, ni los EQ guardados por tono en ese equipo.
   - Orden propuesto: H1 y H4; H3; H2 solo después de Layer test y de oírlo. Falta: OK de JC.
+- [ ] 4l. **22 dic, JC: "Sigue revisando a detalle, también revisa combinaciones, por ejemplo, a veces usos pad o strings o bass y se superponen notas, tendrá que ver con el Reverb?, revisa a detalle cada fader para cada preset".** Revisado.
+  - Tabla de cada fader por perfil: `docs/REVISION_EQ.md`. Calculado y probado con MIDI simulado; nada oído. No se cambió la app.
+  - **P1, pedal que no se suelta (error confirmado en el código y en simulación):** si con el pedal pisado cambia un tono, el Room o se reconecta, la app manda CC64 = 127 a U1, U2 y L aunque el pedal solo actúe en una, y al soltarlo nunca manda 0. En las capas donde el pedal esté desactivado en el Casio (guía ES-47) las notas pueden quedar sostenidas. **No verificado** en el teclado. Mientras tanto, Silence manda CC64 = 0 a las tres. Arreglo: respetar el canal del pedal y soltar lo que la app haya pisado.
+  - **P2, reverb:** sí influye con pad y strings, no con bass (10). Cálculo relativo (volumen × envío, supone faders lineales): piano + WARM PAD = +5,9 dB de reverb sobre el piano solo; + STRINGS = +5,5; los tres = +8,1, con 85 % puesto por las capas de apoyo. Con el reverb de apoyo limitado a 16 bajaría a +1,2 / +1,5 / +2,4. El fader mueve cantidad, no duración: la duración la fija el tipo de reverb del Casio.
+  - **P3, attack:** 140 tonos (pads, strings, coros) reciben +6 a +10 de ataque: entran tarde, cuando el acorde anterior aún suena.
+  - **P4, la cola propia del tono (release):** la app no la controla (CC72 no se envía, por el SUS). Revisar en el Casio que SUS esté apagado.
+  - **P5, registro:** la octava −1 es global; piano, pad y strings quedan en la misma zona, y un acorde en L por debajo del Do central baja a una zona donde las notas juntas suenan turbias. Es C2 de §2.0.
+  - **P6, menores:** el vibrato no hace nada en 6 perfiles (123 tonos: rate/delay sin depth); pads y strings de apoyo llevan vibrato añadido (+4 a +6); en Live, coros y órgano de tubos bajan menos que el resto (40 → 35 frente a 40 → 28).
+  - Orden propuesto: P1 y H1 (errores); luego, con Layer test hecho, P2 y P3 solo en capas de apoyo. Falta: OK de JC.
 - [ ] 5. Presets separados de los ajustes técnicos.
 - [ ] 6. Arranger, Harmony y Trainer: revisar si basta con la base común.
