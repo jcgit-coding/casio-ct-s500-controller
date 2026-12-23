@@ -749,5 +749,10 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
   - **JC: "sí". HECHO en v401** (`virtual.js`, `app.js`), en Virtual → Virtual sound: *Sound for the Casio keys* (una capa propia, aparte de U1, U2 y L; el Mixer no la cambia; cada tecla suena una vez aunque U1 y U2 la manden dos), cuatro mezclas (Worship pad, Soft strings, Choir pad, Shimmer pad), *Virtual volume*, protección contra distorsión sin retraso añadido, y el retraso que declara el equipo. Textos "PC sound" → "Virtual sound". Sigue apagado de fábrica.
   - Probado en navegador con teclas simuladas: capa, volumen, pedal, Silence, 45 notas fuertes sin pasar del máximo, 5 tamaños. **Falta:** JC lo oye en la tableta con el cable; nadie ha escuchado aún las mezclas.
   - **Pendiente:** sonidos grabados mejores (otro banco .sf2): elegir archivo, licencia y tamaño, y pedir permiso para descargarlo.
+- [ ] 4w. **23 dic, JC (dictado): "de que el virtual sea el motor pero el mixer sigue siendo el que administra, sea sonido de la tablet, o sea un sonido virtual que se agregue, o un sonido que tenga el Casio"; "para evitar lo que tienes ahora que es doble control de faders"; "sería duplicar trabajo y generar confusiones".** Además quiere poder usar el Casio como controlador, con el audio de la tableta a consola, amplificador o parlante. Propuesta, espera OK:
+  - La lista del Mixer trae tonos del Casio y sonidos de Virtual; cada uno va a U1, U2 o L. Un solo volumen y un solo EQ por capa.
+  - Capa con sonido de Virtual: suena en la tableta y el Casio calla esa capa (CC7 a 0; al volver a un tono del Casio se restaura).
+  - La pestaña Virtual queda como teclado: teclas, escenas, Play on, división, sustain, retraso y cargar .sf2. Se quitan de ahí los volúmenes, las cuatro perillas, los sonidos por capa y lo agregado en v401 (*Sound for the Casio keys*, *Virtual volume*), porque pasan al Mixer.
+  - Se conserva la protección contra distorsión; las cuatro mezclas pasan a la lista.
 - [ ] 5. Presets separados de los ajustes técnicos.
 - [ ] 6. Arranger, Harmony y Trainer: revisar si basta con la base común.
