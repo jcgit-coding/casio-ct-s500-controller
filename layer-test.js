@@ -3,6 +3,8 @@
    Bypass EQ, twice each. The recording is measured here and thrown away: only numbers and MIDI messages are shared.
    MIX TEST (v400) -- the same measurement on whole mixes, each in its Room: is one layer too loud, do notes cancel out,
    does the reverb pile up. It changes no preset.
+   ALL TONES (v401) -- every tone alone in the Room selected now, one take each. It can be stopped and continued: what is
+   measured stays on this device until GitHub has it.
    The app state is not saved while it runs (see saveAppState) and is put back at the end, also when it is stopped. */
 const LayerTest = (() => {
     const PARTS = ['U1', 'U2', 'L'], CHORD = [60, 64, 67], VELOCITY = 90, REPS = 2;
@@ -23,6 +25,7 @@ const LayerTest = (() => {
         { name: 'Strings + brass', room: 'Hall', tones: [271, 308] }
     ];
     const MIX_TAKE = 3000; // longer than TAKE: the end of the reverb counts here
+    const REFERENCE = 1, EVERY = 25, SEND = 200; // STAGE PIANO again every 25 tones shows if the microphone or the volume moved
     const $ = id => document.getElementById(id);
     const sleep = ms => new Promise(r => setTimeout(r, ms));
     const db = p => 10 * Math.log10(p + 1e-12), pow = d => 10 ** (d / 10);
@@ -185,9 +188,10 @@ const LayerTest = (() => {
         let floor, done = 0;
 
         // keys: the notes of each layer that sounds. leak: a silent layer whose EQ goes to the extreme meanwhile.
-        async function take({ mode, id, keys, leak, total, label, length = TAKE }) {
+        async function take({ mode, id, keys, leak, total, label, length = TAKE, any, step }) {
             check();
-            say(`${++done} of ${total}: ${label}, ${id}\nKeep the room quiet and do not touch the keyboard or the app.`);
+            done++;
+            say(`${step ?? done} of ${total}: ${label}, ${id}\nKeep the room quiet and do not touch the keyboard or the app.`);
             const eq = v => Object.keys(STRONG).forEach(cc => sendCC(leak, Number(cc), v(cc)));
             if (leak) { eq(cc => STRONG[cc]); await wait(250); }
             mic.start();
@@ -200,6 +204,7 @@ const LayerTest = (() => {
             quiet();
             if (leak) eq(cc => eqState[leak][cc]);
             await wait(250);
+            if (any) return m; // one of many: the caller keeps it, loud enough or not
             if (level(m.spec) < level(floor) + 10) throw new Error('The microphone does not hear the Casio well. Raise its volume, unplug the headphones, or bring this device closer, and try again.');
             let c = cases.find(x => x.mode === mode && x.id === id);
             if (!c) cases.push(c = { mode, id, volume: Object.keys(keys).map(p => eqState[p][7]), reps: [] });
@@ -215,7 +220,7 @@ const LayerTest = (() => {
             mic.start();
             await wait(1600);
             floor = [...spectrum(mic.read(), mic.rate, 0, 1.45)].map(db);
-            await work({ ids, load, take });
+            await work({ ids, load, take, floor });
         } finally {
             say('Putting your tones and EQ back.');
             eqBypass = before.bypass;
@@ -305,10 +310,61 @@ const LayerTest = (() => {
             `\n  Notes that get weaker together: ${x.lost.length ? x.lost.map(l => `${NOTE(l.note)} -${l.by} dB`).join(', ') : 'none'}`;
     }), ...r.notes].join('\n');
 
+    // ---------------------------------------------------------------- every tone
+    const scanKey = room => 'casioToneScan:' + room;
+    function scanState(room) {
+        try { const s = JSON.parse(localStorage.getItem(scanKey(room))); if (s && Array.isArray(s.pending)) return s; } catch (e) { /* unreadable: start again */ }
+        return { next: 0, pending: [] };
+    }
+    async function toneScan() {
+        const room = currentEnv, list = window.toneSearch.U1.allTones, state = scanState(room);
+        if (state.next >= list.length && !state.pending.length) state.next = 0; // finished before: a new round
+        let trouble = '', ended = '', sent = false;
+        const keep = () => { try { localStorage.setItem(scanKey(room), JSON.stringify(state)); } catch (e) { throw new Error('This device has no space left for the measurements.'); } };
+        const flush = async () => {
+            if (!state.pending.length) return;
+            const n = state.pending.length, date = new Date().toISOString();
+            try {
+                await upload('tone-scan-' + room, date, { kind: 'tone-scan', app: V, date, room, total: list.length, firstNote: LOW, keys: CHORD, reference: REFERENCE, controls: [7, ...PROFILE_CCS], tones: state.pending });
+                state.pending.splice(0, n); trouble = ''; sent = true;
+                keep();
+            } catch (e) { trouble = why(e); }
+        };
+        try {
+            if (state.next < list.length) await session(async ({ take, floor }) => {
+                eqBypass = false;
+                const one = async (tone, ref) => {
+                    Mixer.assign('U1', tone.id, true);
+                    await wait(700);
+                    Mixer.setVolume('U1', 100); // the same for all, not the place each one takes in a mix
+                    await wait(200);
+                    const left = Math.ceil((list.length - state.next) * 3.9 / 60);
+                    const m = await take({ any: true, keys: { U1: CHORD }, total: list.length, step: state.next + 1, label: room, id: `${ref ? 'reference' : tone.name}. About ${left} min left; Stop keeps what is done` });
+                    const heard = level(m.spec) >= level(floor) + 10;
+                    if (ref && !heard) throw new Error('The microphone does not hear the Casio well. Raise its volume, unplug the headphones, or bring this device closer, and try again.');
+                    state.pending.push({ id: tone.id, name: tone.name, category: tone.category, ...(ref ? { ref: true, floor: floor.map(v => Math.round(v)), mic: mic.info } : {}), ...(heard ? {} : { quiet: true }), eq: [7, ...PROFILE_CCS].map(cc => eqState.U1[cc]), ...m });
+                };
+                for (let fresh = true; state.next < list.length; fresh = false) {
+                    if (fresh || state.next % EVERY === 0) await one(list.find(t => t.id === REFERENCE) || list[0], true);
+                    await one(list[state.next]);
+                    state.next++;
+                    keep();
+                    if (state.next % SEND === 0) await flush();
+                }
+            });
+        } catch (e) { ended = e.message; }
+        say('Sending to GitHub…');
+        await flush();
+        const done = state.next >= list.length;
+        say([ended, `${room}: ${state.next} of ${list.length} tones measured. ` + (done ? 'This Room is complete ✓' : 'Tap All tones to continue from here.'),
+            trouble ? `${trouble}. ${state.pending.length} takes wait on this device; tap All tones to send them.` : sent && 'Sent to GitHub ✓'].filter(Boolean).join('\n'));
+    }
+
     async function run(kind) {
         if (running) { stop = true; return; }
         if (!midiOutput) return say('No Casio connected. Connect it and try again.');
         if (kind === 'layer' && new Set(PARTS.map(p => currentTone[p]?.id)).size < 3) return say('Load a different tone on U1, U2 and L first.');
+        if (kind === 'scan' && !ghPat()) return say('This test needs the GitHub token on this device: Scan QR or Configure token, above.');
         if (PARTS.some(p => Mixer.gate(p, 1) === 0)) return say('Turn off Mute and Solo in the Mixer first.');
         running = kind; stop = false; report = null;
         paint();
@@ -319,7 +375,8 @@ const LayerTest = (() => {
             mic = await openMic();
             document.addEventListener('visibilitychange', hide);
             lock = await navigator.wakeLock?.request('screen').catch(() => null);
-            report = await (kind === 'mix' ? mixTest() : layerTest());
+            if (kind === 'scan') await toneScan();
+            else report = await (kind === 'mix' ? mixTest() : layerTest());
         } catch (e) { say(e.message); }
         document.removeEventListener('visibilitychange', hide);
         lock?.release().catch(() => {});
@@ -331,17 +388,20 @@ const LayerTest = (() => {
 
     // ---------------------------------------------------------------- sending
     const summary = () => (report.kind === 'mix' ? mixText : text)(report);
+    const why = e => (e.message.startsWith('GitHub') ? e.message : 'No internet');
+    async function upload(name, date, data) {
+        const res = await fetch(`https://api.github.com/repos/${RepertoireSync.repoPath}/contents/telemetry/${name}-${date.slice(0, 19).replace(/:/g, '-')}.json`, { method: 'PUT', headers: { Authorization: `token ${ghPat()}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: `chore(telemetry): ${name}`, content: btoa(unescape(encodeURIComponent(JSON.stringify(data)))) }), signal: AbortSignal.timeout(20000) });
+        if (!res.ok) throw new Error([401, 403, 404].includes(res.status) ? 'GitHub did not accept the token (check it in Presets)' : 'GitHub answered ' + res.status);
+    }
     async function share() {
         const pat = ghPat(), state = s => say(s + '\n\n' + summary());
         if (!pat) return state('Done. No GitHub token on this device: tap Copy result and paste it in the chat.');
         state('Sending to GitHub…');
-        const file = `telemetry/${report.kind}-test-` + report.date.slice(0, 19).replace(/:/g, '-') + '.json';
         try {
-            const res = await fetch(`https://api.github.com/repos/${RepertoireSync.repoPath}/contents/${file}`, { method: 'PUT', headers: { Authorization: `token ${pat}`, 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: `chore(telemetry): ${report.kind} test`, content: btoa(unescape(encodeURIComponent(JSON.stringify(report)))) }), signal: AbortSignal.timeout(20000) });
-            if (!res.ok) throw new Error([401, 403, 404].includes(res.status) ? 'GitHub did not accept the token (check it in Presets)' : 'GitHub answered ' + res.status);
+            await upload(report.kind + '-test', report.date, report);
             state('Sent to GitHub ✓');
-        } catch (e) { state((e.message.startsWith('GitHub') ? e.message : 'No internet') + '. Tap Copy result and paste it in the chat.'); }
+        } catch (e) { state(why(e) + '. Tap Copy result and paste it in the chat.'); }
     }
     async function copy() {
         const { midi, ...short } = report; // the MIDI list is too long to paste
@@ -351,7 +411,7 @@ const LayerTest = (() => {
     }
 
     function paint() {
-        [['layerTestRun', 'layer', 'Layer test'], ['mixTestRun', 'mix', 'Mix test']].forEach(([id, kind, label]) => {
+        [['layerTestRun', 'layer', 'Layer test'], ['mixTestRun', 'mix', 'Mix test'], ['toneScanRun', 'scan', 'All tones']].forEach(([id, kind, label]) => {
             $(id).textContent = running === kind ? 'Stop' : label;
             $(id).disabled = !!running && running !== kind;
         });
@@ -359,6 +419,7 @@ const LayerTest = (() => {
     }
     $('layerTestRun').addEventListener('click', () => run('layer'));
     $('mixTestRun').addEventListener('click', () => run('mix'));
+    $('toneScanRun').addEventListener('click', () => run('scan'));
     $('layerTestCopy').addEventListener('click', copy);
     return { get running() { return !!running; }, get report() { return report; } };
 })();
