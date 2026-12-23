@@ -56,6 +56,9 @@ Cuando se cambia un instrumento (Program Change), Casio tarda unos milisegundos 
 ### Reconexión sin recargar tonos
 `reconnectMIDI()` compara el ID del nuevo puerto con `_lastMidiOutputId`. Si es el mismo (ej. reconexión Bluetooth momentánea), solo reenvía CCs — sin Program Change al Casio. Si el ID cambia (puerto físico nuevo), sí recarga los tonos completos.
 
+### Salidas de audio físicas (`PHONES`, `LINE OUT`, `Speaker`)
+El CT-S500 **no expone ningún CC ni SysEx** para conmutar salidas físicas de audio (ni transmite audio por USB), por lo que el Mixer no puede alternar entre *solo audífonos* y *audífonos + Line Out (L/MONO, R)*. Ambos jacks comparten la etapa analógica y la perilla física `VOLUME`; en el teclado (`MENU → Setting`) solo se pueden ajustar `Speaker` (`On`/`Off`) y `Speaker enabled when PHONES connected` (`On`/`Off`). Para aislar `PHONES` cuando `LINE OUT` está conectado, hay que mutear el canal en la consola/interfaz externa o desconectar los cables `LINE OUT`.
+
 ---
 
 ## 4. Perfiles Acústicos Inteligentes (Smart Acoustic Profiles)

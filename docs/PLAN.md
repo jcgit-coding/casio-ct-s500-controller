@@ -302,7 +302,7 @@ Fuente: *CT-S500 MIDI Implementation, firmware 1.06 o superior* (§7 Control Cha
 | **RPN 0:0 Pitch Bend Range** (0–24 semitonos) | ❌ **no está.** Candidato real a añadir por pista. Pendiente revisar JC: confirmar si se quiere, y que el Program Change lo resetea como al fine tuning. |
 | CC84 Portamento Control | ❌ no añadir: legato entre dos notas concretas, muy específico. |
 | **CC126/CC127 Mono/Poly** | ⚠️ **El botón MONO no hace nada útil.** §7.29: "This Instrument always operates in Poly Mode On"; recibir CC126/127 solo ejecuta un **All Notes Off**. El botón (solo al pulsarlo, es de `PERFORMANCE_CCS`; nunca se manda solo) ejecuta un All Notes Off en esa pista. El manual no dice si las notas sostenidas por pedal se salvan: **no verificado**. No es la causa del corte de sustain al cambiar tono/ambiente. **✅ Botón MONO quitado en v311.** |
-| Salida de audio mono/estéreo | No existe CC ni SysEx para eso en el manual (buscado: mono, stereo, output, local control). Es ajuste de menú del teclado; confirmar en el manual de usuario. |
+| Salida de audio (`PHONES` / `LINE OUT L/R` / `Speaker` / mono-estéreo) | ❌ **No controlable por MIDI.** No existe CC ni SysEx en el *MIDI Implementation* del CT-S500 para conmutar salidas físicas ni silenciar `LINE OUT` dejando solo `PHONES`. El ruteo analógico `PHONES` + `LINE OUT` comparte etapa de salida (y perilla `VOLUME`); solo el comportamiento de los altavoces (`Speaker` On/Off y `Speaker enabled when PHONES connected` On/Off) se ajusta en `MENU → Setting` del teclado. |
 
 Resultado: no hay más CC documentados que valga la pena añadir; lo único pendiente es Pitch Bend Range y quitar MONO.
 
