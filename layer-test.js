@@ -1,18 +1,34 @@
 /* LAYER TEST (v395) -- finds out, with the microphone, whether U1, U2 and L change each other's sound.
    Plays the same chord on the Casio with the tones loaded now, alone and together, on every layer, with and without
    Bypass EQ, twice each. The recording is measured here and thrown away: only numbers and MIDI messages are shared.
+   MIX TEST (v400) -- the same measurement on whole mixes, each in its Room: is one layer too loud, do notes cancel out,
+   does the reverb pile up. It changes no preset.
    The app state is not saved while it runs (see saveAppState) and is put back at the end, also when it is stopped. */
 const LayerTest = (() => {
     const PARTS = ['U1', 'U2', 'L'], CHORD = [60, 64, 67], VELOCITY = 90, REPS = 2;
     const HOLD = 1500, TAKE = 2300;                 // ms: note off, end of the recording of one take
     const N = 16384, LOW = 36, HIGH = 120;          // FFT size; spectrum in semitones, MIDI notes 36 to 120
     const STRONG = { 74: 20, 71: 110, 91: 127, 93: 127, 94: 127 }; // EQ far from normal, for the layer that stays silent
+    // Two sounds share the keys (U1 + U2); with three, L plays the left hand, as with SPLIT on the Casio.
+    // SPACE PAD fills an empty L: a tone left there could change the automatic volume of the other two.
+    const BOTH = [48, 55, 64, 67, 72], LEFT = [48, 55], RIGHT = [60, 64, 67, 72], EMPTY = 510;
+    const MIXES = [
+        { name: 'Piano + pad', room: 'Hall', tones: [1, 490] },
+        { name: 'Piano + strings', room: 'Hall', tones: [2, 271] },
+        { name: 'Piano + pad, strings on the left hand', room: 'Live', tones: [1, 490, 276] },
+        { name: 'Piano + brass', room: 'Live', tones: [4, 308] },
+        { name: 'Electric piano + pad', room: 'Studio', tones: [36, 492] },
+        { name: 'Organ + strings', room: 'Live', tones: [92, 271] },
+        { name: 'Pad + lead', room: 'Hall', tones: [490, 416] },
+        { name: 'Strings + brass', room: 'Hall', tones: [271, 308] }
+    ];
+    const MIX_TAKE = 3000; // longer than TAKE: the end of the reverb counts here
     const $ = id => document.getElementById(id);
     const sleep = ms => new Promise(r => setTimeout(r, ms));
     const db = p => 10 * Math.log10(p + 1e-12), pow = d => 10 ** (d / 10);
     const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
     const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
-    let running = false, stop = false, report = null, mic = null;
+    let running = '', stop = false, report = null, mic = null;
 
     const say = t => { $('layerTestOut').textContent = t; };
     const check = () => { if (stop) throw new Error('Stopped. Your tones and EQ are back.'); };
@@ -93,7 +109,7 @@ const LayerTest = (() => {
         const top = Math.max(...env.slice(0, 75));
         return {
             level: +db(spec.reduce((a, b) => a + b, 0)).toFixed(1), attack: env.findIndex(e => e >= top / 2) * 20,
-            tail: +(db(mean(env.slice(95, 110))) - db(top)).toFixed(1), peak: +peak.toFixed(3), spec: [...spec].map(p => Math.round(db(p) * 2) / 2)
+            tail: +(db(mean(env.slice(95, 110))) - db(top)).toFixed(1), peak: +peak.toFixed(3), env: env.filter((_, i) => i % 5 === 0).map(e => Math.round(db(e) * 2) / 2), spec: [...spec].map(p => Math.round(db(p) * 2) / 2)
         };
     }
 
@@ -156,36 +172,37 @@ const LayerTest = (() => {
     ].join('\n');
 
     // ---------------------------------------------------------------- the test
-    async function measureAll() {
+    async function session(work) {
         const start = performance.now(), out = midiOutput, input = midiInput, send = out.send, midi = [], cases = [];
         const stamp = (dir, d) => midi.push(Math.round(performance.now() - start) + dir + [...d].map(b => b.toString(16).padStart(2, '0')).join(' '));
         const heard = e => { if (e.data[0] < 0xF0) stamp('<', e.data); };
-        const before = { eq: JSON.parse(JSON.stringify(eqState)), manual: { ...volManual }, bypass: eqBypass, part: activePart };
+        const before = { eq: JSON.parse(JSON.stringify(eqState)), manual: { ...volManual }, bypass: eqBypass, part: activePart, room: currentEnv };
         const ids = PARTS.map(p => currentTone[p].id), names = Object.fromEntries(PARTS.map(p => [p, currentTone[p].text]));
-        const notes = (parts, on) => parts.forEach(p => CHORD.forEach(n => out.send([(on ? 0x90 : 0x80) | CHANNEL[p], n, on ? VELOCITY : 0])));
-        const quiet = () => { notes(PARTS, false); PARTS.forEach(p => out.send([0xB0 | CHANNEL[p], 120, 0])); };
-        // The three tones go round the layers, so no tone is ever on two of them.
-        const load = async order => { for (const [i, p] of PARTS.entries()) { Mixer.assign(p, ids[order[i]], true); await sleep(400); } };
-        const total = 32;
+        const notes = (keys, on) => Object.entries(keys).forEach(([p, list]) => list.forEach(n => out.send([(on ? 0x90 : 0x80) | CHANNEL[p], n, on ? VELOCITY : 0])));
+        let held = {};
+        const quiet = () => { notes(held, false); held = {}; PARTS.forEach(p => out.send([0xB0 | CHANNEL[p], 120, 0])); };
+        const load = async list => { for (const [i, p] of PARTS.entries()) { Mixer.assign(p, list[i], true); await sleep(400); } };
         let floor, done = 0;
 
-        async function take(mode, id, parts, leak) {
+        // keys: the notes of each layer that sounds. leak: a silent layer whose EQ goes to the extreme meanwhile.
+        async function take({ mode, id, keys, leak, total, label, length = TAKE }) {
             check();
-            say(`${++done} of ${total}: ${mode === 'EQ' ? 'your EQ' : 'Bypass EQ'}, ${id}\nKeep the room quiet and do not touch the keyboard or the app.`);
+            say(`${++done} of ${total}: ${label}, ${id}\nKeep the room quiet and do not touch the keyboard or the app.`);
             const eq = v => Object.keys(STRONG).forEach(cc => sendCC(leak, Number(cc), v(cc)));
             if (leak) { eq(cc => STRONG[cc]); await wait(250); }
             mic.start();
-            notes(parts, true);
+            held = keys;
+            notes(keys, true);
             await wait(HOLD);
-            notes(parts, false);
-            await wait(TAKE - HOLD);
+            notes(keys, false);
+            await wait(length - HOLD);
             const m = measure(mic.read(), mic.rate);
             quiet();
             if (leak) eq(cc => eqState[leak][cc]);
             await wait(250);
             if (level(m.spec) < level(floor) + 10) throw new Error('The microphone does not hear the Casio well. Raise its volume, unplug the headphones, or bring this device closer, and try again.');
             let c = cases.find(x => x.mode === mode && x.id === id);
-            if (!c) cases.push(c = { mode, id, volume: parts.map(p => eqState[p][7]), reps: [] });
+            if (!c) cases.push(c = { mode, id, volume: Object.keys(keys).map(p => eqState[p][7]), reps: [] });
             c.reps.push(m);
         }
 
@@ -198,26 +215,15 @@ const LayerTest = (() => {
             mic.start();
             await wait(1600);
             floor = [...spectrum(mic.read(), mic.rate, 0, 1.45)].map(db);
-            for (const mode of ['EQ', 'Bypass']) {
-                eqBypass = mode === 'Bypass';
-                for (const [order, list] of [
-                    [[0, 1, 2], [['A@U1', ['U1']], ['B@U2', ['U2']], ['A@U1+B@U2', ['U1', 'U2']], ...(mode === 'EQ' ? [['A@U1 leak U2', ['U1'], 'U2'], ['B@U2 leak U1', ['U2'], 'U1']] : [])]],
-                    [[1, 2, 0], [['B@U1', ['U1']], ['A@L', ['L']]]],
-                    [[2, 0, 1], [['A@U2', ['U2']], ['B@L', ['L']]]]
-                ]) {
-                    say(`Loading tones (${done} of ${total})`);
-                    await load(order);
-                    await wait(2600); // the last pitch re-send arrives 2.2 s after a tone change
-                    for (let i = 0; i < REPS; i++) for (const [id, parts, leak] of list) await take(mode, id, parts, leak);
-                }
-            }
+            await work({ ids, load, take });
         } finally {
             say('Putting your tones and EQ back.');
             eqBypass = before.bypass;
+            currentEnv = before.room;
             try {
                 if (midiOutput === out) {
                     quiet();
-                    await load([0, 1, 2]);
+                    await load(ids);
                     await sleep(600);
                 }
                 PARTS.forEach(p => { // anything set by hand or by a preset that the tone's own profile does not know
@@ -230,19 +236,81 @@ const LayerTest = (() => {
                 input?.removeEventListener('midimessage', heard);
             }
         }
-        const r = results(cases, floor), info = [];
+        const info = [];
         if (mic.info.autoGain) info.push('Note: this device adjusts the microphone volume by itself, so the volume numbers are less reliable.');
         if (cases.some(c => c.reps.some(x => x.peak > 0.98))) info.push('Note: the sound was too loud for the microphone. Lower the Casio volume and repeat.');
         return { app: V, date: new Date().toISOString(), tones: names, octave: globalOctave, transpose: globalTranspose, environment: currentEnv, output: out.name, mic: mic.info,
-            usual: r.usual, results: r.list, notes: info, floor: floor.map(v => Math.round(v)), firstNote: LOW, cases, midi };
+            notes: info, floor: floor.map(v => Math.round(v)), firstNote: LOW, cases, midi, exactFloor: floor };
     }
 
-    async function run() {
+    async function layerTest() {
+        const total = 32, { exactFloor, ...data } = await session(async ({ ids, load, take }) => {
+            let done = 0;
+            for (const mode of ['EQ', 'Bypass']) {
+                eqBypass = mode === 'Bypass';
+                // The three tones go round the layers, so no tone is ever on two of them.
+                for (const [order, list] of [
+                    [[0, 1, 2], [['A@U1', ['U1']], ['B@U2', ['U2']], ['A@U1+B@U2', ['U1', 'U2']], ...(mode === 'EQ' ? [['A@U1 leak U2', ['U1'], 'U2'], ['B@U2 leak U1', ['U2'], 'U1']] : [])]],
+                    [[1, 2, 0], [['B@U1', ['U1']], ['A@L', ['L']]]],
+                    [[2, 0, 1], [['A@U2', ['U2']], ['B@L', ['L']]]]
+                ]) {
+                    say(`Loading tones (${done} of ${total})`);
+                    await load(order.map(i => ids[i]));
+                    await wait(2600); // the last pitch re-send arrives 2.2 s after a tone change
+                    for (let i = 0; i < REPS; i++) for (const [id, parts, leak] of list) {
+                        await take({ mode, id, keys: Object.fromEntries(parts.map(p => [p, CHORD])), leak, total, label: mode === 'EQ' ? 'your EQ' : 'Bypass EQ' });
+                        done++;
+                    }
+                }
+            }
+        });
+        const r = results(data.cases, exactFloor);
+        return { kind: 'layer', ...data, usual: r.usual, results: r.list };
+    }
+
+    // ---------------------------------------------------------------- whole mixes
+    async function mixTest() {
+        const lists = MIXES.map(m => {
+            const three = m.tones.length > 2, keys = { U1: three ? RIGHT : BOTH, U2: three ? RIGHT : BOTH, ...(three ? { L: LEFT } : {}) };
+            const pick = parts => Object.fromEntries(parts.map(p => [p, keys[p]]));
+            return [...Object.keys(keys).map(p => [p]), ['U1', 'U2'], ...(three ? [['U1', 'U2', 'L']] : [])].map(parts => ({ id: parts.join('+'), keys: pick(parts) }));
+        });
+        const total = lists.reduce((n, l) => n + l.length * REPS, 0), used = [];
+        const { exactFloor, ...data } = await session(async ({ load, take }) => {
+            eqBypass = false;
+            for (const [i, m] of MIXES.entries()) {
+                say(`Loading ${m.name}, ${m.room} (mix ${i + 1} of ${MIXES.length})`);
+                currentEnv = m.room;
+                await load([m.tones[0], m.tones[1], m.tones[2] ?? EMPTY]);
+                await wait(2600);
+                used.push({ name: m.name, room: m.room, layers: Object.fromEntries(PARTS.slice(0, m.tones.length).map(p => [p, { tone: currentTone[p].text, eq: Object.fromEntries([7, ...PROFILE_CCS].map(cc => [cc, eqState[p][cc]])) }])) });
+                for (let k = 0; k < REPS; k++) for (const x of lists[i]) await take({ mode: m.name, ...x, total, label: `${m.name}, ${m.room}`, length: MIX_TAKE });
+            }
+        });
+        return { kind: 'mix', ...data, mixes: used, results: used.map(m => mixResult(m, data.cases.filter(c => c.mode === m.name), exactFloor)) };
+    }
+    const NOTE = n => ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'][n % 12] + (Math.floor(n / 12) - 1);
+    function mixResult(m, cases, floor) {
+        const spec = id => average(cases.find(c => c.id === id).reps.map(r => r.spec)), alone = Object.keys(m.layers).map(spec);
+        const all = cases[cases.length - 1], both = spec(all.id), top = Math.max(...both);
+        const loudest = both.map((_, i) => Math.max(...alone.map(a => a[i])));
+        // A note that is clearly weaker with every layer than with the loudest layer by itself, in both takes.
+        const lost = both.map((_, i) => ({ note: LOW + i, by: +(loudest[i] - Math.max(...all.reps.map(r => r.spec[i]))).toFixed(1) }))
+            .filter((x, i) => loudest[i] > top - 20 && loudest[i] > floor[i] + 12 && x.by >= 3);
+        return { name: m.name, levels: alone.map(a => +level(a).toFixed(1)), together: +level(both).toFixed(1), tails: Object.keys(m.layers).concat(all.id).map(id => +mean(cases.find(c => c.id === id).reps.map(r => r.tail)).toFixed(1)), lost };
+    }
+    const mixText = r => [...r.results.map((x, i) => {
+        const names = Object.values(r.mixes[i].layers).map(l => l.tone.replace(/^\d+\.?\s*/, ''));
+        return `${x.name} (${r.mixes[i].room})\n  ` + names.map((n, k) => `${n} ${k ? `${x.levels[k] - x.levels[0] >= 0 ? '+' : ''}${(x.levels[k] - x.levels[0]).toFixed(1)} dB` : '0 dB'}`).join(', ') +
+            `\n  Notes that get weaker together: ${x.lost.length ? x.lost.map(l => `${NOTE(l.note)} -${l.by} dB`).join(', ') : 'none'}`;
+    }), ...r.notes].join('\n');
+
+    async function run(kind) {
         if (running) { stop = true; return; }
         if (!midiOutput) return say('No Casio connected. Connect it and try again.');
-        if (new Set(PARTS.map(p => currentTone[p]?.id)).size < 3) return say('Load a different tone on U1, U2 and L first.');
+        if (kind === 'layer' && new Set(PARTS.map(p => currentTone[p]?.id)).size < 3) return say('Load a different tone on U1, U2 and L first.');
         if (PARTS.some(p => Mixer.gate(p, 1) === 0)) return say('Turn off Mute and Solo in the Mixer first.');
-        running = true; stop = false; report = null;
+        running = kind; stop = false; report = null;
         paint();
         const hide = () => { if (document.hidden) stop = true; }; // timers slow down in the background
         let lock = null;
@@ -251,41 +319,46 @@ const LayerTest = (() => {
             mic = await openMic();
             document.addEventListener('visibilitychange', hide);
             lock = await navigator.wakeLock?.request('screen').catch(() => null);
-            report = await measureAll();
+            report = await (kind === 'mix' ? mixTest() : layerTest());
         } catch (e) { say(e.message); }
         document.removeEventListener('visibilitychange', hide);
         lock?.release().catch(() => {});
         await mic?.close();
-        mic = null; running = false;
+        mic = null; running = '';
         paint();
         if (report) await share();
     }
 
     // ---------------------------------------------------------------- sending
+    const summary = () => (report.kind === 'mix' ? mixText : text)(report);
     async function share() {
-        const pat = ghPat(), state = s => say(s + '\n\n' + text(report));
+        const pat = ghPat(), state = s => say(s + '\n\n' + summary());
         if (!pat) return state('Done. No GitHub token on this device: tap Copy result and paste it in the chat.');
         state('Sending to GitHub…');
-        const file = 'telemetry/layer-test-' + report.date.slice(0, 19).replace(/:/g, '-') + '.json';
+        const file = `telemetry/${report.kind}-test-` + report.date.slice(0, 19).replace(/:/g, '-') + '.json';
         try {
             const res = await fetch(`https://api.github.com/repos/${RepertoireSync.repoPath}/contents/${file}`, { method: 'PUT', headers: { Authorization: `token ${pat}`, 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: 'chore(telemetry): layer test', content: btoa(unescape(encodeURIComponent(JSON.stringify(report)))) }), signal: AbortSignal.timeout(20000) });
+                body: JSON.stringify({ message: `chore(telemetry): ${report.kind} test`, content: btoa(unescape(encodeURIComponent(JSON.stringify(report)))) }), signal: AbortSignal.timeout(20000) });
             if (!res.ok) throw new Error([401, 403, 404].includes(res.status) ? 'GitHub did not accept the token (check it in Presets)' : 'GitHub answered ' + res.status);
             state('Sent to GitHub ✓');
         } catch (e) { state((e.message.startsWith('GitHub') ? e.message : 'No internet') + '. Tap Copy result and paste it in the chat.'); }
     }
     async function copy() {
         const { midi, ...short } = report; // the MIDI list is too long to paste
-        try { await navigator.clipboard.writeText(text(report) + '\n\n' + JSON.stringify(short)); $('layerTestCopy').textContent = 'Copied ✓'; }
+        try { await navigator.clipboard.writeText(summary() + '\n\n' + JSON.stringify(short)); $('layerTestCopy').textContent = 'Copied ✓'; }
         catch (e) { $('layerTestCopy').textContent = 'Could not copy'; }
         setTimeout(() => { $('layerTestCopy').textContent = 'Copy result'; }, 2000);
     }
 
     function paint() {
-        $('layerTestRun').textContent = running ? 'Stop' : 'Layer test';
+        [['layerTestRun', 'layer', 'Layer test'], ['mixTestRun', 'mix', 'Mix test']].forEach(([id, kind, label]) => {
+            $(id).textContent = running === kind ? 'Stop' : label;
+            $(id).disabled = !!running && running !== kind;
+        });
         $('layerTestCopy').hidden = !report;
     }
-    $('layerTestRun').addEventListener('click', run);
+    $('layerTestRun').addEventListener('click', () => run('layer'));
+    $('mixTestRun').addEventListener('click', () => run('mix'));
     $('layerTestCopy').addEventListener('click', copy);
-    return { get running() { return running; }, get report() { return report; } };
+    return { get running() { return !!running; }, get report() { return report; } };
 })();
