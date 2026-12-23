@@ -81,11 +81,17 @@ const Virtual = (() => {
         'CHOIR PAD':    [[52, 92, 0], [89, 72, 0]],
         'SHIMMER PAD':  [[89, 100, 0], [49, 52, 1]],
     };
+    // Volume of each General MIDI sound that makes them all as loud as the grand piano (measured with a chord, v405).
+    const LEVEL = [
+        100, 104, 102, 115, 92, 106, 126, 112, 94, 120, 126, 79, 100, 126, 103, 120, 93, 89, 87, 93, 89, 105, 99, 101, 105, 114, 113, 108, 126, 83, 77, 77,
+        117, 94, 117, 80, 109, 126, 74, 113, 76, 101, 74, 79, 120, 126, 83, 120, 104, 108, 105, 126, 122, 99, 126, 107, 83, 93, 81, 121, 69, 92, 98, 93,
+        92, 89, 84, 85, 86, 90, 72, 79, 69, 83, 81, 87, 88, 89, 56, 62, 93, 87, 64, 89, 103, 74, 102, 80, 89, 100, 100, 100, 100, 100, 100, 100,
+        101, 86, 101, 93, 86, 126, 86, 78, 102, 120, 126, 110, 110, 75, 76, 66, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100];
     // Every sound of Virtual, for the Mixer list. The ids stay the same for ever: presets keep them.
     const VIRTUAL = 'VIRTUAL', voicesOf = new Map(), familyOf = new Map(), tones = [];
     const addTone = (id, name, voices, family) => { voicesOf.set(id, voices); familyOf.set(id, family); tones.push({ id, name, category: VIRTUAL, bank: -1, lsb: 0, program: -1, label: name }); };
     Object.entries(BLENDS).forEach(([n, voices], i) => addTone(2001 + i, n, voices, n === 'SOFT STRINGS' ? 'sustained' : 'pad'));
-    GM_INSTRUMENTS.forEach(g => g.programs.forEach(([n, t]) => addTone(1001 + n, t.toUpperCase(), [[n, 100, 0]], g.name === 'Synth Pad' ? 'pad' : n >= 44 && n <= 54 && n !== 46 && n !== 47 ? 'sustained' : '')));
+    GM_INSTRUMENTS.forEach(g => g.programs.forEach(([n, t]) => addTone(1001 + n, t.toUpperCase(), [[n, LEVEL[n], 0]], g.name === 'Synth Pad' ? 'pad' : n >= 44 && n <= 54 && n !== 46 && n !== 47 ? 'sustained' : '')));
     const isVirtual = id => voicesOf.has(id);
 
     // ---------------- the player's own sound files (.sf2) ----------------
@@ -97,7 +103,7 @@ const Virtual = (() => {
     const factory = tones.splice(0);
     function listOwn() {
         tones.length = 0;
-        own.forEach(f => f.sounds.forEach((n, i) => addTone(f.id + i, (f.sounds.length > 1 ? n : f.name).toUpperCase(), [[i, 100, 0, f.bank, f.id]], '')));
+        own.forEach(f => f.sounds.forEach((n, i) => addTone(f.id + i, (f.sounds.length > 1 ? n : f.name).toUpperCase(), [[i, 80, 0, f.bank, f.id]], '')));
         tones.push(...factory);
     }
     listOwn();
@@ -266,7 +272,7 @@ const Virtual = (() => {
     // Each layer has three channels of its own, for the sounds of a blend. A layer with a Casio tone uses the closest
     // sound (the Casio's program numbers follow General MIDI); it is only heard from the keys on the screen.
     const channels = p => [0, 3, 6].map(x => x + CHANNEL[p]);
-    const voices = p => voicesOf.get(currentTone[p]?.id) || [[Math.max(0, currentTone[p]?.program ?? 0), 100, 0]];
+    const voices = p => voicesOf.get(currentTone[p]?.id) || [[Math.max(0, currentTone[p]?.program ?? 0), LEVEL[Math.max(0, currentTone[p]?.program ?? 0)] ?? 100, 0]];
     const programs = {}; // channel -> program loaded
     function syncPrograms() {
         const s = window.pcSynth; if (!s) return;
@@ -291,13 +297,15 @@ const Virtual = (() => {
     function cc(p, num, val) {
         const s = window.pcSynth; if (!s) return;
         const list = voices(p);
-        channels(p).forEach((c, i) => s.applyCC(num, num === 7 ? Math.round(val * (list[i]?.[1] ?? 0) / 100) : val, c));
+        channels(p).forEach((c, i) => s.applyCC(num, num === 7 ? Math.min(127, Math.round(val * (list[i]?.[1] ?? 0) / 100)) : val, c));
     }
     // The sound engine has just loaded: give it the state of the Mixer.
     function engineReady() {
         if (!window.pcSynth) return;
         Object.keys(programs).forEach(c => delete programs[c]);
         syncPrograms();
+        window.pcSynth.setGain(gain);
+        PARTS.forEach(p => { if (ring[p] !== null) cc(p, 72, ring[p]); cc(p, 64, physCC64[p]); });
         PARTS.forEach(p => EQ_CONTROLS.forEach(ctrl => { const val = eqState[p][ctrl.cc] ?? ctrl.def; cc(p, ctrl.cc, ctrl.cc === 7 ? Mixer.gate(p, val) : val); }));
     }
     // A layer took a new tone. On Virtual the Casio goes silent on that layer; a Casio tone gets its volume back with its profile.
@@ -309,6 +317,22 @@ const Virtual = (() => {
         if (ready) showEngine();
     }
 
+    // The Casio already moves the key numbers it sends with its own Octave Shift and Transpose, so Virtual follows them.
+    // But each Casio tone brings its own octave to the layer: a tone with none (STAGE PIANO) goes under a Virtual sound,
+    // or it would play one octave off. The layer stays silent on the Casio, so it is not heard.
+    function prepareCasio(p) {
+        if (!midiOutput) return;
+        const ch = CHANNEL[p];
+        [[0xB0 | ch, 7, 0], [0xB0 | ch, 0, 1], [0xB0 | ch, 32, 0], [0xC0 | ch, 0], [0xB0 | ch, 7, 0]].forEach(m => midiOutput.send(m));
+    }
+    // Level of Virtual against the Casio: one number per device, found with the microphone (Match the Casio volume).
+    let gain = 2;
+    try { const g = Number(localStorage.getItem('casioVirtualGain')); if (g > 0) gain = g; } catch (e) {}
+    function setGain(g) { gain = g; try { localStorage.setItem('casioVirtualGain', g); } catch (e) {} window.pcSynth?.setGain(g); }
+    // SUS on the Casio is a longer release (CC72). Virtual only listens to it: the app never sends it to the Casio.
+    const ring = { U1: null, U2: null, L: null };
+    const showSus = () => { const on = PARTS.filter(p => ring[p] !== null); $('vkSus').textContent = on.length ? 'Sustain received from the Casio: ' + on.map(p => p + ' ' + ring[p]).join(', ') + '.' : 'Press SUS on the Casio: if it sends its sustain, it shows here.'; };
+
     // Played on the Casio, for the layers that have a Virtual sound.
     const held = new Map(); // "channel:key" -> notes started
     function letGo(k) { (held.get(k) || []).forEach(([c, n]) => window.pcSynth?.noteOff(c, n)); held.delete(k); }
@@ -319,14 +343,15 @@ const Virtual = (() => {
         if (!p) return;
         if (cmd === 0x80 || cmd === 0x90 && !b) return letGo(ch + ':' + a);
         if (cmd === 0xB0 && a === 64) return PARTS.forEach(x => cc(x, 64, b)); // the pedal holds every layer
+        if (cmd === 0xB0 && a === 72) { ring[p] = b; showSus(); return cc(p, 72, b); }
         if (!owns(p)) return;
         if (cmd === 0x90) { letGo(ch + ':' + a); held.set(ch + ':' + a, voiceOn(p, a, b)); }
         else if (cmd === 0xE0) channels(p).forEach(c => window.pcSynth?.bend(c, a | b << 7));
         else if (cmd === 0xB0 && PLAYED.has(a)) cc(p, a, b);
     }
-    // What the browser says its own output takes, plus the 6 ms of the compressor; the cable adds almost nothing.
+    // What the browser says its own output takes; the cable adds almost nothing.
     function showEngine() {
-        const c = window.pcSynth?._ctx, ms = c ? Math.round(((c.baseLatency || 0) + (c.outputLatency || 0) + 0.006) * 1000) : 0;
+        const c = window.pcSynth?._ctx, ms = c ? Math.round(((c.baseLatency || 0) + (c.outputLatency || 0)) * 1000) : 0;
         $('vkDelay').textContent = !ms ? 'Play a Virtual sound to see the delay of this device.' : `Delay of this device: about ${ms} ms. ` + (ms <= 20 ? 'Good for any sound.' : 'Best for pads and strings; keep the piano on the Casio.');
     }
 
@@ -503,7 +528,7 @@ const Virtual = (() => {
         </div>`).join('');
         setInterval(() => { if ($('vkMore').open && !document.hidden && $('view-synth').classList.contains('active')) showEngine(); }, 2000);
         $('vkMore').addEventListener('toggle', showEngine);
-        paintOwn();
+        paintOwn(); showSus();
         $('sf2-file').addEventListener('change', async e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) await addFiles(files); });
         // The page closes: a layer that was on Virtual would stay silent on the Casio.
         window.addEventListener('pagehide', () => PARTS.filter(owns).forEach(p => midiOutput?.send([0xB0 | CHANNEL[p], 7, eqState[p][7] ?? 100])));
@@ -534,5 +559,5 @@ const Virtual = (() => {
         ready = true;
         paint();
     }
-    return { init, refresh, external, releaseAll, tones, isVirtual, owns, family: id => familyOf.get(id), cc, fromCasio, toneChanged, dropHeld, engineReady, addFiles, status };
+    return { init, refresh, external, releaseAll, tones, isVirtual, owns, family: id => familyOf.get(id), cc, fromCasio, toneChanged, dropHeld, engineReady, addFiles, status, prepareCasio, setGain, get gain() { return gain; } };
 })();

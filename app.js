@@ -533,7 +533,7 @@ function initApp() {
             invalidateSentProfile();
             ['U1', 'U2', 'L'].forEach(part => {
                 const t = currentTone[part];
-                if (t) changeTone(part, t.bank, t.lsb, t.program);
+                if (t && !Virtual.owns(part)) changeTone(part, t.bank, t.lsb, t.program);
             });
             setTimeout(() => {
                 ['U1', 'U2', 'L'].forEach(part => {
@@ -1090,7 +1090,8 @@ function sendCC(part, cc, value) {
 
 function changeTone(part, msb, lsb, pc) {
     Virtual.toneChanged(part);
-    if (!midiOutput || Virtual.owns(part)) return;
+    if (Virtual.owns(part)) return Virtual.prepareCasio(part);
+    if (!midiOutput) return;
     const ch = CHANNEL[part];
     midiOutput.send([0xB0 | ch, 0x00, msb]);
     midiOutput.send([0xB0 | ch, 0x20, lsb || 0]);
@@ -1226,14 +1227,7 @@ async function sf2Init(source, name) {
             pre.gain.value = 1 / RANGE;
             shaper.curve = curve;
             pre.connect(shaper).connect(spessaCtx.destination);
-            // v404: about 12 dB louder, to match the Casio through its AUDIO IN (it has no volume of its own there).
-            // The compressor holds the loud chords, so they get dense but not distorted. It raises the level by
-            // itself (about 1.5 times), so the gain before it is lower than the total.
-            const boost = spessaCtx.createGain(), comp = spessaCtx.createDynamicsCompressor();
-            boost.gain.value = 2.8;
-            comp.threshold.value = -9; comp.knee.value = 6; comp.ratio.value = 20; comp.attack.value = 0.002; comp.release.value = 0.15;
-            boost.connect(comp).connect(pre);
-            spessaCtx._limiter = boost;
+            spessaCtx._limiter = pre;
         }
         masterGain.connect(spessaCtx._limiter);
 
@@ -1255,6 +1249,7 @@ async function sf2Init(source, name) {
             addBank(buffer, id) { return spessaSynth.soundBankManager.addSoundBank(buffer, id); },
             removeBank(id) { return spessaSynth.soundBankManager.deleteSoundBank(id); },
             stopAll() { spessaSynth.stopAll(true); },
+            setGain(g) { masterGain.gain.value = g; },
             bend(channel, value) { spessaSynth.pitchWheel(channel, value); },
             applyCC(cc, val, channel) {
                 const ch = channel !== undefined ? channel : CHANNEL[activePart];

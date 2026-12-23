@@ -683,6 +683,7 @@ header h1 {
 .vk-more summary span { font-weight: 500; margin-left: 8px; }
 .vk-more > :not(summary) { margin-top: 12px; }
 .vk-file { display: block; font-weight: 600; }
+#vkMatchOut { flex: 1 1 320px; white-space: pre-line; }
 .vk-own { list-style: none; padding: 0; display: grid; gap: 8px; max-width: 560px; }
 .vk-own li { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; overflow-wrap: anywhere; }
 .vk-own button { flex: none; }

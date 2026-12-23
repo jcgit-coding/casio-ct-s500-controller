@@ -30,7 +30,7 @@ const LayerTest = (() => {
     const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
     let running = '', stop = false, report = null, mic = null;
 
-    const say = t => { $('layerTestOut').textContent = t; };
+    const say = t => { $(running === 'match' ? 'vkMatchOut' : 'layerTestOut').textContent = t; };
     const check = () => { if (stop) throw new Error('Stopped. Your tones and EQ are back.'); };
     async function wait(ms) { for (const end = Date.now() + ms; Date.now() < end;) { check(); await sleep(Math.min(100, Math.max(1, end - Date.now()))); } }
 
@@ -178,9 +178,12 @@ const LayerTest = (() => {
         const heard = e => { if (e.data[0] < 0xF0) stamp('<', e.data); };
         const before = { eq: JSON.parse(JSON.stringify(eqState)), manual: { ...volManual }, bypass: eqBypass, part: activePart, room: currentEnv };
         const ids = PARTS.map(p => currentTone[p].id), names = Object.fromEntries(PARTS.map(p => [p, currentTone[p].text]));
-        const notes = (keys, on) => Object.entries(keys).forEach(([p, list]) => list.forEach(n => out.send([(on ? 0x90 : 0x80) | CHANNEL[p], n, on ? VELOCITY : 0])));
+        const notes = (keys, on) => Object.entries(keys).forEach(([p, list]) => list.forEach(n => {
+            const m = [(on ? 0x90 : 0x80) | CHANNEL[p], n, on ? VELOCITY : 0];
+            if (Virtual.owns(p)) Virtual.fromCasio(m); else out.send(m);
+        }));
         let held = {};
-        const quiet = () => { notes(held, false); held = {}; PARTS.forEach(p => out.send([0xB0 | CHANNEL[p], 120, 0])); };
+        const quiet = () => { notes(held, false); held = {}; Virtual.dropHeld(); PARTS.forEach(p => out.send([0xB0 | CHANNEL[p], 120, 0])); };
         const load = async list => { for (const [i, p] of PARTS.entries()) { Mixer.assign(p, list[i], true); await sleep(400); } };
         let floor, done = 0;
 
@@ -200,10 +203,11 @@ const LayerTest = (() => {
             quiet();
             if (leak) eq(cc => eqState[leak][cc]);
             await wait(250);
-            if (level(m.spec) < level(floor) + 10) throw new Error('The microphone does not hear the Casio well. Raise its volume, unplug the headphones, or bring this device closer, and try again.');
+            if (level(m.spec) < level(floor) + 10) throw new Error(Object.keys(keys).some(Virtual.owns) ? 'The microphone does not hear Virtual. Check the cable to AUDIO IN, raise the volume of this device a little and try again.' : 'The microphone does not hear the Casio well. Raise its volume, unplug the headphones, or bring this device closer, and try again.');
             let c = cases.find(x => x.mode === mode && x.id === id);
             if (!c) cases.push(c = { mode, id, volume: Object.keys(keys).map(p => eqState[p][7]), reps: [] });
             c.reps.push(m);
+            return m;
         }
 
         try {
@@ -305,6 +309,32 @@ const LayerTest = (() => {
             `\n  Notes that get weaker together: ${x.lost.length ? x.lost.map(l => `${NOTE(l.note)} -${l.by} dB`).join(', ') : 'none'}`;
     }), ...r.notes].join('\n');
 
+    // MATCH (v405): the same chord on a Casio piano and on the Virtual piano, as they reach the room, to give Virtual the
+    // same volume. It only turns Virtual up or down, inside a range where it does not distort.
+    const GAIN = [0.2, 3];
+    async function match() {
+        await session(async ({ ids, load, take }) => {
+            await load([1, 1001, ids[2] === 1 || ids[2] === 1001 ? EMPTY : ids[2]]);
+            await wait(2600);
+            const first = Virtual.gain;
+            let off = 0, asked = 0;
+            try {
+                for (let round = 1; round <= 2; round++) {
+                    const casio = await take({ mode: 'casio', id: 'Casio', keys: { U1: CHORD }, total: 4, label: 'Match' });
+                    const virtual = await take({ mode: 'virtual', id: 'Virtual', keys: { U2: CHORD }, total: 4, label: 'Match' });
+                    off = level(casio.spec) - level(virtual.spec);
+                    if (round === 2 && Math.abs(off) <= 1) break;
+                    asked = Virtual.gain * 10 ** (off / 20);
+                    Virtual.setGain(Math.max(GAIN[0], Math.min(GAIN[1], asked)));
+                }
+            } catch (e) { Virtual.setGain(first); throw e; }
+            matched = asked > GAIN[1] * 1.12 ? 'Virtual is still softer than the Casio. Raise the volume of this device a little and match again.'
+                : asked && asked < GAIN[0] / 1.12 ? 'Virtual is still louder than the Casio. Lower the volume of this device and match again.'
+                : 'Matched: Virtual now sounds as loud as the Casio. Keep the volume of this device where it is.';
+        });
+    }
+    let matched = '';
+
     async function run(kind) {
         if (running) { stop = true; return; }
         if (!midiOutput) return say('No Casio connected. Connect it and try again.');
@@ -320,7 +350,8 @@ const LayerTest = (() => {
             mic = await openMic();
             document.addEventListener('visibilitychange', hide);
             lock = await navigator.wakeLock?.request('screen').catch(() => null);
-            report = await (kind === 'mix' ? mixTest() : layerTest());
+            if (kind === 'match') { await match(); say(matched); }
+            else report = await (kind === 'mix' ? mixTest() : layerTest());
         } catch (e) { say(e.message); }
         document.removeEventListener('visibilitychange', hide);
         lock?.release().catch(() => {});
@@ -352,7 +383,7 @@ const LayerTest = (() => {
     }
 
     function paint() {
-        [['layerTestRun', 'layer', 'Layer test'], ['mixTestRun', 'mix', 'Mix test']].forEach(([id, kind, label]) => {
+        [['layerTestRun', 'layer', 'Layer test'], ['mixTestRun', 'mix', 'Mix test'], ['vkMatch', 'match', 'Match the Casio volume']].forEach(([id, kind, label]) => {
             $(id).textContent = running === kind ? 'Stop' : label;
             $(id).disabled = !!running && running !== kind;
         });
@@ -360,6 +391,7 @@ const LayerTest = (() => {
     }
     $('layerTestRun').addEventListener('click', () => run('layer'));
     $('mixTestRun').addEventListener('click', () => run('mix'));
+    $('vkMatch').addEventListener('click', () => { if (!window.pcSynth) return; run('match'); });
     $('layerTestCopy').addEventListener('click', copy);
     return { get running() { return !!running; }, get report() { return report; } };
 })();
