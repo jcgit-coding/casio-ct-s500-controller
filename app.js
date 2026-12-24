@@ -1221,9 +1221,11 @@ async function sf2Init(source, name) {
         spessaSynth.connect(masterGain);
         // Warm stereo convolution reverb for Virtual (AUDIO IN on the Casio has no reverb of its own).
         const reverbSend = spessaCtx.createGain(), convolver = spessaCtx.createConvolver();
-        reverbSend.gain.value = 0.28;
+        // The Reverb fader rules it: 0 is dry and its usual 40 is a send of 0.28.
+        const send = v => 0.28 * v / 40;
+        reverbSend.gain.value = send(40);
+        const len = Math.floor(spessaCtx.sampleRate * 2.2), ir = spessaCtx.createBuffer(2, len, spessaCtx.sampleRate);
         {
-            const len = Math.floor(spessaCtx.sampleRate * 2.2), ir = spessaCtx.createBuffer(2, len, spessaCtx.sampleRate);
             for (let ch = 0; ch < 2; ch++) {
                 const d = ir.getChannelData(ch); let lp = 0;
                 for (let i = 0; i < len; i++) {
@@ -1250,32 +1252,50 @@ async function sf2Init(source, name) {
         masterGain.connect(spessaCtx._limiter);
         masterGain.connect(analyser);
 
-        // Lazy-loaded sampled Steinway grand piano (smplr) with browser CacheStorage for offline/Android use.
-        const grandBus = spessaCtx.createGain();
-        grandBus.connect(masterGain);
-        grandBus.connect(reverbSend);
-        let grandInst = null, grandPromise = null, grandVol = 100;
+        // Sampled Steinway grand (smplr, a fixed copy in this app). It downloads its samples the first time it is used and
+        // keeps them on this device. Its bus gives it the level of the Virtual piano, the Cutoff and its own reverb send.
+        const GRAND_GAIN = 0.42;
+        const grandBus = spessaCtx.createGain(), grandTone = spessaCtx.createBiquadFilter(), grandSend = spessaCtx.createGain();
+        grandBus.gain.value = GRAND_GAIN; grandTone.type = 'lowpass'; grandTone.frequency.value = 20000; grandSend.gain.value = send(40);
+        grandBus.connect(grandTone);
+        grandTone.connect(masterGain); grandTone.connect(grandSend); grandSend.connect(convolver);
+        // Only good downloads are kept: a failed one would leave the piano without that sample for ever.
+        const samples = { fetch: async url => {
+            const box = await caches.open('smplr').catch(() => null), saved = await box?.match(url);
+            if (saved?.ok) return saved;
+            const res = await fetch(url);
+            if (res.ok) await box?.put(url, res.clone()).catch(() => {});
+            return res;
+        } };
+        let grandInst = null, grandPromise = null, grandVol = 100, grandRelease = 0.5;
         const grand = {
             get ready() { return !!grandInst; },
             ensure() {
                 if (grandInst || grandPromise) return grandPromise;
                 grandPromise = (async () => {
-                    const { SplendidGrandPiano, CacheStorage } = await import('https://cdn.jsdelivr.net/npm/smplr/+esm');
-                    const storage = typeof CacheStorage === 'function' ? new CacheStorage() : undefined;
-                    const p = new SplendidGrandPiano(spessaCtx, { destination: grandBus, ...(storage ? { storage } : {}) });
-                    await p.load;
+                    const { SplendidGrandPiano } = await import('./smplr.min.js');
+                    const p = new SplendidGrandPiano(spessaCtx, { destination: grandBus, ...(window.caches ? { storage: samples } : {}) });
+                    await p.ready;
                     p.output.setVolume(grandVol);
                     grandInst = p;
+                    Mixer.refresh();
                 })().catch(e => { console.error('SplendidGrand load error:', e); grandPromise = null; });
                 return grandPromise;
             },
             noteOn(note, vel) {
                 if (spessaCtx.state === 'suspended') spessaCtx.resume();
                 if (!grandInst) { this.ensure(); return; }
-                grandInst.start({ note, velocity: Math.min(127, Math.max(1, vel)) });
+                grandInst.start({ note, velocity: Math.min(127, Math.max(1, vel)), ampRelease: grandRelease });
             },
             noteOff(note) { grandInst?.stop(note); },
             setVol(v) { grandVol = Math.min(127, Math.max(0, Math.round(v))); grandInst?.output.setVolume(grandVol); },
+            // The faders it follows besides the volume. 64 is the neutral Cutoff and Release (SUS on the Casio raises it).
+            applyCC(cc, v) {
+                const t = spessaCtx.currentTime;
+                if (cc === 74) grandTone.frequency.setTargetAtTime(v >= 64 ? 20000 : 400 * 50 ** (v / 64), t, 0.02);
+                else if (cc === 91) grandSend.gain.setTargetAtTime(send(v), t, 0.02);
+                else if (cc === 72) grandRelease = Math.min(2, 0.5 * 2 ** ((v - 64) / 16));
+            },
             stopAll() { grandInst?.stop(); }
         };
 
@@ -1296,7 +1316,14 @@ async function sf2Init(source, name) {
             },
             addBank(buffer, id) { return spessaSynth.soundBankManager.addSoundBank(buffer, id); },
             removeBank(id) { return spessaSynth.soundBankManager.deleteSoundBank(id); },
-            stopAll() { spessaSynth.stopAll(true); grand.stopAll(); },
+            // Silence also cuts the tails: of the reverb (an empty room) and of the grand piano.
+            stopAll() {
+                spessaSynth.stopAll(true); grand.stopAll();
+                const t = spessaCtx.currentTime;
+                convolver.buffer = ir;
+                grandBus.gain.cancelScheduledValues(t); grandBus.gain.setValueAtTime(0, t); grandBus.gain.setValueAtTime(GRAND_GAIN, t + grandRelease);
+            },
+            setReverb(v) { reverbSend.gain.setTargetAtTime(send(v), spessaCtx.currentTime, 0.02); },
             setGain(g) { masterGain.gain.value = g; },
             bend(channel, value) { spessaSynth.pitchWheel(channel, value); },
             applyCC(cc, val, channel) {

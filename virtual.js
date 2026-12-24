@@ -190,7 +190,7 @@ const Virtual = (() => {
         }).catch(e => { console.error('[own sounds]', e); loaded.set(id, 'missing'); }).then(() => Mixer.refresh());
     }
     function status(p) {
-        const s = fileOf(p) ? loaded.get(fileOf(p)) : 'ready';
+        const s = fileOf(p) ? loaded.get(fileOf(p)) : isGrand(p) && !window.pcSynth?.grand?.ready ? 'loading' : 'ready';
         return s === 'missing' ? 'file not found' : window.sf2Ready && s === 'ready' ? 'on this device' : 'loading…';
     }
     const owns = p => isVirtual(currentTone[p]?.id);
@@ -313,14 +313,13 @@ const Virtual = (() => {
     // Every control of a layer goes to its channels; the volume keeps the balance inside a blend.
     function cc(p, num, val) {
         const s = window.pcSynth; if (!s) return;
-        if (isGrand(p)) {
-            if (num === 7) s.grand?.setVol(val);
-            else if (num === 64) {
-                grandSus = val >= 64;
-                if (!grandSus) { grandSustained.forEach(n => s.grand?.noteOff(n)); grandSustained.clear(); }
-            }
-            return;
+        if (num === 64) { // also with another tone loaded: the pedal can go up after the change
+            grandSus = val >= 64;
+            if (!grandSus) { grandSustained.forEach(n => s.grand?.noteOff(n)); grandSustained.clear(); }
         }
+        // One room for the sounds of the engine: it follows the Reverb of the Virtual layer that has the most.
+        if (num === 91) s.setReverb(Math.max(0, ...PARTS.filter(x => owns(x) && !isGrand(x)).map(x => x === p ? val : eqState[x][91] ?? 40)));
+        if (isGrand(p)) return num === 7 ? s.grand?.setVol(val) : s.grand?.applyCC(num, val);
         const list = voices(p);
         channels(p).forEach((c, i) => s.applyCC(num, num === 7 ? Math.min(127, Math.round(val * (list[i]?.[1] ?? 0) / 100)) : val, c));
     }
@@ -338,6 +337,8 @@ const Virtual = (() => {
         dropHeld(p);
         syncPrograms();
         cc(p, 7, Mixer.gate(p, eqState[p][7] ?? 100));
+        [74, 91].forEach(n => cc(p, n, eqState[p][n] ?? (n === 91 ? 40 : 64)));
+        if (ring[p] !== null) cc(p, 72, ring[p]);
         if (owns(p) && midiOutput) midiOutput.send([0xB0 | CHANNEL[p], 7, 0]);
         if (ready) showEngine();
     }

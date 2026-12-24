@@ -383,13 +383,13 @@ const LayerTest = (() => {
                     off = ref - await digitalTake(CHORD);
                     if (!isFinite(off)) throw new Error(f.name + ' made no sound.');
                     if (Math.abs(off) <= 0.5) break;
-                    now = Math.max(FILE_LEVEL[0], Math.min(FILE_LEVEL[1], now * 10 ** (off / 20)));
+                    now = Math.max(FILE_LEVEL[0], Math.min(FILE_LEVEL[1], now * 10 ** (off / 40))); // CC7 acts squared: twice the dB
                     Virtual.setLevel(f.id, now);
                     await wait(500);
                 }
-                lines.push(`${f.name}: volume ${f.level} → ${Math.round(now)}` + (Math.abs(off) > 1.5 ? (off > 0 ? ' (still softer than the piano: the limit was reached)' : ' (still louder than the piano)') : ' ✓'));
+                lines.push(`${f.name}: volume ${f.level} → ${Math.round(now)}` + (Math.abs(off) > 1.5 ? (off > 0 ? ' (still softer than the piano)' : ' (still louder than the piano)') : ' ✓'));
             }
-            say('Done. Every file is now as loud as the Virtual piano:\n' + lines.join('\n') + '\n\nNow use Match the Casio volume, or the volume of this device, to set Virtual against the Casio.');
+            say((lines.every(l => l.endsWith('✓')) ? 'Done. Every file is now as loud as the Virtual piano:\n' : 'Done, but not every file reached the level of the Virtual piano:\n') + lines.join('\n') + '\n\nNow use Match the Casio volume, or the volume of this device, to set Virtual against the Casio.');
         } catch (e) { say(e.message + (lines.length ? '\n\nDone before that:\n' + lines.join('\n') : '')); }
         document.removeEventListener('visibilitychange', hide);
         Virtual.dropHeld();

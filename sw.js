@@ -28,7 +28,7 @@ async function saveApp() {
     if (!res.ok || !html.includes("var V='" + VERSION + "'")) throw new Error('published page is not ' + VERSION);
     const cache = await caches.open(APP);
     const files = [...html.matchAll(/(?:src|href)="([^":#]+)"/g)].map(m => m[1]);
-    await cache.addAll([...new Set(files), 'spessasynth_lib.min.js', 'spessasynth_processor.min.js'].map(f => new Request(f, { cache: 'no-cache' })));
+    await cache.addAll([...new Set(files), 'spessasynth_lib.min.js', 'spessasynth_processor.min.js', 'smplr.min.js'].map(f => new Request(f, { cache: 'no-cache' })));
     await saveFonts(cache, html).catch(() => {});
     await cache.put(ROOT, res); // last: a saved page means everything above is saved
 }
