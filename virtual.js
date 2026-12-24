@@ -83,6 +83,8 @@ const Virtual = (() => {
     // Every sound of Virtual, for the Mixer list. The ids stay the same for ever: presets keep them.
     const VIRTUAL = 'VIRTUAL', voicesOf = new Map(), familyOf = new Map(), tones = [];
     const addTone = (id, name, voices, family) => { voicesOf.set(id, voices); familyOf.set(id, family); tones.push({ id, name, category: VIRTUAL, bank: -1, lsb: 0, program: -1, label: name }); };
+    const GRAND_ID = 2005;
+    addTone(GRAND_ID, 'SPLENDID GRAND', [[0, 100, 0]], '');
     Object.entries(BLENDS).forEach(([n, voices], i) => addTone(2001 + i, n, voices, n === 'SOFT STRINGS' ? 'sustained' : 'pad'));
     GM_INSTRUMENTS.forEach(g => g.programs.forEach(([n, t]) => addTone(1001 + n, t.toUpperCase(), [[n, LEVEL[n], 0]], g.name === 'Synth Pad' ? 'pad' : n >= 44 && n <= 54 && n !== 46 && n !== 47 ? 'sustained' : '')));
     const isVirtual = id => voicesOf.has(id);
@@ -235,7 +237,7 @@ const Virtual = (() => {
     }
     function stop(m) {
         (sounding.get(m) || []).forEach(t => {
-            try { if (t.pc) window.pcSynth?.noteOff(t.ch, t.note); else midiOutput?.send([0x80 | t.ch, t.note, 0]); } catch (e) {}
+            try { if (t.pc) t.ch < 0 ? grandOff(t.note) : window.pcSynth?.noteOff(t.ch, t.note); else midiOutput?.send([0x80 | t.ch, t.note, 0]); } catch (e) {}
         });
         sounding.delete(m);
     }
@@ -276,18 +278,31 @@ const Virtual = (() => {
     const channels = p => [0, 3, 6].map(x => x + CHANNEL[p]);
     const voices = p => voicesOf.get(currentTone[p]?.id) || [[Math.max(0, currentTone[p]?.program ?? 0), LEVEL[Math.max(0, currentTone[p]?.program ?? 0)] ?? 100, 0]];
     const programs = {}; // channel -> program loaded
+    const isGrand = p => currentTone[p]?.id === GRAND_ID;
+    let grandSus = false;
+    const grandSustained = new Set();
+    const grandOff = n => { if (grandSus) grandSustained.add(n); else window.pcSynth?.grand?.noteOff(n); };
     function syncPrograms() {
         const s = window.pcSynth; if (!s) return;
-        PARTS.forEach(p => voices(p).forEach(([prog, , , bank = 0, file], i) => {
-            if (file && loaded.get(file) !== 'ready') return loadFile(file);
-            const c = channels(p)[i], key = bank * 128 + prog;
-            if (programs[c] === key) return;
-            programs[c] = key; s.programChange(c, prog, bank);
-        }));
+        PARTS.forEach(p => {
+            if (isGrand(p)) return s.grand?.ensure();
+            voices(p).forEach(([prog, , , bank = 0, file], i) => {
+                if (file && loaded.get(file) !== 'ready') return loadFile(file);
+                const c = channels(p)[i], key = bank * 128 + prog;
+                if (programs[c] === key) return;
+                programs[c] = key; s.programChange(c, prog, bank);
+            });
+        });
     }
     function voiceOn(p, key, vel) {
         const s = window.pcSynth; if (!s || !st.power) return [];
         syncPrograms();
+        if (isGrand(p)) {
+            const n = Math.max(0, Math.min(127, key + globalTranspose + globalOctave * 12));
+            grandSustained.delete(n);
+            s.grand?.noteOn(n, vel);
+            return [[-1, n]];
+        }
         if (fileOf(p) && loaded.get(fileOf(p)) !== 'ready') return []; // still loading
         return voices(p).map(([, , up], i) => {
             const t = [channels(p)[i], Math.max(0, Math.min(127, key + globalTranspose + (globalOctave + up) * 12))];
@@ -298,6 +313,14 @@ const Virtual = (() => {
     // Every control of a layer goes to its channels; the volume keeps the balance inside a blend.
     function cc(p, num, val) {
         const s = window.pcSynth; if (!s) return;
+        if (isGrand(p)) {
+            if (num === 7) s.grand?.setVol(val);
+            else if (num === 64) {
+                grandSus = val >= 64;
+                if (!grandSus) { grandSustained.forEach(n => s.grand?.noteOff(n)); grandSustained.clear(); }
+            }
+            return;
+        }
         const list = voices(p);
         channels(p).forEach((c, i) => s.applyCC(num, num === 7 ? Math.min(127, Math.round(val * (list[i]?.[1] ?? 0) / 100)) : val, c));
     }
@@ -333,6 +356,7 @@ const Virtual = (() => {
     let replaced = {}, powerTimers = [];
     function substitute(id) {
         if (!isVirtual(id)) return id;
+        if (id === GRAND_ID) return 1;
         const blend = { 2001: 490, 2002: 271, 2003: 517, 2004: 490 }[id];
         if (blend) return blend;
         if (id <= 1128) return 637 + id - 1001; // GM TONES of the Casio, same order
@@ -384,7 +408,7 @@ const Virtual = (() => {
 
     // Played on the Casio, for the layers that have a Virtual sound.
     const held = new Map(); // "channel:key" -> notes started
-    function letGo(k) { (held.get(k) || []).forEach(([c, n]) => window.pcSynth?.noteOff(c, n)); held.delete(k); }
+    function letGo(k) { (held.get(k) || []).forEach(([c, n]) => c < 0 ? grandOff(n) : window.pcSynth?.noteOff(c, n)); held.delete(k); }
     function dropHeld(p) { [...held.keys()].filter(k => !p || k.startsWith(CHANNEL[p] + ':')).forEach(letGo); }
     const PLAYED = new Set([1, 5, 11, 65, 66, 67, 71, 73, 74, 75, 76, 77, 78, 91, 93, 94]);
     function fromCasio([status, a, b]) {

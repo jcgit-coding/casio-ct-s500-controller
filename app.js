@@ -1219,6 +1219,23 @@ async function sf2Init(source, name) {
         const masterGain = spessaCtx.createGain(), analyser = spessaCtx.createAnalyser();
         analyser.fftSize = 2048;
         spessaSynth.connect(masterGain);
+        // Warm stereo convolution reverb for Virtual (AUDIO IN on the Casio has no reverb of its own).
+        const reverbSend = spessaCtx.createGain(), convolver = spessaCtx.createConvolver();
+        reverbSend.gain.value = 0.28;
+        {
+            const len = Math.floor(spessaCtx.sampleRate * 2.2), ir = spessaCtx.createBuffer(2, len, spessaCtx.sampleRate);
+            for (let ch = 0; ch < 2; ch++) {
+                const d = ir.getChannelData(ch); let lp = 0;
+                for (let i = 0; i < len; i++) {
+                    lp = lp * 0.72 + (Math.random() * 2 - 1) * 0.28;
+                    d[i] = lp * Math.pow(1 - i / len, 2.6);
+                }
+            }
+            convolver.buffer = ir;
+        }
+        spessaSynth.connect(reverbSend);
+        reverbSend.connect(convolver);
+        convolver.connect(masterGain);
         if (!spessaCtx._limiter) {
             const RANGE = 4, KNEE = 0.7, pre = spessaCtx.createGain(), curve = new Float32Array(8193), shaper = spessaCtx.createWaveShaper();
             curve.forEach((_, i) => {
@@ -1233,9 +1250,38 @@ async function sf2Init(source, name) {
         masterGain.connect(spessaCtx._limiter);
         masterGain.connect(analyser);
 
+        // Lazy-loaded sampled Steinway grand piano (smplr) with browser CacheStorage for offline/Android use.
+        const grandBus = spessaCtx.createGain();
+        grandBus.connect(masterGain);
+        grandBus.connect(reverbSend);
+        let grandInst = null, grandPromise = null, grandVol = 100;
+        const grand = {
+            get ready() { return !!grandInst; },
+            ensure() {
+                if (grandInst || grandPromise) return grandPromise;
+                grandPromise = (async () => {
+                    const { SplendidGrandPiano, CacheStorage } = await import('https://cdn.jsdelivr.net/npm/smplr/+esm');
+                    const storage = typeof CacheStorage === 'function' ? new CacheStorage() : undefined;
+                    const p = new SplendidGrandPiano(spessaCtx, { destination: grandBus, ...(storage ? { storage } : {}) });
+                    await p.load;
+                    p.output.setVolume(grandVol);
+                    grandInst = p;
+                })().catch(e => { console.error('SplendidGrand load error:', e); grandPromise = null; });
+                return grandPromise;
+            },
+            noteOn(note, vel) {
+                if (spessaCtx.state === 'suspended') spessaCtx.resume();
+                if (!grandInst) { this.ensure(); return; }
+                grandInst.start({ note, velocity: Math.min(127, Math.max(1, vel)) });
+            },
+            noteOff(note) { grandInst?.stop(note); },
+            setVol(v) { grandVol = Math.min(127, Math.max(0, Math.round(v))); grandInst?.output.setVolume(grandVol); },
+            stopAll() { grandInst?.stop(); }
+        };
+
         window.pcSynth = {
             _synth: spessaSynth, _ctx: spessaCtx,
-            _master: masterGain, analyser,
+            _master: masterGain, analyser, grand,
             get synth() { return { ctx: spessaCtx }; },
             noteOn(channel, note, velocity) {
                 if (spessaCtx.state === 'suspended') spessaCtx.resume();
@@ -1250,7 +1296,7 @@ async function sf2Init(source, name) {
             },
             addBank(buffer, id) { return spessaSynth.soundBankManager.addSoundBank(buffer, id); },
             removeBank(id) { return spessaSynth.soundBankManager.deleteSoundBank(id); },
-            stopAll() { spessaSynth.stopAll(true); },
+            stopAll() { spessaSynth.stopAll(true); grand.stopAll(); },
             setGain(g) { masterGain.gain.value = g; },
             bend(channel, value) { spessaSynth.pitchWheel(channel, value); },
             applyCC(cc, val, channel) {
