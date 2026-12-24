@@ -311,7 +311,7 @@ const LayerTest = (() => {
 
     // MATCH (v405): the same chord on a Casio piano and on the Virtual piano, as they reach the room, to give Virtual the
     // same volume. It only turns Virtual up or down, inside a range where it does not distort.
-    const GAIN = [0.2, 3];
+    const GAIN = [0.2, 8];
     // The two takes are made on a Casio piano (U1) and the Virtual piano (U2); returns the level of the Casio's.
     async function matchRounds({ ids, load, take }, total) {
         await load([1, 1001, ids[2] === 1 || ids[2] === 1001 ? EMPTY : ids[2]]);

@@ -376,7 +376,8 @@ const Virtual = (() => {
     // Level of Virtual against the Casio: one number per device, found with the microphone (Match the Casio volume).
     let gain = 2;
     try { const g = Number(localStorage.getItem('casioVirtualGain')); if (g > 0) gain = g; } catch (e) {}
-    function setGain(g) { gain = g; try { localStorage.setItem('casioVirtualGain', g); } catch (e) {} window.pcSynth?.setGain(g); }
+    function setGain(g) { gain = g; try { localStorage.setItem('casioVirtualGain', g); } catch (e) {} window.pcSynth?.setGain(g); paintGain(); }
+    function paintGain() { const el = $('vkGain'), v = $('vkGainVal'); if (el) el.value = gain; if (v) v.textContent = Number(gain).toFixed(2).replace(/\.?0+$/, '') + '×'; }
     // SUS on the Casio is a longer release (CC72). Virtual only listens to it: the app never sends it to the Casio.
     const ring = { U1: null, U2: null, L: null };
     const showSus = () => { const on = PARTS.filter(p => ring[p] !== null); $('vkSus').textContent = on.length ? 'Sustain received from the Casio: ' + on.map(p => p + ' ' + ring[p]).join(', ') + '.' : 'Press SUS on the Casio: if it sends its sustain, it shows here.'; };
@@ -570,6 +571,8 @@ const Virtual = (() => {
         PARTS.forEach(p => $('vkLayer-' + p).addEventListener('click', () => { releaseAll(); st.on[p] = !st.on[p]; save(); refresh(); }));
         $('vkSustain').addEventListener('click', () => setSustain(!sustain));
         $('vkLabels').addEventListener('click', () => { st.labels = !st.labels; save(); refresh(); });
+        $('vkGain')?.addEventListener('input', e => setGain(Number(e.target.value)));
+        paintGain();
         $('vkVelocity').addEventListener('change', e => { st.vel = e.target.value; save(); });
         const moveSplit = d => { const i = WHITES.indexOf(st.split) + d; if (i < 1 || i > WHITES.length - 2) return; releaseAll(); st.split = WHITES[i]; save(); refresh(); };
         $('vkSplitDown').addEventListener('click', () => moveSplit(-1));
