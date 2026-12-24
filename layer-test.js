@@ -312,31 +312,93 @@ const LayerTest = (() => {
     // MATCH (v405): the same chord on a Casio piano and on the Virtual piano, as they reach the room, to give Virtual the
     // same volume. It only turns Virtual up or down, inside a range where it does not distort.
     const GAIN = [0.2, 3];
-    async function match() {
-        await session(async ({ ids, load, take }) => {
-            await load([1, 1001, ids[2] === 1 || ids[2] === 1001 ? EMPTY : ids[2]]);
-            await wait(2600);
-            const first = Virtual.gain;
-            let off = 0, asked = 0;
-            try {
-                for (let round = 1; round <= 2; round++) {
-                    const casio = await take({ mode: 'casio', id: 'Casio', keys: { U1: CHORD }, total: 4, label: 'Match' });
-                    const virtual = await take({ mode: 'virtual', id: 'Virtual', keys: { U2: CHORD }, total: 4, label: 'Match' });
-                    off = level(casio.spec) - level(virtual.spec);
-                    if (round === 2 && Math.abs(off) <= 1) break;
-                    asked = Virtual.gain * 10 ** (off / 20);
-                    Virtual.setGain(Math.max(GAIN[0], Math.min(GAIN[1], asked)));
-                }
-            } catch (e) { Virtual.setGain(first); throw e; }
-            matched = asked > GAIN[1] * 1.12 ? 'Virtual is still softer than the Casio. Raise the volume of this device a little and match again.'
-                : asked && asked < GAIN[0] / 1.12 ? 'Virtual is still louder than the Casio. Lower the volume of this device and match again.'
-                : 'Matched: Virtual now sounds as loud as the Casio. Keep the volume of this device where it is.';
-        });
+    // The two takes are made on a Casio piano (U1) and the Virtual piano (U2); returns the level of the Casio's.
+    async function matchRounds({ ids, load, take }, total) {
+        await load([1, 1001, ids[2] === 1 || ids[2] === 1001 ? EMPTY : ids[2]]);
+        await wait(2600);
+        const first = Virtual.gain;
+        let off = 0, asked = 0, ref = 0;
+        try {
+            for (let round = 1; round <= 2; round++) {
+                const casio = await take({ mode: 'casio', id: 'Casio', keys: { U1: CHORD }, total, label: 'Match' });
+                const virtual = await take({ mode: 'virtual', id: 'Virtual', keys: { U2: CHORD }, total, label: 'Match' });
+                ref = level(casio.spec);
+                off = ref - level(virtual.spec);
+                if (round === 2 && Math.abs(off) <= 1) break;
+                asked = Virtual.gain * 10 ** (off / 20);
+                Virtual.setGain(Math.max(GAIN[0], Math.min(GAIN[1], asked)));
+            }
+        } catch (e) { Virtual.setGain(first); throw e; }
+        matched = asked > GAIN[1] * 1.12 ? 'Virtual is still softer than the Casio. Raise the volume of this device a little and match again.'
+            : asked && asked < GAIN[0] / 1.12 ? 'Virtual is still louder than the Casio. Lower the volume of this device and match again.'
+            : 'Matched: Virtual now sounds as loud as the Casio. Keep the volume of this device where it is.';
+        return ref;
     }
+    async function match() { await session(async s => { await matchRounds(s, 4); }); }
     let matched = '';
 
+    // VIRTUAL LEVEL TEST (v409): no microphone, no cable, no Casio. The output of the sound engine is measured inside the
+    // app: the Virtual piano first, then each .sf2 of the player on its own. Each file gets the volume that makes it as loud
+    // as that piano (the volume of a layer is CC7, so a file goes up to 127). Virtual against the Casio is Match's job.
+    const FILE_LEVEL = [20, 127];
+    const FRAMES = new Float32Array(2048);
+    async function digitalTake(notes) {
+        const an = window.pcSynth.analyser; let sum = 0, n = 0;
+        notes.forEach(k => Virtual.fromCasio([0x90 | CHANNEL.U2, k, VELOCITY]));
+        for (const t0 = Date.now(); Date.now() - t0 < 1600;) {
+            await wait(40);
+            if (Date.now() - t0 < 300) continue;
+            an.getFloatTimeDomainData(FRAMES);
+            let e = 0; for (const v of FRAMES) e += v * v;
+            sum += e / FRAMES.length; n++;
+        }
+        notes.forEach(k => Virtual.fromCasio([0x80 | CHANNEL.U2, k, 0]));
+        await wait(1500);
+        return db(sum / n);
+    }
+    async function levelsRun() {
+        if (!(window.pcSynth?.analyser && Virtual.power)) return say(Virtual.power ? 'The Virtual sound is not ready yet.' : 'Turn Virtual on in the Mixer first.');
+        const files = Virtual.files;
+        if (!files.length) return say('Add your .sf2 sounds in Virtual first.');
+        if (PARTS.some(p => Mixer.gate(p, 1) === 0)) return say('Turn off Mute and Solo in the Mixer first.');
+        running = 'levels'; stop = false; paint();
+        const before = currentTone.U2?.id, lines = [];
+        const hide = () => { if (document.hidden) stop = true; }; // timers slow down in the background
+        document.addEventListener('visibilitychange', hide);
+        const use = async (id, name) => {
+            say(`${name}\nKeep this page open. No microphone is used.`);
+            Mixer.assign('U2', id, true);
+            await wait(600);
+            for (let i = 0; i < 300 && !(id < 10000 || Virtual.fileReady(id)); i++) await wait(200); // big files take a while to load
+            await wait(1200);
+        };
+        try {
+            await use(1001, 'Virtual piano (reference)');
+            const ref = await digitalTake(CHORD);
+            if (ref < -70) throw new Error('Virtual made no sound. Check that Virtual is on and the volume of U2 is up in the Mixer.');
+            for (const f of files) {
+                await use(f.id, f.name);
+                let now = f.level, off = 0;
+                for (let round = 1; round <= 3; round++) {
+                    off = ref - await digitalTake(CHORD);
+                    if (!isFinite(off)) throw new Error(f.name + ' made no sound.');
+                    if (Math.abs(off) <= 0.5) break;
+                    now = Math.max(FILE_LEVEL[0], Math.min(FILE_LEVEL[1], now * 10 ** (off / 20)));
+                    Virtual.setLevel(f.id, now);
+                    await wait(500);
+                }
+                lines.push(`${f.name}: volume ${f.level} → ${Math.round(now)}` + (Math.abs(off) > 1.5 ? (off > 0 ? ' (still softer than the piano: the limit was reached)' : ' (still louder than the piano)') : ' ✓'));
+            }
+            say('Done. Every file is now as loud as the Virtual piano:\n' + lines.join('\n') + '\n\nNow use Match the Casio volume, or the volume of this device, to set Virtual against the Casio.');
+        } catch (e) { say(e.message + (lines.length ? '\n\nDone before that:\n' + lines.join('\n') : '')); }
+        document.removeEventListener('visibilitychange', hide);
+        Virtual.dropHeld();
+        if (before && currentTone.U2?.id !== before) Mixer.assign('U2', before, true);
+        running = ''; paint();
+    }
     async function run(kind) {
         if (running) { stop = true; return; }
+        if (kind === 'levels') return levelsRun();
         if (!midiOutput) return say('No Casio connected. Connect it and try again.');
         if (kind === 'layer' && new Set(PARTS.map(p => currentTone[p]?.id)).size < 3) return say('Load a different tone on U1, U2 and L first.');
         if (kind === 'layer' && PARTS.some(Virtual.owns)) return say('Load Casio tones on U1, U2 and L first: a Virtual sound does not come out of the Casio.');
@@ -383,7 +445,7 @@ const LayerTest = (() => {
     }
 
     function paint() {
-        [['layerTestRun', 'layer', 'Layer test'], ['mixTestRun', 'mix', 'Mix test'], ['vkMatch', 'match', 'Match the Casio volume']].forEach(([id, kind, label]) => {
+        [['layerTestRun', 'layer', 'Layer test'], ['mixTestRun', 'mix', 'Mix test'], ['levelsRun', 'levels', 'Virtual level test'], ['vkMatch', 'match', 'Match the Casio volume']].forEach(([id, kind, label]) => {
             $(id).textContent = running === kind ? 'Stop' : label;
             $(id).disabled = !!running && running !== kind;
         });
@@ -391,6 +453,7 @@ const LayerTest = (() => {
     }
     $('layerTestRun').addEventListener('click', () => run('layer'));
     $('mixTestRun').addEventListener('click', () => run('mix'));
+    $('levelsRun').addEventListener('click', () => run('levels'));
     $('vkMatch').addEventListener('click', () => {
         if (!window.pcSynth || !Virtual.power) { $('vkMatchOut').textContent = Virtual.power ? 'The Virtual sound is not ready yet.' : 'Turn Virtual on in the Mixer first.'; return; }
         run('match');

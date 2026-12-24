@@ -96,7 +96,7 @@ const Virtual = (() => {
     const factory = tones.splice(0);
     function listOwn() {
         tones.length = 0;
-        own.forEach(f => f.sounds.forEach((n, i) => addTone(f.id + i, (f.sounds.length > 1 ? n : f.name).toUpperCase(), [[i, 80, 0, f.bank, f.id]], '')));
+        own.forEach(f => f.sounds.forEach((n, i) => addTone(f.id + i, (f.sounds.length > 1 ? n : f.name).toUpperCase(), [[i, f.level || 80, 0, f.bank, f.id]], '')));
         tones.push(...factory);
     }
     listOwn();
@@ -163,6 +163,13 @@ const Virtual = (() => {
         }));
     }
     const fileOf = p => voicesOf.get(currentTone[p]?.id)?.[0][4];
+    // Level of each .sf2 against the others (the volume of its layer is scaled by it). Set by the Virtual level test.
+    function setLevel(id, level) {
+        const f = own.find(x => x.id === id); if (!f) return;
+        f.level = Math.round(level);
+        localStorage.setItem('casioOwnSounds', JSON.stringify(own));
+        listOwn(); engineReady();
+    }
     let queue = Promise.resolve();
     function loadFile(id) {
         if (loaded.has(id) || !window.pcSynth) return;
@@ -573,5 +580,6 @@ const Virtual = (() => {
         ready = true;
         paint();
     }
-    return { init, refresh, external, releaseAll, get tones() { return st.power ? tones : []; }, get power() { return st.power; }, resolve, isVirtual, owns, family: id => familyOf.get(id), cc, fromCasio, toneChanged, dropHeld, engineReady, addFiles, status, prepareCasio, setGain, get gain() { return gain; } };
+    return { init, refresh, external, releaseAll, get tones() { return st.power ? tones : []; }, get power() { return st.power; }, resolve, isVirtual, owns, family: id => familyOf.get(id), cc, fromCasio, toneChanged, dropHeld, engineReady, addFiles, status, prepareCasio, setGain, get gain() { return gain; },
+        get files() { return own.map(f => ({ id: f.id, name: f.name, level: f.level || 80 })); }, setLevel, fileReady: id => loaded.get(id) === 'ready' };
 })();

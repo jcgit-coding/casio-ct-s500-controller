@@ -1216,7 +1216,8 @@ async function sf2Init(source, name) {
         // rounds off what goes over the top (many loud notes at once), with no added delay.
         // Disconnect the previous gain node first to avoid parallel audio paths on SF2 reload.
         if (window.pcSynth?._master) { try { window.pcSynth._master.disconnect(); } catch(e) {} }
-        const masterGain = spessaCtx.createGain();
+        const masterGain = spessaCtx.createGain(), analyser = spessaCtx.createAnalyser();
+        analyser.fftSize = 2048;
         spessaSynth.connect(masterGain);
         if (!spessaCtx._limiter) {
             const RANGE = 4, KNEE = 0.7, pre = spessaCtx.createGain(), curve = new Float32Array(8193), shaper = spessaCtx.createWaveShaper();
@@ -1230,10 +1231,11 @@ async function sf2Init(source, name) {
             spessaCtx._limiter = pre;
         }
         masterGain.connect(spessaCtx._limiter);
+        masterGain.connect(analyser);
 
         window.pcSynth = {
             _synth: spessaSynth, _ctx: spessaCtx,
-            _master: masterGain,
+            _master: masterGain, analyser,
             get synth() { return { ctx: spessaCtx }; },
             noteOn(channel, note, velocity) {
                 if (spessaCtx.state === 'suspended') spessaCtx.resume();
