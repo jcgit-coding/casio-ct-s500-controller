@@ -587,8 +587,8 @@ Pendientes abiertos (nada de esto se ha hecho; ninguno bloquea el evento):
 - [ ] Discografía completa de Hillsong y Bethel: solo hay 116 canciones de pnwchords.com; no es la discografía oficial. Fuentes bloqueadas: Cifra Club/WorshipChords/Worship Together (403), Ultimate Guitar (prohíbe copiar con programas).
 - [x] `.git/packed-refs.lock` huérfano (fecha 6 dic 2026, 0 bytes): borrado el 23 dic tras OK de JC.
 - [x] El repo vive en Google Drive (`I:\My Drive\...`): `.git` movido a `D:\git_repos\CasioController` el 24 dic (`gitdir:` en la raíz).
-- [ ] Cambios sin commit que NO son de esta sesión y se dejaron a propósito: `README.md`, hunk "Line Out" de `docs/PLAN.md`, `CLAUDE.md`, `.claude/`, `archive/` (Codex movió JSON de opencode). `tools/lacuerda-import-report.json` cambia en cada importación (reporte de la última corrida) y tampoco se commitea.
-- [ ] El worktree de OpenCode de Codex (`D:\OpenCode\share\worktree\3afab2\misty-wizard`) conserva copias sin commit; solo se leyó.
+- [ ] Cambios sin commit que se dejaron a propósito (al 26 dic): `CLAUDE.md`, `.claude/`, `propuesta Gemini web/`, `archive/` (Codex movió JSON de opencode). `tools/lacuerda-import-report.json` cambia en cada importación (reporte de la última corrida) y tampoco se commitea.
+- [ ] El worktree de OpenCode de Codex (`D:\OpenCode\share\worktree\3afab2\misty-wizard`) conserva copias sin commit; solo se leyó. **26 dic:** esas copias (4 archivos) son los cambios que ya se aplicaron en v355. Al mover `.git` a D: (24 dic), este worktree y `quiet-river` (misma carpeta, sin cambios propios) perdieron el enlace con git: sus archivos están enteros, pero git no funciona ahí. Falta que JC decida si se borran.
 - [ ] `scripts/build_lyrics_index.js` tiene un modo nuevo `--update [ids...]` pero `scripts/` está en `.gitignore`: ese cambio es solo local (usar para refrescar el índice de letras tras importar).
 - [ ] `original_key` es por canción, no por versión (ver Navidad).
 - [ ] `marco_barrientos_mesias_mi_salvador`: sin acordes, solo tiene el comentario del autor (era una tablatura). Único error de `tools/validate-library.js` el 22 dic (4084 canciones, 41 avisos); no es de lo agregado en esta sesión. Reimportar de otra fuente o quitarla con OK de JC.
@@ -803,7 +803,7 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
   - Probado en PC con Casio simulado y los tres .sf2 reales; también sin internet. **No probado en el Casio ni en la tableta.**
   - **PENDIENTE, sin resolver — JC: "tiene lag", "tiene latencia"** (última frase de la conversación, sobre SPLENDID GRAND en la tableta). Falta el dato: qué ms marca *Virtual → Virtual sound → Delay of this device*. Pedir `latencyHint: 'interactive'` (lo ofrecido por Antigravity) no cambia nada: ya es el valor por defecto. Mientras tanto: piano en el Casio, Virtual para pads y cuerdas.
   - **PENDIENTE — calidad:** JC no ha dicho si SPLENDID GRAND y la reverb le suenan bien. Solo hay piano real; faltan otros instrumentos muestreados si los quiere.
-  - **PENDIENTE JC:** en la tableta: Reset app hasta v412, elegir SPLENDID GRAND con internet, repetir *Virtual level test* y después *Match the Casio volume*. Cambiar el cable MIDI dañado.
+  - **PENDIENTE JC:** en la tableta: Reset app hasta v413 o posterior, elegir SPLENDID GRAND con internet, repetir *Virtual level test* y después *Match the Casio volume*. Cambiar el cable MIDI dañado.
   - **PENDIENTE decidir (JC):**
     - El commit `06a40ef7` salió con su nombre y correo reales, igual que `f971f04d`: el repositorio es público. Causa: la identidad global de git del PC. Quitarlos exige reescribir el historial.
     - Las cinco carpetas temporales de Antigravity en %TEMP% (`casio-wt`, `-409`, `-410`, `-411`, `casio-push-411`) ya fueron borradas (24 dic).
@@ -824,5 +824,16 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
   - **Curvas de velocidad:** tablas `Uint8Array(128)` por familia solo en Virtual (sin tocar el MIDI al Casio).
   - **Reverb y jerarquía por familia en Virtual:** `Virtual.roleOf(id)` mapea GM, blends, `SPLENDID GRAND` y `.sf2` propios (inferencia por nombre) a los roles de `eq.js`; `getToneEnvPreset` aplica solo `CC91` por familia/Room y deja el resto en neutro (`BYPASS_PROFILE`).
   - **No aplicados (conservados en la carpeta archivada):** `grandCutoffHz` continuo (en neutro 64 cortaba `SPLENDID GRAND` a ~2,86 kHz), `DynamicsCompressorNode` (+6 ms latencia), EQ maestro fijo de 3 bandas y multiplicadores ×2,2–2,5 en `adaptProfileForVirtualEngine` (en SF2/SpessaSynth esos CCs son relativos).
-  - **Falta JC:** probar v413 de oído en la tableta y el Casio (reverb, blends estéreo, curvas de velocidad y nivel de reverb por familia).
+  - **Falta JC:** probar v413 de oído en la tableta y el Casio (reverb, blends estéreo, curvas de velocidad y nivel de reverb por familia). Puntos concretos de la conversación de Antigravity "Revisión Y Documentación De Mixer MIDI":
+    1. `SPLENDID GRAND` + `WORSHIP PAD`: que los acordes graves sigan claros y el pad abra sin mover el piano.
+    2. Pasar de un blend a un tono GM: que no quede desafinado.
+    3. Reverb en Live y Hall: `SPLENDID GRAND` (15 / 36) frente a `SOFT STRINGS` (28 / 52) y `WORSHIP PAD` (34 / 59).
+    - Repetir *Match the Casio volume*: con la curva nueva el piano de Virtual suena algo más fuerte a la misma fuerza (90 pasa a 96), y lo guardado antes de v413 queda un poco desviado.
+  - **Revisado el 26 dic en Claude Code** (GitHub, página publicada y copia de Drive idénticas en los archivos cambiados). Medido en PC con el motor real, sin Casio: el desafine responde (+20 pedidos, +20 medidos) y vuelve a 0 al pasar de blend a GM; los blends abren a izquierda y derecha y Pan los mueve; `SPLENDID GRAND` suena y Silence lo corta. Antigravity solo lo había probado con un motor simulado.
+  - **Límites conocidos, sin tocar:**
+    - La reverb por familia vale con una sola capa Virtual del motor. Con dos, comparten sala y manda la que tiene más: bajo solo 10, bajo + `WORSHIP PAD` 48 para los dos (Studio). `SPLENDID GRAND` sí tiene la suya. Arreglarlo pide un envío de reverb por capa; decidir si de oído molesta.
+    - Las muestras de `WORSHIP PAD` ya venían desafinadas (cuerdas −8, coro +13 cents en La4); con el ±5 añadido quedan cerca de −12 y +16. Si suena desafinado, bajar ese ajuste.
+    - `inferRoleFromName`: un .sf2 llamado "E.Piano" se toma como piano y "Pipe Organ" como órgano eléctrico. No afecta a los tres .sf2 de JC.
+    - `VIRTUAL_ROOM` en `eq.js` ya no se usa; quitar en un próximo cambio.
+  - **Sin revisar:** `PROPUESTA_EQ_Y_DSP_VIRTUALES.md.gdoc` es un enlace a Google Docs y nadie lo ha leído; solo se evaluaron los tres `.js`. Falta que JC pegue el texto o confirme que dice lo mismo.
 - [ ] 6. Arranger, Harmony y Trainer: revisar si basta con la base común.
