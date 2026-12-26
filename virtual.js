@@ -116,7 +116,7 @@ const Virtual = (() => {
         'bell','ethnic_perc','mallet','ethnic_perc','ethnic_perc','ethnic_perc','ethnic_perc','ethnic_perc',
         'ethnic_perc','ethnic_perc','sfx','sfx','sfx','sfx','sfx','sfx'
     ];
-    const SPECIAL_ROLES = { 2001: 'synth_pad', 2002: 'strings_ens', 2003: 'voice', 2004: 'pad_glass', 2005: 'piano', 2006: 'strings_ens' };
+    const SPECIAL_ROLES = { 2001: 'synth_pad', 2002: 'strings_ens', 2003: 'voice', 2004: 'pad_glass', 2005: 'piano', 2006: 'strings_ens', 2007: 'ep' };
     function inferRoleFromName(n) {
         const s = (n || '').toUpperCase();
         if (/WORSHIP.*PAD|SHIMMER|AMBIENT.*PAD|\bPAD\b/.test(s)) return 'synth_pad';
@@ -146,8 +146,13 @@ const Virtual = (() => {
     const addTone = (id, name, voices, family) => { voicesOf.set(id, voices); familyOf.set(id, family); tones.push({ id, name, category: VIRTUAL, bank: -1, lsb: 0, program: -1, label: name }); };
     const GRAND_ID = 2005;
     addTone(GRAND_ID, 'SPLENDID GRAND', [[0, 100, 0]], '');
-    const STRINGS_ID = 2006; // recorded violins, violas, cellos and contrabass; see loadStrings
-    addTone(STRINGS_ID, 'STUDIO STRINGS', [[0, 112, 0, 30, STRINGS_ID]], 'sustained');
+    // Recordings of real instruments that come with the app (sounds/, made by tools/build-*.mjs); see loadBuilt.
+    // length: of the recording, as the build prints it. v: raise it when the files change. casio: its tone when Virtual is off.
+    const BUILT = {
+        2006: { name: 'STUDIO STRINGS', file: 'strings', length: 8014800, v: 3, level: 112, bank: 30, family: 'sustained', casio: 271 },
+        2007: { name: 'STUDIO RHODES', file: 'rhodes', length: 9353028, v: 3, level: 92, bank: 31, family: '', casio: 36 },
+    };
+    Object.entries(BUILT).forEach(([id, b]) => addTone(+id, b.name, [[0, b.level, 0, b.bank, +id]], b.family));
     Object.entries(BLENDS).forEach(([n, voices], i) => addTone(2001 + i, n, voices, n === 'SOFT STRINGS' ? 'sustained' : 'pad'));
     GM_INSTRUMENTS.forEach(g => g.programs.forEach(([n, t]) => addTone(1001 + n, t.toUpperCase(), [[n, LEVEL[n], 0]], g.name === 'Synth Pad' ? 'pad' : n >= 44 && n <= 54 && n !== 46 && n !== 47 ? 'sustained' : '')));
     const isVirtual = id => voicesOf.has(id);
@@ -252,34 +257,34 @@ const Virtual = (() => {
         localStorage.setItem('casioOwnSounds', JSON.stringify(own));
         listOwn(); engineReady();
     }
-    // STUDIO STRINGS travels as one compressed recording with all the notes, plus the .sf2 tables (tools/build-strings.mjs).
+    // A sound of BUILT travels as one compressed recording with all the notes, plus the .sf2 tables.
     // It is decoded here: the engine would do it at the first press of each key, inside the audio thread, and the sound would cut.
-    async function loadStrings() {
+    async function loadBuilt({ file, length, v }) {
         const box = await window.caches?.open('casio-sounds').catch(() => null);
-        const get = async f => {
-            const url = 'sounds/' + f + '?3'; // raise it when the files change
+        const get = async ext => {
+            const url = `sounds/${file}.${ext}?${v}`;
             let res = await box?.match(url);
             if (!res) {
                 res = await fetch(url);
                 if (!res.ok) throw new Error(url + ' ' + res.status);
                 await box?.put(url, res.clone()).catch(() => {});
+                for (const old of await box?.keys() || []) if (old.url.includes(`/sounds/${file}.${ext}?`) && !old.url.endsWith('?' + v)) await box.delete(old);
             }
             return res.arrayBuffer();
         };
-        const [ogg, tables] = await Promise.all([get('strings.ogg'), get('strings.pdta')]);
-        const RATE = 32000, LENGTH = 8014800; // of the recording, as the build prints it
-        const audio = await new OfflineAudioContext(2, 1, RATE).decodeAudioData(ogg);
-        const smpl = LENGTH * 4, head = 88, buf = new ArrayBuffer(head + smpl + tables.byteLength), d = new DataView(buf);
+        const [ogg, tables] = await Promise.all([get('ogg'), get('pdta')]);
+        const audio = await new OfflineAudioContext(1, 1, 32000).decodeAudioData(ogg), sides = audio.numberOfChannels;
+        const smpl = length * sides * 2, head = 88, buf = new ArrayBuffer(head + smpl + tables.byteLength), d = new DataView(buf);
         const put = (o, s, size) => { [...s].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0))); if (size) d.setUint32(o + s.length, size, true); };
         put(0, 'RIFF', buf.byteLength - 8); put(8, 'sfbk');
         put(12, 'LIST', 48); put(20, 'INFO'); put(24, 'ifil', 4); d.setUint16(32, 2, true); d.setUint16(34, 4, true);
-        put(36, 'isng', 8); put(44, 'EMU8000'); put(52, 'INAM', 8); put(60, 'Strings');
+        put(36, 'isng', 8); put(44, 'EMU8000'); put(52, 'INAM', 8); put(60, 'Virtual');
         put(68, 'LIST', 12 + smpl); put(76, 'sdta'); put(80, 'smpl', smpl);
-        const out = new Int16Array(buf, head, LENGTH * 2);
-        for (const side of [0, 1]) {
-            const x = audio.getChannelData(side), n = Math.min(LENGTH, x.length);
+        const out = new Int16Array(buf, head, length * sides);
+        for (let side = 0; side < sides; side++) {
+            const x = audio.getChannelData(side), n = Math.min(length, x.length);
             for (let i = 0; i < n; i++) {
-                out[side * LENGTH + i] = Math.max(-1, Math.min(1, x[i])) * 32767;
+                out[side * length + i] = Math.max(-1, Math.min(1, x[i])) * 32767;
                 if (i % 500000 === 499999) await new Promise(r => setTimeout(r)); // the screen keeps answering
             }
         }
@@ -295,13 +300,13 @@ const Virtual = (() => {
             if (!inUse(id)) return loaded.delete(id);
             // These files are big: the ones no layer uses leave the memory first.
             [...loaded].forEach(([x, s]) => { if (s === 'ready' && !inUse(x)) { window.pcSynth.removeBank('own' + x); loaded.delete(x); } });
-            const buf = id === STRINGS_ID ? await loadStrings() : (await store('readonly', s => s.get('own:' + id)))?.buffer;
+            const buf = BUILT[id] ? await loadBuilt(BUILT[id]) : (await store('readonly', s => s.get('own:' + id)))?.buffer;
             if (!buf) return loaded.set(id, 'missing');
-            if (id !== STRINGS_ID) readFile(buf, own.find(f => f.id === id).bank);
+            if (!BUILT[id]) readFile(buf, own.find(f => f.id === id).bank);
             await window.pcSynth.addBank(buf, 'own' + id);
             loaded.set(id, 'ready');
             engineReady();
-        }).catch(e => { console.error('[own sounds]', e); loaded.set(id, 'missing'); if (id === STRINGS_ID) setTimeout(() => loaded.delete(id), 10000); /* no signal: the next note tries again */ }).then(() => Mixer.refresh());
+        }).catch(e => { console.error('[own sounds]', e); loaded.set(id, 'missing'); if (BUILT[id]) setTimeout(() => loaded.delete(id), 10000); /* no signal: the next note tries again */ }).then(() => Mixer.refresh());
     }
     function status(p) {
         const s = fileOf(p) ? loaded.get(fileOf(p)) : isGrand(p) && !window.pcSynth?.grand?.ready ? 'loading' : 'ready';
@@ -479,7 +484,7 @@ const Virtual = (() => {
     function substitute(id) {
         if (!isVirtual(id)) return id;
         if (id === GRAND_ID) return 1;
-        if (id === STRINGS_ID) return 271;
+        if (BUILT[id]) return BUILT[id].casio;
         const blend = { 2001: 490, 2002: 271, 2003: 517, 2004: 490 }[id];
         if (blend) return blend;
         if (id <= 1128) return 637 + id - 1001; // GM TONES of the Casio, same order

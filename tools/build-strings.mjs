@@ -1,15 +1,16 @@
 // ======================================================================
 //  Builds the STUDIO STRINGS sound of Virtual: sounds/strings.ogg (all the notes in a row) + sounds/strings.pdta (the .sf2
-//  tables that say where each note is). The app joins both into an .sf2 (Virtual, builtFile).
+//  tables that say where each note is). The app joins both into an .sf2 (Virtual, loadBuilt).
 //  Source: VSCO 2 Community Edition, Versilian Studios / Sam Gossner, CC0. https://github.com/sgossner/VSCO-2-CE
 //  Needs ffmpeg. Use: node tools/build-strings.mjs <folder with the .wav files> <output folder>
 //  Files used: Strings/Violin Section/susVib/*_v2.wav, Viola Section/susvib/*_v2_1.wav, Cello Section/susvib/*_v3_1.wav,
 //  Solo Contrabass/SusVib/*_v3_rr1.wav (with # written as s).
 // ======================================================================
-import { spawnSync, execFile } from 'child_process';
+import { execFile } from 'child_process';
 import { promisify } from 'util';
 import fs from 'fs';
 import path from 'path';
+import { pack } from './sf-pack.mjs';
 const [SRC, OUT] = process.argv.slice(2), SR = 32000, LEN = 5, FADE = 0.4, GAP = 0.15, TARGET = -21; // seconds, dBFS
 const PC = { C: 0, Cs: 1, D: 2, E: 4, F: 5, Fs: 6, G: 7, Gs: 8, A: 9, As: 10, B: 11 };
 // Two sections sound on every key, and neighbours always share one: no jump in tone colour. [first key, last key, dB]
@@ -74,45 +75,13 @@ await Promise.all(Array.from({ length: 4 }, async () => { while (next < files.le
 notes.sort((a, b) => a.sec.localeCompare(b.sec) || a.key - b.key);
 for (const n of notes) console.log(n.name.padEnd(18), n.key, 'loop', (n.ls / SR).toFixed(2), (n.le / SR).toFixed(2), 'alike', n.like.toFixed(2), 'cents', n.cents.toFixed(0), 'peak', (20 * Math.log10(n.peak)).toFixed(1));
 
-const gap = Math.round(GAP * SR); let at = gap;
-for (const n of notes) { n.at = at; at += n.ch[0].length + gap; }
-const pcm = new Float32Array(at * 2);
-for (const n of notes) for (let i = 0; i < n.ch[0].length; i++) { pcm[(n.at + i) * 2] = n.ch[0][i]; pcm[(n.at + i) * 2 + 1] = n.ch[1][i]; }
-fs.mkdirSync(OUT, { recursive: true });
-const enc = spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'f32le', '-ar', SR, '-ac', '2', '-i', '-', '-c:a', 'libvorbis', '-q:a', '6', path.join(OUT, 'strings.ogg')], { input: Buffer.from(pcm.buffer) });
-if (enc.status) throw new Error(String(enc.stderr));
-
-// The .sf2 tables. All of the left channel comes first in the samples, then all of the right one.
-const rec = (size, list) => { const b = Buffer.alloc(size * list.length); list.forEach((f, i) => f(b.subarray(i * size, (i + 1) * size))); return b; };
-const u16 = (...v) => b => v.forEach((x, i) => b.writeUInt16LE(x & 0xffff, i * 2));
-const gens = [], bags = [], shdr = []; const bag = mods => bags.push([gens.length, mods]);
-bag(0); gens.push([38, 0], [54, 1]); // for every note: 1 s of release (SUS stretches it), looped
 for (const sec of Object.keys(SECTIONS)) {
     const list = notes.filter(n => n.sec === sec), [lo, hi] = SECTIONS[sec];
     list.forEach((n, i) => {
         const from = i ? Math.max(lo, Math.floor((list[i - 1].key + n.key) / 2) + 1) : lo, to = i < list.length - 1 ? Math.min(hi, Math.floor((n.key + list[i + 1].key) / 2)) : hi;
-        if (from > to) return;
-        [-500, 500].forEach((pan, side) => {
-            bag(1); gens.push([43, from | to << 8], [17, pan], [53, shdr.length]);
-            const o = n.at + side * at, id = shdr.length;
-            shdr.push(b => {
-                b.write(n.name + (side ? '-R' : '-L'), 'latin1');
-                [o, o + n.ch[0].length, o + n.ls, o + n.le, SR].forEach((v, k) => b.writeUInt32LE(v, 20 + k * 4));
-                b[40] = n.key; b.writeInt8(-Math.round(n.cents), 41); b.writeUInt16LE(side ? id - 1 : id + 1, 42); b.writeUInt16LE(side ? 2 : 4, 44);
-            });
-        });
+        n.zones = from > to ? [] : [{ keys: [from, to], gens: [] }];
     });
 }
-bag(1);
-const chunk = (id, data) => { const h = Buffer.alloc(8); h.write(id, 'latin1'); h.writeUInt32LE(data.length, 4); return Buffer.concat([h, data]); };
-const text = (s, ...v) => b => { b.write(s, 'latin1'); v.forEach((x, i) => b.writeUInt16LE(x, 20 + i * 2)); };
-const pdta = Buffer.concat([Buffer.from('pdta'),
-    chunk('phdr', rec(38, [text('Studio Strings', 0, 30, 0), text('EOP', 0, 0, 1)])),
-    chunk('pbag', rec(4, [u16(0, 0), u16(1, 0)])), chunk('pmod', Buffer.alloc(10)), chunk('pgen', rec(4, [u16(41, 0), u16(0, 0)])),
-    chunk('inst', rec(22, [text('Studio Strings', 0), text('EOI', bags.length - 1)])),
-    chunk('ibag', rec(4, bags.map(b => u16(...b)))),
-    chunk('imod', rec(10, [u16(0x0102, 8, -2400, 0, 0), u16(0, 0, 0, 0, 0)])), // played softly, darker: like a bow
-    chunk('igen', rec(4, [...gens, [0, 0]].map(g => u16(...g)))),
-    chunk('shdr', rec(46, [...shdr, b => b.write('EOS', 'latin1')]))]);
-fs.writeFileSync(path.join(OUT, 'strings.pdta'), chunk('LIST', pdta));
-console.log(notes.length, 'notes', (at / SR).toFixed(0) + ' s', 'samples', at, 'ogg MB', (fs.statSync(path.join(OUT, 'strings.ogg')).size / 1e6).toFixed(1), 'peak', (20 * Math.log10(Math.max(...notes.map(n => n.peak)))).toFixed(1));
+pack({ out: OUT, file: 'strings', title: 'Studio Strings', bank: 30, rate: SR, gap: GAP, notes,
+    gens: [[38, 0], [54, 1]], // for every note: 1 s of release (SUS stretches it), looped
+    mods: [[0x0102, 8, -2400, 0, 0]] }); // played softly, darker: like a bow
