@@ -860,4 +860,11 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
   - **Cambios sobre el original:** los primeros segundos son la grabación; después sigue un bucle con la caída medida en cada nota. Se emparejaron notas mucho más fuertes que sus vecinas (E5, 5 dB). Es mono, como el original: para abrirlo están Chorus y Reverb.
   - **Medido (PC):** carga en 1,3 s, afinación casi exacta desde D2, volumen igual al de los demás, pedal, SUS, botón Sustain y Silence bien; a la vez que STUDIO STRINGS en otra capa, bien. **Sin medir en la tableta.**
   - **Falta JC:** Reset app hasta v416, elegirlo una vez con internet y oírlo. Queda pendiente el órgano.
+- [x] 4ai. **26 dic, JC:** "ahora agrega el órgano" (grabado y libre, igual que STUDIO RHODES). **HECHO en v417**: tono *STUDIO PIPE ORGAN* en VIRTUAL (id 2008). Falta que JC lo oiga.
+  - **Origen:** órgano de tubos real de VCSL (Versilian Studios), grabado por Simon Dalzell, registro "Loud", 21 notas en estéreo. Licencia CC0.
+  - **Por qué no es un Hammond:** no se encontró ninguno que sea a la vez grabado de un instrumento real y libre. Lo revisado: Don-Key B-2 y zynthian-b3 (sintetizados), Musical Artifacts (copias de Kurzweil, Akai, Yamaha o VB3, o sin origen), Polyphone (sin origen, pide registro), HamOrg (con copyright). Sin leer, porque la página no abrió: FreePats y "Real Rotor Organ" (VI-Control).
+  - **Si JC quiere el Hammond:** hacerlo sintetizado, con ruedas y Leslie propios (las muestras de Don-Key B-2 son CC0). No sería una grabación. Decide JC.
+  - **Archivos:** `sounds/organ.ogg` (2,9 MB) y `.pdta`, hechos con `tools/build-organ.mjs`. Originales en `D:\CasioController (Local)\organ-src` (sus nombres están una octava abajo; el script lo corrige).
+  - **Cómo responde:** la fuerza cambia poco el volumen (de 20 a 127 hay unos 7 dB), como en un órgano. Al soltar se apaga como en la sala. Cada nota ondula despacio (cerca de 1 Hz): es de la grabación. El registro "Quiet" se descartó: hasta 25 dB de diferencia entre notas.
+  - **Medido (PC):** afinación de −5 a +2 cents, volumen igual al de STUDIO STRINGS, uniones del bucle sin saltos, pedal, Silence, dos capas a la vez y carga sin internet bien. **Sin medir en la tableta.** Con Virtual apagado usa PIPE ORGAN 1 del Casio.
 - [ ] 6. Arranger, Harmony y Trainer: revisar si basta con la base común.

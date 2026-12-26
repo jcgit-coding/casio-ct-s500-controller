@@ -116,7 +116,7 @@ const Virtual = (() => {
         'bell','ethnic_perc','mallet','ethnic_perc','ethnic_perc','ethnic_perc','ethnic_perc','ethnic_perc',
         'ethnic_perc','ethnic_perc','sfx','sfx','sfx','sfx','sfx','sfx'
     ];
-    const SPECIAL_ROLES = { 2001: 'synth_pad', 2002: 'strings_ens', 2003: 'voice', 2004: 'pad_glass', 2005: 'piano', 2006: 'strings_ens', 2007: 'ep' };
+    const SPECIAL_ROLES = { 2001: 'synth_pad', 2002: 'strings_ens', 2003: 'voice', 2004: 'pad_glass', 2005: 'piano', 2006: 'strings_ens', 2007: 'ep', 2008: 'organ_pipe' };
     function inferRoleFromName(n) {
         const s = (n || '').toUpperCase();
         if (/WORSHIP.*PAD|SHIMMER|AMBIENT.*PAD|\bPAD\b/.test(s)) return 'synth_pad';
@@ -151,6 +151,7 @@ const Virtual = (() => {
     const BUILT = {
         2006: { name: 'STUDIO STRINGS', file: 'strings', length: 8014800, v: 3, level: 112, bank: 30, family: 'sustained', casio: 271 },
         2007: { name: 'STUDIO RHODES', file: 'rhodes', length: 9353028, v: 3, level: 92, bank: 31, family: '', casio: 36 },
+        2008: { name: 'STUDIO PIPE ORGAN', file: 'organ', length: 4741800, v: 1, level: 112, bank: 32, family: '', casio: 127 },
     };
     Object.entries(BUILT).forEach(([id, b]) => addTone(+id, b.name, [[0, b.level, 0, b.bank, +id]], b.family));
     Object.entries(BLENDS).forEach(([n, voices], i) => addTone(2001 + i, n, voices, n === 'SOFT STRINGS' ? 'sustained' : 'pad'));
