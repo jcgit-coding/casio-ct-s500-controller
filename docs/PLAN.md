@@ -818,4 +818,11 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
     - *Presets*: sonido actual, guardar y una tarjeta por preset (Load, Replace, Delete, marca *Loaded*). Las cuatro escenas de Virtual están abajo, en *Ready-made sounds*; no se guardan en GitHub y usan el Room, Transpose y Octave del momento.
     - *Settings*: Connection, GitHub (token en un solo lugar, QR), PA console y Tests. No se quitó ninguna función.
     - **Falta JC:** revisar en la tableta que aparezcan sus presets.
+- [ ] 4ae. **25 dic, JC: "Gemini propuso usas mejoras, revisa si las podemos aplicar" → archivado en `propuesta Gemini web/archivo/2026-12-25/` (archivos originales conservados + `DECISIONES_Y_APLICACION.md`).** **HECHO en v413** (`app.js`, `virtual.js`, `eq.js`), solo las mejoras de 0 ms de latencia:
+  - **Reverb mejorada:** IR estéreo de 2,4 s con reflexiones tempranas descorrelacionadas + `preDelay` de 22 ms + `HPF 180 Hz` + `LPF 4,8 kHz` en paralelo (incluye `SPLENDID GRAND`).
+  - **Blends estéreo:** `CC10` Pan y `RPN 0:1` Fine Tuning (`fineTune` en `pcSynth`) en `WORSHIP PAD`, `SOFT STRINGS`, `CHOIR PAD` y `SHIMMER PAD`. El fader Pan del Mixer actúa relativo al estéreo.
+  - **Curvas de velocidad:** tablas `Uint8Array(128)` por familia solo en Virtual (sin tocar el MIDI al Casio).
+  - **Reverb y jerarquía por familia en Virtual:** `Virtual.roleOf(id)` mapea GM, blends, `SPLENDID GRAND` y `.sf2` propios (inferencia por nombre) a los roles de `eq.js`; `getToneEnvPreset` aplica solo `CC91` por familia/Room y deja el resto en neutro (`BYPASS_PROFILE`).
+  - **No aplicados (conservados en la carpeta archivada):** `grandCutoffHz` continuo (en neutro 64 cortaba `SPLENDID GRAND` a ~2,86 kHz), `DynamicsCompressorNode` (+6 ms latencia), EQ maestro fijo de 3 bandas y multiplicadores ×2,2–2,5 en `adaptProfileForVirtualEngine` (en SF2/SpessaSynth esos CCs son relativos).
+  - **Falta JC:** probar v413 de oído en la tableta y el Casio (reverb, blends estéreo, curvas de velocidad y nivel de reverb por familia).
 - [ ] 6. Arranger, Harmony y Trainer: revisar si basta con la base común.

@@ -986,7 +986,11 @@ const BYPASS_PROFILE = { 74: 64, 71: 64, 73: 64, 76: 64, 77: 64, 78: 64, 91: 40,
 const VIRTUAL_ROOM = { Studio: 25, Live: 32, Hall: 60, Jazz: 36 };
 function getToneEnvPreset(tone, cat, env) {
     if (eqBypass) return { ...BYPASS_PROFILE };
-    if (Virtual.isVirtual(tone?.id)) return { ...BYPASS_PROFILE, 91: VIRTUAL_ROOM[env] ?? 25 }; // the profiles were made for the Casio's tones
+    if (Virtual.isVirtual(tone?.id)) {
+        const role = Virtual.roleOf ? Virtual.roleOf(tone.id) : 'generic';
+        const rev = shapeProfile(role, ROLES[role] || ROLES.generic, env || 'Studio')[91];
+        return { ...BYPASS_PROFILE, 91: rev };
+    }
     const name = (tone && (tone.name || tone.text) || '').toUpperCase().trim();
     const c = (cat || (tone && tone.category) || 'PIANO').toUpperCase().trim();
     const role = TONE_ROLE[name] || CAT_ROLE[c] || 'generic';

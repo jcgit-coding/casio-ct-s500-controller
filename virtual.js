@@ -68,12 +68,72 @@ const Virtual = (() => {
     const WHITES = []; for (let m = LOW; m <= HIGH; m++) if (!isBlack(m)) WHITES.push(m);
     const W = 100 / WHITES.length;
     const left = m => WHITES.filter(x => x < m).length * W;
-    const BLENDS = { // [program, volume, octaves up]
-        'WORSHIP PAD':  [[89, 100, 0], [49, 72, 0], [52, 50, 0]],
-        'SOFT STRINGS': [[49, 100, 0], [48, 64, 0]],
-        'CHOIR PAD':    [[52, 92, 0], [89, 72, 0]],
-        'SHIMMER PAD':  [[89, 100, 0], [49, 52, 1]],
+    const BLENDS = { // [program, volume, octaves up, bank, file, pan (64=center), detune cents]
+        'WORSHIP PAD':  [[89, 100, 0, 0, null, 64, 0], [49, 72, 0, 0, null, 40, -5], [52, 50, 0, 0, null, 88, 5]],
+        'SOFT STRINGS': [[49, 100, 0, 0, null, 46, -4], [48, 64, 0, 0, null, 82, 4]],
+        'CHOIR PAD':    [[52, 92, 0, 0, null, 52, -3], [89, 72, 0, 0, null, 76, 3]],
+        'SHIMMER PAD':  [[89, 100, 0, 0, null, 64, 0], [49, 52, 1, 0, null, 84, 6]],
     };
+    // Precomputed velocity curves (0 ms cost) applied only to Virtual, never to the Casio's MIDI output.
+    const buildVel = fn => { const l = new Uint8Array(128); for (let v = 1; v < 128; v++) l[v] = Math.max(1, Math.min(127, Math.round(fn(v)))); return l; };
+    const VEL_CURVES = {
+        piano:      buildVel(v => 127 * Math.pow(v / 127, 0.80)),
+        keys:       buildVel(v => 127 * Math.pow(v / 127, 0.85)),
+        pad:        buildVel(v => 55 + (v / 127) * 57),
+        sustained:  buildVel(v => 48 + (v / 127) * 68),
+        wind_brass: buildVel(v => 35 + (v / 127) * 86),
+        pluck_bass: buildVel(v => 127 * Math.pow(v / 127, 0.90)),
+        default:    buildVel(v => v),
+    };
+    function velFamily(prog, role) {
+        if (role === 'piano' || (role === undefined && prog <= 3)) return 'piano';
+        if (role === 'synth_pad' || role === 'pad_glass' || (role === undefined && prog >= 88 && prog <= 95)) return 'pad';
+        if (role === 'strings_ens' || role === 'synth_strings' || role === 'voice' || (role === undefined && prog >= 48 && prog <= 55)) return 'sustained';
+        if (role === 'ep' || role === 'harpsi' || role === 'clav' || role === 'organ' || role === 'organ_pipe' || role === 'harmonium' || role === 'accordion' || role === 'bell' || role === 'mallet' || role === 'dulcimer' || (role === undefined && prog <= 23)) return 'keys';
+        if (role === 'brass_solo' || role === 'brass_ens' || role === 'synth_brass' || role === 'sax' || role === 'reed' || role === 'flute' || role === 'harmonica' || (role === undefined && prog >= 56 && prog <= 79)) return 'wind_brass';
+        if (role && (/guitar|bass|harp|pizz|ethnic_pluck|folk_pluck/.test(role))) return 'pluck_bass';
+        if (role === undefined && (prog <= 39 || prog === 46 || prog === 47 || (prog >= 104 && prog <= 111))) return 'pluck_bass';
+        return 'default';
+    }
+    const shapeVel = (v, fam) => (VEL_CURVES[fam] || VEL_CURVES.default)[Math.max(0, Math.min(127, Math.round(v)))];
+    // Maps each Virtual sound to its eq.js role so Room reverb matches the instrument family.
+    const GM_PROG_TO_ROLE = [
+        'piano','piano','piano','piano','ep','ep','harpsi','clav',
+        'bell','bell','bell','mallet','mallet','mallet','bell','dulcimer',
+        'organ','organ','organ','organ_pipe','harmonium','accordion','harmonica','accordion',
+        'guitar_acoustic','guitar_acoustic','guitar_jazz','guitar_clean','guitar_mute','guitar_drive','guitar_dist','guitar_drive',
+        'bass','bass','bass','bass','bass_slap','bass_slap','bass_synth','bass_synth',
+        'strings_solo','strings_solo','strings_solo','strings_solo','strings_ens','pizz','harp','ethnic_perc',
+        'strings_ens','strings_ens','synth_strings','synth_strings','voice','voice','voice','hit',
+        'brass_solo','brass_solo','brass_solo','brass_solo','brass_solo','brass_ens','synth_brass','synth_brass',
+        'sax','sax','sax','sax','reed','reed','reed','reed',
+        'flute','flute','flute','flute','flute','flute','flute','flute',
+        'synth_lead','synth_lead','lead_soft','lead_soft','synth_lead','voice','synth_lead','bass_synth',
+        'synth_pad','synth_pad','synth_pad','voice','pad_glass','pad_glass','synth_pad','synth_pad',
+        'pad_glass','synth_pad','pad_glass','synth_pad','synth_pad','synth_pad','synth_pad','sfx',
+        'ethnic_pluck','folk_pluck','folk_pluck','folk_pluck','mallet','bagpipe','strings_solo','ethnic_reed',
+        'bell','ethnic_perc','mallet','ethnic_perc','ethnic_perc','ethnic_perc','ethnic_perc','ethnic_perc',
+        'ethnic_perc','ethnic_perc','sfx','sfx','sfx','sfx','sfx','sfx'
+    ];
+    const SPECIAL_ROLES = { 2001: 'synth_pad', 2002: 'strings_ens', 2003: 'voice', 2004: 'pad_glass', 2005: 'piano' };
+    function inferRoleFromName(n) {
+        const s = (n || '').toUpperCase();
+        if (/WORSHIP.*PAD|SHIMMER|AMBIENT.*PAD|\bPAD\b/.test(s)) return 'synth_pad';
+        if (/PIANO|GRAND|STEINWAY|YAMAHA|CFX|BOSENDORFER/.test(s)) return 'piano';
+        if (/RHODES|WURLI|E\.?PIANO|\bEP\b|DX7/.test(s)) return 'ep';
+        if (/ORGAN|HAMMOND|B3|LESLIE/.test(s)) return 'organ';
+        if (/PIPE|CHURCH|CHAPEL/.test(s)) return 'organ_pipe';
+        if (/STRING|VIOLIN|CELLO|ORCH/.test(s)) return 'strings_ens';
+        if (/CHOIR|VOX|VOICE|AAH|OOH/.test(s)) return 'voice';
+        if (/BRASS|TRUMPET|HORN|TROMBONE/.test(s)) return 'brass_ens';
+        if (/SAX/.test(s)) return 'sax';
+        if (/FLUTE|\bPAN\b/.test(s)) return 'flute';
+        if (/GUITAR|NYLON|STEEL|ACOUSTIC/.test(s)) return 'guitar_acoustic';
+        if (/BASS/.test(s)) return 'bass';
+        if (/LEAD|SYNTH|SAW|SQUARE/.test(s)) return 'synth_lead';
+        return 'generic';
+    }
+    const inferMixFamily = n => /\bPAD\b|SHIMMER/i.test(n || '') ? 'pad' : (/STRING|CHOIR|VOX/i.test(n || '') && !/PIANO|GUITAR/i.test(n || '') ? 'sustained' : '');
     // Volume of each General MIDI sound that makes them all as loud as the grand piano (measured with a chord, v405).
     const LEVEL = [
         100, 104, 102, 115, 92, 106, 126, 112, 94, 120, 126, 79, 100, 126, 103, 120, 93, 89, 87, 93, 89, 105, 99, 101, 105, 114, 113, 108, 126, 83, 77, 77,
@@ -88,6 +148,13 @@ const Virtual = (() => {
     Object.entries(BLENDS).forEach(([n, voices], i) => addTone(2001 + i, n, voices, n === 'SOFT STRINGS' ? 'sustained' : 'pad'));
     GM_INSTRUMENTS.forEach(g => g.programs.forEach(([n, t]) => addTone(1001 + n, t.toUpperCase(), [[n, LEVEL[n], 0]], g.name === 'Synth Pad' ? 'pad' : n >= 44 && n <= 54 && n !== 46 && n !== 47 ? 'sustained' : '')));
     const isVirtual = id => voicesOf.has(id);
+    const roleOf = id => {
+        const n = Number(id);
+        if (SPECIAL_ROLES[n]) return SPECIAL_ROLES[n];
+        if (n >= 1001 && n <= 1128) return GM_PROG_TO_ROLE[n - 1001] || 'generic';
+        const t = tones.find(x => x.id === n);
+        return inferRoleFromName(t?.name || t?.label);
+    };
 
     // ---------------- the player's own sound files (.sf2) ----------------
     // They stay on this device (IndexedDB) and are never uploaded. Only the list is read at start; a file goes into
@@ -98,7 +165,10 @@ const Virtual = (() => {
     const factory = tones.splice(0);
     function listOwn() {
         tones.length = 0;
-        own.forEach(f => f.sounds.forEach((n, i) => addTone(f.id + i, (f.sounds.length > 1 ? n : f.name).toUpperCase(), [[i, f.level || 80, 0, f.bank, f.id]], '')));
+        own.forEach(f => f.sounds.forEach((n, i) => {
+            const label = (f.sounds.length > 1 ? n : f.name).toUpperCase();
+            addTone(f.id + i, label, [[i, f.level || 80, 0, f.bank, f.id]], inferMixFamily(label));
+        }));
         tones.push(...factory);
     }
     listOwn();
@@ -286,11 +356,15 @@ const Virtual = (() => {
         const s = window.pcSynth; if (!s) return;
         PARTS.forEach(p => {
             if (isGrand(p)) return s.grand?.ensure();
-            voices(p).forEach(([prog, , , bank = 0, file], i) => {
+            voices(p).forEach(([prog, , , bank = 0, file, pan = 64, detune = 0], i) => {
                 if (file && loaded.get(file) !== 'ready') return loadFile(file);
-                const c = channels(p)[i], key = bank * 128 + prog;
+                const c = channels(p)[i], key = `${bank}:${prog}:${pan}:${detune}`;
                 if (programs[c] === key) return;
-                programs[c] = key; s.programChange(c, prog, bank);
+                programs[c] = key;
+                s.programChange(c, prog, bank);
+                const pOff = (typeof eqState !== 'undefined' && eqState[p]?.[10] !== undefined ? eqState[p][10] : 64) - 64;
+                s.applyCC(10, Math.max(0, Math.min(127, pan + pOff)), c);
+                s.fineTune?.(c, detune);
             });
         });
     }
@@ -300,13 +374,14 @@ const Virtual = (() => {
         if (isGrand(p)) {
             const n = Math.max(0, Math.min(127, key + globalTranspose + globalOctave * 12));
             grandSustained.delete(n);
-            s.grand?.noteOn(n, vel);
+            s.grand?.noteOn(n, shapeVel(vel, 'piano'));
             return [[-1, n]];
         }
         if (fileOf(p) && loaded.get(fileOf(p)) !== 'ready') return []; // still loading
-        return voices(p).map(([, , up], i) => {
+        const ownRole = fileOf(p) ? roleOf(currentTone[p]?.id) : undefined;
+        return voices(p).map(([prog, , up], i) => {
             const t = [channels(p)[i], Math.max(0, Math.min(127, key + globalTranspose + (globalOctave + up) * 12))];
-            s.noteOn(...t, vel);
+            s.noteOn(...t, shapeVel(vel, velFamily(prog, ownRole)));
             return t;
         });
     }
@@ -321,7 +396,10 @@ const Virtual = (() => {
         if (num === 91) s.setReverb(Math.max(0, ...PARTS.filter(x => owns(x) && !isGrand(x)).map(x => x === p ? val : eqState[x][91] ?? 40)));
         if (isGrand(p)) return num === 7 ? s.grand?.setVol(val) : s.grand?.applyCC(num, val);
         const list = voices(p);
-        channels(p).forEach((c, i) => s.applyCC(num, num === 7 ? Math.min(127, Math.round(val * (list[i]?.[1] ?? 0) / 100)) : val, c));
+        channels(p).forEach((c, i) => s.applyCC(num,
+            num === 7 ? Math.min(127, Math.round(val * (list[i]?.[1] ?? 0) / 100))
+            : num === 10 ? Math.max(0, Math.min(127, (list[i]?.[5] ?? 64) + (val - 64)))
+            : val, c));
     }
     // The sound engine has just loaded: give it the state of the Mixer.
     function engineReady() {
@@ -337,7 +415,7 @@ const Virtual = (() => {
         dropHeld(p);
         syncPrograms();
         cc(p, 7, Mixer.gate(p, eqState[p][7] ?? 100));
-        [74, 91].forEach(n => cc(p, n, eqState[p][n] ?? (n === 91 ? 40 : 64)));
+        [10, 74, 91].forEach(n => cc(p, n, eqState[p][n] ?? (n === 91 ? 40 : 64)));
         if (ring[p] !== null) cc(p, 72, ring[p]);
         if (owns(p) && midiOutput) midiOutput.send([0xB0 | CHANNEL[p], 7, 0]);
         if (ready) showEngine();
@@ -608,6 +686,6 @@ const Virtual = (() => {
         ready = true;
         paint();
     }
-    return { init, refresh, external, releaseAll, get tones() { return st.power ? tones : []; }, get power() { return st.power; }, resolve, isVirtual, owns, family: id => familyOf.get(id), cc, fromCasio, toneChanged, dropHeld, engineReady, addFiles, status, prepareCasio, setGain, get gain() { return gain; },
-        get files() { return own.map(f => ({ id: f.id, name: f.name, level: f.level || 80 })); }, setLevel, fileReady: id => loaded.get(id) === 'ready' };
+    return { init, refresh, external, releaseAll, get tones() { return st.power ? tones : []; }, get power() { return st.power; }, resolve, isVirtual, roleOf, owns, family: id => familyOf.get(id), cc, fromCasio, toneChanged, dropHeld, engineReady, addFiles, status, prepareCasio, setGain, get gain() { return gain; },
+        get files() { return own.map(f => ({ id: f.id, name: f.name, level: f.level || 80 })); }, setLevel, fileReady: id => loaded.get(id) === 'ready', _shapeVel: shapeVel, _velFamily: velFamily, _blends: BLENDS };
 })();

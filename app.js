@@ -1220,24 +1220,41 @@ async function sf2Init(source, name) {
         analyser.fftSize = 2048;
         spessaSynth.connect(masterGain);
         // Warm stereo convolution reverb for Virtual (AUDIO IN on the Casio has no reverb of its own).
+        // Parallel 0 ms dry path: reverbSend -> preDelay (22 ms) -> convolver (early reflections + tail) -> HPF 180 Hz -> LPF 4.8 kHz -> masterGain.
         const reverbSend = spessaCtx.createGain(), convolver = spessaCtx.createConvolver();
+        const preDelay = spessaCtx.createDelay(0.1);
+        preDelay.delayTime.value = 0.022;
+        const revHPF = spessaCtx.createBiquadFilter();
+        revHPF.type = 'highpass'; revHPF.frequency.value = 180;
+        const revLPF = spessaCtx.createBiquadFilter();
+        revLPF.type = 'lowpass'; revLPF.frequency.value = 4800;
         // The Reverb fader rules it: 0 is dry and its usual 40 is a send of 0.28.
         const send = v => 0.28 * v / 40;
         reverbSend.gain.value = send(40);
-        const len = Math.floor(spessaCtx.sampleRate * 2.2), ir = spessaCtx.createBuffer(2, len, spessaCtx.sampleRate);
+        const len = Math.floor(spessaCtx.sampleRate * 2.4), ir = spessaCtx.createBuffer(2, len, spessaCtx.sampleRate);
         {
+            const earlyMs = [[11, 0.35], [19, 0.28], [27, 0.22], [37, 0.18], [49, 0.14], [63, 0.10]];
             for (let ch = 0; ch < 2; ch++) {
                 const d = ir.getChannelData(ch); let lp = 0;
+                const jitter = ch === 0 ? 0 : 2.5;
+                earlyMs.forEach(([ms, amp]) => {
+                    const idx = Math.floor(((ms + jitter) / 1000) * spessaCtx.sampleRate);
+                    if (idx < len) d[idx] += amp * (Math.random() > 0.5 ? 1 : -1);
+                });
                 for (let i = 0; i < len; i++) {
-                    lp = lp * 0.72 + (Math.random() * 2 - 1) * 0.28;
-                    d[i] = lp * Math.pow(1 - i / len, 2.6);
+                    const env = Math.pow(1 - i / len, 2.7);
+                    lp = lp * 0.76 + (Math.random() * 2 - 1) * 0.24;
+                    d[i] += lp * env * 0.85;
                 }
             }
             convolver.buffer = ir;
         }
         spessaSynth.connect(reverbSend);
-        reverbSend.connect(convolver);
-        convolver.connect(masterGain);
+        reverbSend.connect(preDelay);
+        preDelay.connect(convolver);
+        convolver.connect(revHPF);
+        revHPF.connect(revLPF);
+        revLPF.connect(masterGain);
         if (!spessaCtx._limiter) {
             const RANGE = 4, KNEE = 0.7, pre = spessaCtx.createGain(), curve = new Float32Array(8193), shaper = spessaCtx.createWaveShaper();
             curve.forEach((_, i) => {
@@ -1258,7 +1275,7 @@ async function sf2Init(source, name) {
         const grandBus = spessaCtx.createGain(), grandTone = spessaCtx.createBiquadFilter(), grandSend = spessaCtx.createGain();
         grandBus.gain.value = GRAND_GAIN; grandTone.type = 'lowpass'; grandTone.frequency.value = 20000; grandSend.gain.value = send(40);
         grandBus.connect(grandTone);
-        grandTone.connect(masterGain); grandTone.connect(grandSend); grandSend.connect(convolver);
+        grandTone.connect(masterGain); grandTone.connect(grandSend); grandSend.connect(preDelay);
         // Only good downloads are kept: a failed one would leave the piano without that sample for ever.
         const samples = { fetch: async url => {
             const box = await caches.open('smplr').catch(() => null), saved = await box?.match(url);
@@ -1326,6 +1343,13 @@ async function sf2Init(source, name) {
             setReverb(v) { reverbSend.gain.setTargetAtTime(send(v), spessaCtx.currentTime, 0.02); },
             setGain(g) { masterGain.gain.value = g; },
             bend(channel, value) { spessaSynth.pitchWheel(channel, value); },
+            fineTune(channel, cents) {
+                const msb = Math.max(0, Math.min(127, Math.round(64 + (Number(cents) || 0) * 64 / 100)));
+                spessaSynth.controllerChange(channel, 101, 0);
+                spessaSynth.controllerChange(channel, 100, 1);
+                spessaSynth.controllerChange(channel, 6, msb);
+                spessaSynth.controllerChange(channel, 38, 0);
+            },
             applyCC(cc, val, channel) {
                 const ch = channel !== undefined ? channel : CHANNEL[activePart];
                 spessaSynth.controllerChange(ch, cc, val);
