@@ -983,7 +983,6 @@ const BYPASS_PROFILE = { 74: 64, 71: 64, 73: 64, 76: 64, 77: 64, 78: 64, 91: 40,
 // ======================================================================
 //  TONE + ENVIRONMENT PRESET RESOLVER
 // ======================================================================
-const VIRTUAL_ROOM = { Studio: 25, Live: 32, Hall: 60, Jazz: 36 };
 function getToneEnvPreset(tone, cat, env) {
     if (eqBypass) return { ...BYPASS_PROFILE };
     if (Virtual.isVirtual(tone?.id)) {

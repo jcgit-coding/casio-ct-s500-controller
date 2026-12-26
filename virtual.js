@@ -4,7 +4,8 @@
 //  1000) and any layer can use one; that layer then sounds on this device and stays silent on the Casio.
 //  The key you press is sent as it is: the Casio applies OCTAVE/TRANSPOSE itself (RPN) and Virtual's own sound gets
 //  the same shift here.
-//  Sustain here never sends CC64: note-offs are held back, so the player's pedal is not touched.
+//  Sustain here never sends CC64: note-offs are held back, so the player's pedal is not touched. It also holds the Virtual
+//  sounds played on the Casio.
 // ======================================================================
 // 128 GM instruments organised by category for the instrument picker
 const GM_INSTRUMENTS = [
@@ -119,10 +120,10 @@ const Virtual = (() => {
     function inferRoleFromName(n) {
         const s = (n || '').toUpperCase();
         if (/WORSHIP.*PAD|SHIMMER|AMBIENT.*PAD|\bPAD\b/.test(s)) return 'synth_pad';
+        if (/RHODES|WURLI|\bE[. -]*PIANO|ELECTRIC PIANO|\bEP\b|DX7/.test(s)) return 'ep';
         if (/PIANO|GRAND|STEINWAY|YAMAHA|CFX|BOSENDORFER/.test(s)) return 'piano';
-        if (/RHODES|WURLI|E\.?PIANO|\bEP\b|DX7/.test(s)) return 'ep';
-        if (/ORGAN|HAMMOND|B3|LESLIE/.test(s)) return 'organ';
         if (/PIPE|CHURCH|CHAPEL/.test(s)) return 'organ_pipe';
+        if (/ORGAN|HAMMOND|B3|LESLIE/.test(s)) return 'organ';
         if (/STRING|VIOLIN|CELLO|ORCH/.test(s)) return 'strings_ens';
         if (/CHOIR|VOX|VOICE|AAH|OOH/.test(s)) return 'voice';
         if (/BRASS|TRUMPET|HORN|TROMBONE/.test(s)) return 'brass_ens';
@@ -177,6 +178,8 @@ const Virtual = (() => {
         return new Promise((ok, no) => { t.oncomplete = () => ok(req.result); t.onabort = t.onerror = () => no(t.error); });
     }
     // Finds the sounds of a file and gives them a bank of their own, so they never collide with other files.
+    // Some files stop dead when the key goes up (0.1 s), and SUS cannot stretch that: they get the 1 s of the Virtual piano.
+    const RELEASE = 38, MIN_RELEASE = 0; // timecents: 0 is 1 s
     function readFile(buf, bank) {
         const d = new DataView(buf), tag = o => String.fromCharCode(...new Uint8Array(buf, o, 4)), names = [];
         if (buf.byteLength < 100 || tag(0) !== 'RIFF' || tag(8) !== 'sfbk' || d.getUint32(4, true) + 8 > buf.byteLength) return names;
@@ -186,6 +189,11 @@ const Virtual = (() => {
             for (let i = 0; i < count; i++) {
                 names.push(String.fromCharCode(...new Uint8Array(buf, at + i * 38, 20)).split('\0')[0].trim());
                 d.setUint16(at + i * 38 + 20, i, true); d.setUint16(at + i * 38 + 22, bank, true);
+            }
+            for (let c = o + 12, end = o + 8 + d.getUint32(o + 4, true); c + 8 <= end; c += 8 + d.getUint32(c + 4, true)) {
+                if (tag(c) !== 'igen') continue;
+                for (let g = c + 8, to = g + d.getUint32(c + 4, true); g + 4 <= to; g += 4)
+                    if (d.getUint16(g, true) === RELEASE && d.getInt16(g + 2, true) < MIN_RELEASE) d.setInt16(g + 2, MIN_RELEASE, true);
             }
             break;
         }
@@ -331,7 +339,7 @@ const Virtual = (() => {
     }
     function setSustain(on) {
         sustain = on;
-        if (!on) [...sounding.keys()].forEach(m => { if (!pressed.has(m)) stop(m); });
+        if (!on) { [...up].forEach(letGo); [...sounding.keys()].forEach(m => { if (!pressed.has(m)) stop(m); }); }
         $('vkSustain').classList.toggle('on', on); $('vkSustain').setAttribute('aria-pressed', on);
         paintKeys();
     }
@@ -392,9 +400,8 @@ const Virtual = (() => {
             grandSus = val >= 64;
             if (!grandSus) { grandSustained.forEach(n => s.grand?.noteOff(n)); grandSustained.clear(); }
         }
-        // One room for the sounds of the engine: it follows the Reverb of the Virtual layer that has the most.
-        if (num === 91) s.setReverb(Math.max(0, ...PARTS.filter(x => owns(x) && !isGrand(x)).map(x => x === p ? val : eqState[x][91] ?? 40)));
         if (isGrand(p)) return num === 7 ? s.grand?.setVol(val) : s.grand?.applyCC(num, val);
+        if (num === 91) return s.setReverb(CHANNEL[p], val); // each layer has its own send
         const list = voices(p);
         channels(p).forEach((c, i) => s.applyCC(num,
             num === 7 ? Math.min(127, Math.round(val * (list[i]?.[1] ?? 0) / 100))
@@ -486,14 +493,16 @@ const Virtual = (() => {
     const showSus = () => { const on = PARTS.filter(p => ring[p] !== null); $('vkSus').textContent = on.length ? 'Sustain received from the Casio: ' + on.map(p => p + ' ' + ring[p]).join(', ') + '.' : 'Press SUS on the Casio: if it sends its sustain, it shows here.'; };
 
     // Played on the Casio, for the layers that have a Virtual sound.
+    // The Sustain button of this tab holds them too; the Casio is not told anything.
     const held = new Map(); // "channel:key" -> notes started
-    function letGo(k) { (held.get(k) || []).forEach(([c, n]) => c < 0 ? grandOff(n) : window.pcSynth?.noteOff(c, n)); held.delete(k); }
+    const up = new Set();   // keys already released on the Casio that Sustain keeps sounding
+    function letGo(k) { up.delete(k); (held.get(k) || []).forEach(([c, n]) => c < 0 ? grandOff(n) : window.pcSynth?.noteOff(c, n)); held.delete(k); }
     function dropHeld(p) { [...held.keys()].filter(k => !p || k.startsWith(CHANNEL[p] + ':')).forEach(letGo); }
     const PLAYED = new Set([1, 5, 11, 65, 66, 67, 71, 73, 74, 75, 76, 77, 78, 91, 93, 94]);
     function fromCasio([status, a, b]) {
         const cmd = status & 0xF0, ch = status & 0x0F, p = PARTS.find(x => CHANNEL[x] === ch);
         if (!p) return;
-        if (cmd === 0x80 || cmd === 0x90 && !b) return letGo(ch + ':' + a);
+        if (cmd === 0x80 || cmd === 0x90 && !b) return sustain && held.has(ch + ':' + a) ? void up.add(ch + ':' + a) : letGo(ch + ':' + a);
         if (cmd === 0xB0 && a === 64) return PARTS.forEach(x => cc(x, 64, b)); // the pedal holds every layer
         if (cmd === 0xB0 && a === 72) { ring[p] = b; showSus(); return cc(p, 72, b); }
         if (!owns(p)) return;

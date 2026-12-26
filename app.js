@@ -1220,8 +1220,8 @@ async function sf2Init(source, name) {
         analyser.fftSize = 2048;
         spessaSynth.connect(masterGain);
         // Warm stereo convolution reverb for Virtual (AUDIO IN on the Casio has no reverb of its own).
-        // Parallel 0 ms dry path: reverbSend -> preDelay (22 ms) -> convolver (early reflections + tail) -> HPF 180 Hz -> LPF 4.8 kHz -> masterGain.
-        const reverbSend = spessaCtx.createGain(), convolver = spessaCtx.createConvolver();
+        // Parallel 0 ms dry path: the send of each layer -> preDelay (22 ms) -> convolver (early reflections + tail) -> HPF 180 Hz -> LPF 4.8 kHz -> masterGain.
+        const convolver = spessaCtx.createConvolver();
         const preDelay = spessaCtx.createDelay(0.1);
         preDelay.delayTime.value = 0.022;
         const revHPF = spessaCtx.createBiquadFilter();
@@ -1230,7 +1230,6 @@ async function sf2Init(source, name) {
         revLPF.type = 'lowpass'; revLPF.frequency.value = 4800;
         // The Reverb fader rules it: 0 is dry and its usual 40 is a send of 0.28.
         const send = v => 0.28 * v / 40;
-        reverbSend.gain.value = send(40);
         const len = Math.floor(spessaCtx.sampleRate * 2.4), ir = spessaCtx.createBuffer(2, len, spessaCtx.sampleRate);
         {
             const earlyMs = [[11, 0.35], [19, 0.28], [27, 0.22], [37, 0.18], [49, 0.14], [63, 0.10]];
@@ -1249,8 +1248,16 @@ async function sf2Init(source, name) {
             }
             convolver.buffer = ir;
         }
-        spessaSynth.connect(reverbSend);
-        reverbSend.connect(preDelay);
+        // Each layer has its own send: the engine gives every channel its own output (1 + channel; 0 is its effects), and a
+        // layer has channels n, n + 3 and n + 6. The reverb inside the engine is off, or there would be two.
+        const layerSends = [0, 1, 2].map(n => {
+            const g = spessaCtx.createGain();
+            g.gain.value = send(40);
+            [n, n + 3, n + 6].forEach(c => spessaSynth.worklet.connect(g, 1 + c));
+            g.connect(preDelay);
+            return g;
+        });
+        spessaSynth.setSystemParameter('reverbGain', 0);
         preDelay.connect(convolver);
         convolver.connect(revHPF);
         revHPF.connect(revLPF);
@@ -1311,9 +1318,9 @@ async function sf2Init(source, name) {
                 const t = spessaCtx.currentTime;
                 if (cc === 74) grandTone.frequency.setTargetAtTime(v >= 64 ? 20000 : 400 * 50 ** (v / 64), t, 0.02);
                 else if (cc === 91) grandSend.gain.setTargetAtTime(send(v), t, 0.02);
-                else if (cc === 72) grandRelease = Math.min(2, 0.5 * 2 ** ((v - 64) / 16));
+                else if (cc === 72) grandRelease = Math.min(6, 0.5 * 2 ** ((v - 64) / 16));
             },
-            stopAll() { grandInst?.stop(); }
+            stopAll() { grandInst?.stop({ time: 0 }); } // a time before the note began cuts it at once, without its release
         };
 
         window.pcSynth = {
@@ -1338,9 +1345,9 @@ async function sf2Init(source, name) {
                 spessaSynth.stopAll(true); grand.stopAll();
                 const t = spessaCtx.currentTime;
                 convolver.buffer = ir;
-                grandBus.gain.cancelScheduledValues(t); grandBus.gain.setValueAtTime(0, t); grandBus.gain.setValueAtTime(GRAND_GAIN, t + grandRelease);
+                grandBus.gain.cancelScheduledValues(t); grandBus.gain.setValueAtTime(0, t); grandBus.gain.setValueAtTime(GRAND_GAIN, t + 0.05);
             },
-            setReverb(v) { reverbSend.gain.setTargetAtTime(send(v), spessaCtx.currentTime, 0.02); },
+            setReverb(layer, v) { layerSends[layer].gain.setTargetAtTime(send(v), spessaCtx.currentTime, 0.02); },
             setGain(g) { masterGain.gain.value = g; },
             bend(channel, value) { spessaSynth.pitchWheel(channel, value); },
             fineTune(channel, cents) {

@@ -1358,6 +1358,7 @@ select.search-input { font-size: 14px; font-weight: 600; }
     .sidebar-col { flex: 0 0 38%; min-width: 0; }
     .main-col { flex: 1 1 0; min-width: 0; }
     #cloud-song-list-container, #trainer-song-list-container { min-height: 0 !important; max-height: calc(100dvh - 60px) !important; }
+    #cloud-song-list-container.has-alpha, #lib-event-list.has-alpha { min-height: calc(100dvh - 60px) !important; max-height: calc(100dvh - 60px) !important; }
     #lib-chords-view:not(.fullscreen-song) { min-height: 0; height: calc(100dvh - 60px); padding: 12px; }
 }
 /* Small phone on its side: more room for the volume, the search on its own row */
@@ -1437,10 +1438,11 @@ body:has(.fullscreen-song) { --fo-t: 60px; --fo-b: 60px; --fo-l: 0px; --fo-r: 0p
 .lib-pair .lib-row { flex: 1; margin: 0; }
 .lib-pair .btn, .lib-x { flex: none; width: 44px; padding: 0; }
 .btn.lib-x { color: var(--danger); }
-#_alpha-index { position: sticky; top: 0; height: 0; z-index: 5; }
-#_alpha-index > div { position: absolute; top: 0; right: -38px; width: 34px; }
-#_alpha-index button, #_alpha-index span { display: block; width: 100%; height: clamp(13px, calc((100dvh - 260px) / 27), 28px); padding: 0; font-size: 12px; font-weight: 700; line-height: 1; text-align: center; background: none; color: var(--accent); }
-#_alpha-index span { color: var(--text-muted); opacity: .4; }
+.has-alpha { padding-right: 40px !important; min-height: 380px !important; }
+.alpha-index { position: sticky; top: 0; height: 0; z-index: 5; }
+.alpha-index > div { position: absolute; top: 0; right: -38px; width: 34px; }
+.alpha-index button, .alpha-index span { --h: clamp(10px, var(--alpha-h, 14px), 28px); display: block; width: 100%; height: var(--h); padding: 0; font-size: min(12px, var(--h)); font-weight: 700; line-height: var(--h); text-align: center; background: none; color: var(--accent); }
+.alpha-index span { color: var(--text-muted); opacity: .4; }
 #_evt-add-banner { flex: 1 0 100%; min-width: 0; min-height: 44px; padding: 1px 1px 1px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--accent); border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--accent); }
 #_evt-add-banner[hidden] { display: none; }
 #_evt-add-banner span { padding-right: 10px; }

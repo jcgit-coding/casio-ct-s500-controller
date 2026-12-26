@@ -566,6 +566,7 @@ const RepertoireSync = {
         input._bound = true;
         input.addEventListener('input', () => {
             const q = input.value.trim().toLowerCase();
+            this._searchToken = (this._searchToken || 0) + 1; // lyrics still loading for what was typed before are dropped
             if (!q) {
                 // Sin búsqueda: volver a la pantalla de artistas (o del artista activo)
                 if (this._activeArtist) {
@@ -584,7 +585,7 @@ const RepertoireSync = {
                 this._renderSearchResults(filtered, q);
                 // Búsqueda también en la letra (desde 3 letras): el índice se baja una sola vez
                 if (qn.length >= 3) {
-                    const token = this._searchToken = (this._searchToken || 0) + 1;
+                    const token = this._searchToken;
                     this._loadLyricsIndex().then(idx => {
                         if (token !== this._searchToken || !idx) return;
                         const qw = qn.replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -614,11 +615,10 @@ const RepertoireSync = {
         const wrap = document.getElementById('cloud-song-list-container');
         if (!wrap) return;
         this._activeArtist = null;
-        this._clearAlphaIndex();
 
         if (!songs || songs.length === 0) {
             wrap.innerHTML = "<div style='color:var(--text-muted);font-size:12px;padding:10px;'>No songs in the library.</div>";
-            wrap.style.paddingRight = '';
+            alphaIndex(wrap);
             return;
         }
 
@@ -648,12 +648,11 @@ const RepertoireSync = {
         });
         const sorted = Object.keys(byArtist).sort((a, b) => a.localeCompare(b, 'es'));
 
-        wrap.style.paddingRight = '40px';
         wrap.innerHTML = recentsHtml + sorted.map(artist => {
             const count = byArtist[artist].length;
             const initial = escHtml(artist[0].toUpperCase());
             const aid = 'art-' + artist.replace(/[^a-z0-9]/gi, '_');
-            return `<div id="${aid}" style="margin-bottom:4px;">
+            return `<div id="${aid}" data-l="${alphaOf(artist)}" style="margin-bottom:4px;">
                 <div onclick="RepertoireSync._openArtist('${jsArg(artist)}',event)"
                      style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;
                             background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);
@@ -671,13 +670,7 @@ const RepertoireSync = {
             </div>`;
         }).join('');
 
-        // Índice alfabético
-        const used = new Set(sorted.map(a => a[0].toUpperCase()));
-        this._renderAlphaIndex(used, letter => {
-            const target = [...wrap.querySelectorAll('[id^="art-"]')]
-                .find(el => el.querySelector('span:nth-child(2)')?.textContent.trim()[0]?.toUpperCase() >= letter);
-            if (target) target.scrollIntoView({ block: 'start', behavior: 'smooth' });
-        });
+        alphaIndex(wrap);
         RepertorioApp.markOpen();
     },
 
@@ -691,11 +684,8 @@ const RepertoireSync = {
     _renderArtistSongs(artist, songs) {
         const wrap = document.getElementById('cloud-song-list-container');
         if (!wrap) return;
-        this._clearAlphaIndex();
-        wrap.style.paddingRight = '';
-
         wrap.innerHTML = `
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 0 10px;border-bottom:1px solid var(--line);margin-bottom:8px;position:sticky;top:0;background:var(--card-bg);z-index:2;">
+            <div class="lib-head" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 0 10px;border-bottom:1px solid var(--line);margin-bottom:8px;position:sticky;top:0;background:var(--card-bg);z-index:2;">
                 <button type="button" class="btn" onclick="RepertoireSync._backToArtists()">‹ Artists</button>
                 <span style="font-size:13px;font-weight:800;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(artist)}</span>
                 <span style="font-size:12px;color:var(--text-muted);">${songs.length} songs</span>
@@ -704,10 +694,11 @@ const RepertoireSync = {
             ${songs.length === 0
                 ? "<div style='color:var(--text-muted);font-size:12px;padding:10px;'>No songs.</div>"
                 : songs.map(s => `
-                    <div class="lib-pair">
+                    <div class="lib-pair" data-l="${alphaOf(s.title)}">
                         <button type="button" class="lib-row" data-song="${escHtml(s.id)}" onclick="RepertoireSync.openSong('${jsArg(s.id)}')"><b>${escHtml(s.title)}</b></button>
                         <button type="button" class="btn" title="Add to an event" aria-label="Add to an event" onclick="EventsMgr.askAdd('${jsArg(s.id)}')">+</button>
                     </div>`).join('')}`;
+        alphaIndex(wrap);
         RepertorioApp.markOpen();
     },
 
@@ -721,11 +712,9 @@ const RepertoireSync = {
     _renderSearchResults(songs, q, lyricIds) {
         const wrap = document.getElementById('cloud-song-list-container');
         if (!wrap) return;
-        this._clearAlphaIndex();
-        wrap.style.paddingRight = '';
-
         if (!songs.length) {
             wrap.innerHTML = "<div style='color:var(--text-muted);font-size:12px;padding:10px;'>No results.</div>";
+            alphaIndex(wrap);
             return;
         }
 
@@ -744,35 +733,17 @@ const RepertoireSync = {
         const sorted = Object.keys(byArtist).sort((a,b) => a.localeCompare(b,'es'));
 
         wrap.innerHTML = sorted.map(artist => `
-            <div style="margin-bottom:12px;">
+            <div style="margin-bottom:12px;" data-l="${alphaOf(artist)}">
                 <div class="lib-group">${hl(artist)}</div>
                 ${byArtist[artist].map(s => `
                     <button type="button" class="lib-row" data-song="${escHtml(s.id)}" onclick="RepertoireSync.openSong('${jsArg(s.id)}')">
                         <b>${hl(s.title)}</b>${lyricIds && lyricIds.has(s.id) ? '<small>in lyrics</small>' : ''}
                     </button>`).join('')}
             </div>`).join('');
+        alphaIndex(wrap);
         RepertorioApp.markOpen();
     },
 
-    _clearAlphaIndex() {
-        document.getElementById('_alpha-index')?.remove();
-    },
-
-    _renderAlphaIndex(usedLetters, onClickFn) {
-        const wrap = document.getElementById('cloud-song-list-container');
-        if (!wrap) return;
-        this._clearAlphaIndex();
-        const idx = document.createElement('div');
-        idx.id = '_alpha-index';
-        idx.innerHTML = '<div>' + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map(l => usedLetters.has(l)
-            ? `<button type="button" onclick="RepertoireSync._alphaJump('${l}')">${l}</button>` : `<span>${l}</span>`).join('') + '</div>';
-        wrap.insertBefore(idx, wrap.firstChild);
-        this._alphaJumpFn = onClickFn;
-    },
-
-    _alphaJumpFn: null,
-    _alphaJump(letter) { if (this._alphaJumpFn) this._alphaJumpFn(letter); },
-    
     _recentIds: null,
 
     _loadRecents() {
@@ -860,6 +831,24 @@ const RepertoireSync = {
 };
 window.RepertoireSync = RepertoireSync;
 
+// ================= A-Z INDEX =================
+// Always beside the lists of songs and events, also while searching. Each block of a list says its letter in data-l;
+// the letters with nothing under them are dimmed.
+const alphaOf = t => { const c = (t || '').trim().normalize('NFD')[0]?.toUpperCase(); return c >= 'A' && c <= 'Z' ? c : '#'; };
+const _alphaSize = new ResizeObserver(all => all.forEach(({ target: w }) => { if (w.clientHeight) w.style.setProperty('--alpha-h', w.clientHeight / 27 + 'px'); }));
+function alphaIndex(wrap) {
+    const used = new Set([...wrap.querySelectorAll('[data-l]')].map(x => x.dataset.l)), idx = document.createElement('div');
+    idx.className = 'alpha-index';
+    idx.innerHTML = '<div>' + [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'].map(l => used.has(l) ? `<button type="button" aria-label="Go to ${l}">${l}</button>` : `<span>${l}</span>`).join('') + '</div>';
+    idx.addEventListener('click', e => {
+        const l = e.target.closest('button')?.textContent, to = l && wrap.querySelector(`[data-l="${l}"]`);
+        if (to) wrap.scrollTo({ top: wrap.scrollTop + to.getBoundingClientRect().top - wrap.getBoundingClientRect().top - (wrap.querySelector('.lib-head')?.offsetHeight || 0) });
+    });
+    wrap.classList.add('has-alpha');
+    wrap.prepend(idx);
+    _alphaSize.observe(wrap);
+}
+
 // ================= EVENTS MANAGER =================
 const EventsMgr = {
     activeEventId: null,
@@ -921,6 +910,7 @@ const EventsMgr = {
                 No events${dateFilter ? ' for this date' : ''}.<br>
                 Click + to create one.
             </div>`;
+            alphaIndex(list);
             return;
         }
 
@@ -943,7 +933,7 @@ const EventsMgr = {
                 </div>`;
             }).join('') : `<div style="padding:8px;text-align:center;font-size:12px;color:var(--text-muted);">No songs yet.</div>`) : '';
 
-            return `<div${isActive ? ' id="lib-event-on"' : ''} style="border-radius:10px;border:1px solid ${isActive ? 'var(--accent)' : 'var(--line)'};overflow:hidden;margin-bottom:6px;">
+            return `<div${isActive ? ' id="lib-event-on"' : ''} data-l="${alphaOf(evt.name)}" style="border-radius:10px;border:1px solid ${isActive ? 'var(--accent)' : 'var(--line)'};overflow:hidden;margin-bottom:6px;">
                 <div style="display:flex;align-items:center;padding:6px 6px 6px 12px;cursor:pointer;background:var(--input-bg);gap:12px;"
                      onclick="EventsMgr.toggleActive('${jsArg(evt.id)}')">
                     <div style="flex:1;">
@@ -961,6 +951,7 @@ const EventsMgr = {
                 </div>` : ''}
             </div>`;
         }).join('');
+        alphaIndex(list);
         RepertorioApp.markOpen();
     },
 
