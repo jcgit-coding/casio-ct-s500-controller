@@ -3,8 +3,13 @@
   "title": "Rey",
   "artist": "Christine d'Clario",
   "genre": "Worship",
-  "original_key": "C",
+  "original_key": "E",
   "versions": [
+    {
+      "file": "chords_solo_acordes.txt",
+      "source": "https://acordes.lacuerda.net/christine_dclario/rey-3.shtml#acordes",
+      "label": "Solo acordes (letra en La Cuerda)"
+    },
     {
       "file": "chords_v1_lacuerda.txt",
       "source": "https://acordes.lacuerda.net/christine_dclario/rey.shtml",
