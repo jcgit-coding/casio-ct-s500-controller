@@ -951,4 +951,5 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
   - Hecho (v428): las cuatro están en el evento. "Rompe los cielos" es canción aparte (`varios_rompe_los_cielos`, parte 6 del Medley Alabanzas sin tocar el texto, A con −2 = G C D C).
   - **Falta:** "Rey" solo tiene la tablatura de guitarra (v1). Las v2 y v3 del sitio, con letra y acordes en E, las importa JC: Artist `christine_dclario`, Only one song `rey`. El evento ya apunta a la v3 con transpose 0; mientras no exista, abre la v1.
   - JC en vivo ("Házlo tú"): el evento abre `chords_solo_acordes.txt` (acordes por sección, sin letra, en E, con enlace a La Cuerda). **Al importar la v3:** poner el evento en `chords_v3_lacuerda.txt` y preguntar a JC si la de solo acordes se queda.
+  - v429: enlace que abre el importador con los datos puestos (`?view=library&import=christine_dclario&importSong=rey`); JC solo toca Import.
 - [ ] 6. Arranger, Harmony y Trainer: revisar si basta con la base común.

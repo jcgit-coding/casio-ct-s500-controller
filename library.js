@@ -1292,6 +1292,17 @@ const LacuerdaImport = (() => {
         }
     }
 
+    // A link can bring the panel filled in: ?view=library&import=<artist>&importSong=<song>. The player presses Import.
+    function openFromLink() {
+        const q = new URLSearchParams(location.search), artist = q.get('import');
+        if (!artist) return;
+        document.getElementById('lacuerda-input-artist').value = artist;
+        document.getElementById('lacuerda-input-song').value = q.get('importSong') || '';
+        openPanel();
+        syncLibUrl({ import: null, importSong: null }); // a reload does not open it again
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openFromLink); else openFromLink();
+
     return { openPanel, closePanel, run };
 })();
 
