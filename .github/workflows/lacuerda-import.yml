@@ -18,6 +18,12 @@ on:
         default: ''
         type: string
 
+      song:
+        description: 'Solo una canción: su nombre en la dirección (ej: poderoso_dios). Vacío = todas'
+        required: false
+        default: ''
+        type: string
+
 jobs:
   import:
     runs-on: ubuntu-latest
@@ -29,21 +35,26 @@ jobs:
           node-version: '20'
 
       - name: Importar acordes
+        env:
+          ARTIST: ${{ inputs.artist }}
+          DISPLAY_NAME: ${{ inputs.display_name }}
+          ARTIST_ID: ${{ inputs.artist_id }}
+          SONG: ${{ inputs.song }}
         run: |
-          ARGS="--artist ${{ inputs.artist }}"
-          if [ -n "${{ inputs.display_name }}" ]; then
-            ARGS="$ARGS --display-name \"${{ inputs.display_name }}\""
-          fi
-          if [ -n "${{ inputs.artist_id }}" ]; then
-            ARGS="$ARGS --artist-id \"${{ inputs.artist_id }}\""
-          fi
-          node tools/lacuerda-import.js $ARGS
+          ARGS=(--artist "$ARTIST")
+          [ -n "$DISPLAY_NAME" ] && ARGS+=(--display-name "$DISPLAY_NAME")
+          [ -n "$ARTIST_ID" ] && ARGS+=(--artist-id "$ARTIST_ID")
+          [ -n "$SONG" ] && ARGS+=(--song "$SONG")
+          node tools/lacuerda-import.js "${ARGS[@]}"
           node tools/build-offline-bundle.js
 
       - name: Commit y push
+        env:
+          ARTIST: ${{ inputs.artist }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add library/
-          git diff --cached --quiet && echo "Sin cambios" || git commit -m "feat(library): importar ${{ inputs.artist }} vía lacuerda - $(date +'%Y-%m-%d')"
+          git diff --cached --quiet && echo "Sin cambios" || git commit -m "feat(library): importar $ARTIST vía lacuerda - $(date +'%Y-%m-%d')"
+          git pull --rebase --autostash
           git push

@@ -14,12 +14,11 @@
  *   --artist        slug del artista en lacuerda.net (ej: marcos-witt, grupo-grace)
  *   --display-name  nombre para mostrar en la biblioteca (sobreescribe el de lacuerda)
  *   --artist-id     prefijo de carpeta en library/ (sobreescribe el slug)
- *   --delay         ms entre requests (default 1400)
+ *   --delay         ms entre requests (default 5000: lo que pide robots.txt del sitio)
  *   --max           máximo de canciones base (default: todas)
  *   --song          importar solo una canción (slug de lacuerda, ej: al_rey)
  *   --dry-run       no escribe nada; muestra qué versiones se elegirían
- *   --keep-old      no borra archivos chords_v*_lacuerda.txt antiguos
- *   --keep-keys     no recalcula original_key
+ *   --all           revisa también las canciones que ya tienen todas sus versiones
  *   --verbose       muestra el contenido normalizado de cada versión
  *
  * Correcciones frente a la versión anterior:
@@ -55,7 +54,7 @@ const {
 } = require('./lacuerda-parse');
 
 // ── Paths ─────────────────────────────────────────────────────────────────────
-const LIBRARY_DIR = path.resolve(__dirname, '..', 'library');
+const LIBRARY_DIR = process.env.LIBRARY_DIR || path.resolve(__dirname, '..', 'library');
 const INDEX_FILE  = path.join(LIBRARY_DIR, 'index.json');
 
 // ── CLI args ──────────────────────────────────────────────────────────────────
@@ -66,12 +65,11 @@ const has   = flag => args.includes(flag);
 const ARTIST       = get('--artist', '');
 const DISPLAY_NAME = get('--display-name', '');
 const ARTIST_ID    = get('--artist-id', '');
-const DELAY        = parseInt(get('--delay', '1400'), 10);
+const DELAY        = parseInt(get('--delay', '5000'), 10);
 const MAX          = parseInt(get('--max', '9999'), 10);
 const ONLY_SONG    = get('--song', '');
 const DRY_RUN      = has('--dry-run');
-const KEEP_OLD     = has('--keep-old');
-const KEEP_KEYS    = has('--keep-keys');
+const ALL          = has('--all');
 const VERBOSE      = has('--verbose') || has('-v');
 
 if (!ARTIST) {
@@ -139,69 +137,74 @@ function notationStats(raw) {
     return { total: tags.length, es };
 }
 
-// ── Save ──────────────────────────────────────────────────────────────────────
-function saveSong({ artistName, artistSlug, title, songSlug, versionFiles, detectedKey }) {
-    const id      = `${slugify(artistSlug)}_${slugify(songSlug)}`;
-    const songDir = path.join(LIBRARY_DIR, id);
-    if (!fs.existsSync(songDir)) fs.mkdirSync(songDir, { recursive: true });
+// ── Lo que ya hay en la biblioteca ────────────────────────────────────────────
+const songId = (artistSlug, songSlug) => `${slugify(artistSlug)}_${slugify(songSlug)}`;
+function loadMeta(id) {
+    try { return JSON.parse(fs.readFileSync(path.join(LIBRARY_DIR, id, 'meta.json'), 'utf8')); } catch { return {}; }
+}
+// Número de la versión en el sitio: cancion.shtml = 1, cancion-3.shtml = 3
+const siteNum = v => /lacuerda\.net\/[^/]+\/[^/]+\.shtml$/.test(v.source || '')
+    ? v.lacuerda_version || +((v.source.match(/-(\d+)\.shtml$/) || [])[1] || 1) : 0;
 
-    const metaPath = path.join(songDir, 'meta.json');
-    let meta = {};
-    try { meta = JSON.parse(fs.readFileSync(metaPath, 'utf8')); } catch {}
+// Calificación y votos de cada versión: { 1: { rating, votes }, ... }
+async function fetchRatings(html) {
+    const code = (html.match(/cal\.php\?c=([a-z0-9]+)/i) || [])[1];
+    if (!code) return {};
+    try {
+        await sleep(DELAY);
+        const js = await fetchHTML(`https://lacuerda.net/UTIL/cal.php?c=${code}`), out = {};
+        for (const m of js.matchAll(/\['\w*',\s*([\d.]+),\s*(\d+),\s*(\d+)\]/g)) out[m[3]] = { rating: +m[1], votes: +m[2] };
+        return out;
+    } catch { return {}; }
+}
 
-    const existing = Array.isArray(meta.versions) ? meta.versions : [];
-    const oldLacuerda = existing.filter(v => v.file && /^chords_v\d+_lacuerda\.txt$/.test(v.file));
-    const kept = existing.filter(v => !(v.file && /^chords_v\d+_lacuerda\.txt$/.test(v.file)));
-
-    const newEntries = [];
-    for (const vf of versionFiles) {
-        fs.writeFileSync(path.join(songDir, vf.file), vf.text, 'utf8');
-        const entry = {
-            file: vf.file,
-            source: vf.source,
-            lacuerda_version: vf.lacuerda_version,
-            type: vf.type,
-        };
-        if (vf.label) entry.label = vf.label;
-        newEntries.push(entry);
-    }
-
-    // Borrar archivos antiguos que ya no forman parte de la importación
-    if (!KEEP_OLD) {
-        const keepFiles = new Set(newEntries.map(e => e.file));
-        for (const old of oldLacuerda) {
-            if (!keepFiles.has(old.file) && fs.existsSync(path.join(songDir, old.file))) {
-                try { fs.unlinkSync(path.join(songDir, old.file)); } catch {}
-            }
+// Un evento guardado sin versión abre la primera de la lista. Antes de que otra pase al primer lugar se anota
+// cuál usaba, para que ese evento siga abriendo los mismos acordes con su transpose.
+function pinEvents(id, file) {
+    const f = path.join(LIBRARY_DIR, 'events.json');
+    try {
+        const data = JSON.parse(fs.readFileSync(f, 'utf8'));
+        let n = 0;
+        for (const e of Array.isArray(data) ? data : data.events || Object.values(data)) {
+            (e.songs || []).forEach((s, i) => {
+                if (s === id) { e.songs[i] = { id, versionFile: file, transpose: 0 }; n++; }
+                else if (s.id === id && !s.versionFile) { s.versionFile = file; n++; }
+            });
         }
-    }
+        if (n) fs.writeFileSync(f, JSON.stringify(data, null, 2) + '\n', 'utf8');
+    } catch {}
+}
 
-    const versions = KEEP_OLD
-        ? mergeVersions(existing, newEntries)
-        : [...kept, ...newEntries];
-
-    const newKey = KEEP_KEYS
-        ? (meta.original_key || detectedKey || 'C')
-        : (detectedKey || meta.original_key || 'C');
-
-    meta = {
-        id,
+// ── Save ──────────────────────────────────────────────────────────────────────
+// Agrega versiones: nunca borra ni reescribe las que ya están, y conserva los demás datos (video, título...).
+// Orden: primero lo que no es de La Cuerda si ya iba primero (elegido a mano); luego el orden del sitio.
+function saveSong({ id, meta, artistName, title, versionFiles, detectedKey, order, ratings }) {
+    const songDir = path.join(LIBRARY_DIR, id);
+    fs.mkdirSync(songDir, { recursive: true });
+    const old = Array.isArray(meta.versions) ? meta.versions : [], first = old[0]?.file;
+    const used = new Set(old.map(v => v.file));
+    const added = versionFiles.map(vf => {
+        let n = vf.lacuerda_version;
+        while (used.has(`chords_v${n}_lacuerda.txt`)) n++;
+        const file = `chords_v${n}_lacuerda.txt`;
+        used.add(file);
+        fs.writeFileSync(path.join(songDir, file), vf.text, 'utf8');
+        return { file, source: vf.source, lacuerda_version: vf.lacuerda_version, type: vf.type, ...(vf.label && { label: vf.label }) };
+    });
+    const rank = v => { const i = order.indexOf(siteNum(v)); return i < 0 ? 99 : i; };
+    const versions = [...old, ...added].map(v => siteNum(v) ? { ...v, ...ratings[siteNum(v)] } : v);
+    const manual = versions.filter(v => !siteNum(v)), site = versions.filter(siteNum).sort((a, b) => rank(a) - rank(b));
+    const sorted = manual.includes(versions[0]) ? [...manual, ...site] : [...site, ...manual];
+    if (first && sorted[0].file !== first) pinEvents(id, first);
+    const out = {
+        ...meta, id,
         title: meta.title || title,
         artist: meta.artist || artistName,
         genre: meta.genre || 'Worship',
-        original_key: newKey,
-        versions,
+        original_key: old.length ? meta.original_key || detectedKey || 'C' : detectedKey || meta.original_key || 'C',
+        versions: sorted,
     };
-    fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2) + '\n', 'utf8');
-    return meta;
-}
-
-function mergeVersions(existing, incoming) {
-    const out = existing.slice();
-    for (const nv of incoming) {
-        const i = out.findIndex(e => e.file === nv.file);
-        if (i !== -1) out[i] = nv; else out.push(nv);
-    }
+    fs.writeFileSync(path.join(songDir, 'meta.json'), JSON.stringify(out, null, 2) + '\n', 'utf8');
     return out;
 }
 
@@ -239,6 +242,16 @@ function mergeVersions(existing, incoming) {
         const baseUrl = `${LC_BASE}/${lcSlug}/${song.slug}`;
         process.stdout.write(`  [${i + 1}/${songs.length}] "${song.title}" ... `);
 
+        const id = songId(artistSlug, song.slug), meta = loadMeta(id);
+        const have = new Set((meta.versions || []).map(siteNum).filter(Boolean));
+        // La lista del artista ya dice cuántas versiones hay: si no falta ninguna, no se pide la canción
+        const listed = (song.versionInfo?.types || []).filter(x => x.type === 'R');
+        if (!ALL && have.size && listed.every(x => have.has(x.num))) {
+            console.log('[ya tiene todas sus versiones]');
+            skipped++;
+            continue;
+        }
+
         let html;
         try {
             await sleep(DELAY);
@@ -256,7 +269,13 @@ function mergeVersions(existing, incoming) {
             continue;
         }
 
-        const { selected, mode } = pickVersions(versions);
+        const { selected: usable, mode } = pickVersions(versions);
+        const selected = usable.filter(v => !have.has(v.num));
+        if (usable.length && !selected.length) {
+            console.log('[ya tiene todas sus versiones]');
+            skipped++;
+            continue;
+        }
         if (!selected.length) {
             const types = [...new Set(versions.map(v => v.type || '?'))].join(',');
             console.log(`[sin acordes utilizables; tipos: ${types}, saltada]`);
@@ -265,7 +284,6 @@ function mergeVersions(existing, incoming) {
         }
 
         const versionFiles = [];
-        let vNum = 1;
         const details = [];
 
         for (const v of selected) {
@@ -280,7 +298,10 @@ function mergeVersions(existing, incoming) {
                     else truncated = true;
                 } catch (e) { truncated = true; }
             } else { truncated = true; }
-            if (truncated) details.push(`v${v.num} SOLO VISTA PREVIA (posible recorte)`);
+            if (truncated) { // un recorte no se guarda: se vuelve a intentar en la próxima importación
+                details.push(`v${v.num} incompleta, no guardada`);
+                continue;
+            }
             const text = normalizeContent(v.raw, v.type);
             if (!text || text.length < 50) {
                 details.push(`v${v.num} ${v.type} vacía`);
@@ -291,7 +312,7 @@ function mergeVersions(existing, incoming) {
                 ? `${LC_BASE}/${lcSlug}/${v.href.replace(/^\/+/, '')}`
                 : baseUrl;
             versionFiles.push({
-                file: `chords_v${vNum}_lacuerda.txt`,
+                file: `chords_v${v.num}_lacuerda.txt`,
                 text,
                 source,
                 lacuerda_version: v.num,
@@ -299,7 +320,6 @@ function mergeVersions(existing, incoming) {
                 label: v.label,
             });
             details.push(`v${v.num} ${v.type}${v.best ? '*' : ''} ${text.length}c${st.es ? ` (ES:${st.es})` : ''}`);
-            vNum++;
         }
 
         if (!versionFiles.length) {
@@ -327,17 +347,17 @@ function mergeVersions(existing, incoming) {
                 }
             }
         } else {
-            const meta = saveSong({
-                artistName, artistSlug, title: song.title, songSlug: song.slug,
-                versionFiles, detectedKey: key,
+            const done = saveSong({
+                id, meta, artistName, title: song.title, versionFiles, detectedKey: key,
+                order: song.versionInfo?.order || [], ratings: await fetchRatings(html),
             });
-            upsertIndexEntry(index, meta);
-            console.log(`✓ ${versionFiles.length} archivo(s) [${mode}] key=${meta.original_key}  ${details.join(' | ')}`);
+            upsertIndexEntry(index, done);
+            console.log(`✓ ${versionFiles.length} archivo(s) [${mode}] key=${done.original_key}  ${details.join(' | ')}`);
             saved++;
         }
 
         report.push({
-            id: `${slugify(artistSlug)}_${slugify(song.slug)}`,
+            id,
             title: song.title,
             key,
             mode,

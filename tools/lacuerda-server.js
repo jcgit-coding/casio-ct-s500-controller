@@ -83,7 +83,7 @@ const server = http.createServer((req, res) => {
             let params;
             try { params = JSON.parse(body); } catch { params = {}; }
 
-            const { artist, displayName, artistId } = params;
+            const { artist, displayName, artistId, song } = params;
             if (!artist) {
                 res.writeHead(400, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify({ error: 'Falta el parámetro artist' }));
@@ -96,6 +96,7 @@ const server = http.createServer((req, res) => {
             const args = ['--artist', artist];
             if (displayName) args.push('--display-name', displayName);
             if (artistId) args.push('--artist-id', artistId);
+            if (song) args.push('--song', song);
 
             importRunning = true;
             broadcast({ type: 'start', artist });

@@ -236,23 +236,25 @@ const RepertorioApp = {
     },
 
     parseRawTextToChords(text) {
+        // What may follow the root: Gma7, E7(#9), C#m7b5, E°, FAdd2, ESUS4, Em7(no 5th), 6/9...
+        const QUAL = "(?:[#b♯♭])?(?:maj|Maj|MAJ|min|dim|Dim|aug|sus|SUS|Sus|[Aa]dd|ADD|ma(?=[\\d(])|mi(?=\\d)|m|M|[°ºøΔ+*'^]|-5(?![\\d-])|[#b♯♭](?=\\d)|\\d+|\\((?:maj|sus|add|dim|aug|no|omit|th|rd|m|[#b♯♭+\\-,/. ]|\\d)+\\))*(?:\\/\\d+)?";
         // Notación inglesa: C D E F G A B
-        const EN_ROOT = '[CDEFGAB]';
-        // Sufijo inglés: accidental, calificador, extensión base, paréntesis numérico (9), (9/13), (add2), (maj7), etc.
-        const EN_PAREN = '(?:\\((?:add|aug|maj|sus|dim|no)?\\d*(?:[/,](?:add|aug|maj|sus|dim|no)?\\d*)*\\))?';
-        const EN_QUAL  = `(?:#|b)?(?:m(?:aj7?)?|M(?:aj7?)?|dim|aug|\\+(?:\\(aug\\))?|sus[24]?|(?:\\((?:add|aug)\\d*\\))|add\\d?|[79]|11|13)?(?:\\d+)?(?:sus[24])?${EN_PAREN}(?:\\/\\d+)?`;
-        const EN_BASS  = '(?:\\/[CDEFGAB](?:#|b)?(?:[A-G][#b]?)?)?';
+        const EN_ROOT = '[CDEFGAB]', EN_QUAL = QUAL;
+        const EN_BASS  = '(?:\\/[A-Ga-g](?:[#b♯♭])?(?![a-z]))?';
 
         // Notación española/solfège: DO RE MI FA SOL LA SI (y mayúsculas mixtas como Sol, Sim, Fa#)
-        const ES_ROOT = '(?:DO|RE|MI|FA|SOL|LA|SI|Do|Re|Mi|Fa|Sol|La|Si)';
-        // Sufijo español: igual de completo, con paréntesis numérico adicional
-        const ES_PAREN = '(?:\\((?:add|aug|maj|sus|dim|no)?\\d*(?:[/,](?:add|aug|maj|sus|dim|no)?\\d*)*\\))?';
-        const ES_QUAL  = `(?:#|b)?(?:m(?:aj7?)?|M(?:aj7?)?|dim|aug|\\+(?:\\(aug\\))?|sus[24]?|(?:\\((?:add|aug)\\d*\\))|add\\d?|[79]|11|13)?(?:\\d+)?(?:sus[24])?${ES_PAREN}(?:\\/\\d+)?`;
-        const ES_BASS  = '(?:\\/(?:DO|RE|MI|FA|SOL|LA|SI|Do|Re|Mi|Fa|Sol|La|Si)(?:[#b])?(?:[A-G][#b]?)?)?';
+        const ES_ROOT = '(?:DO|RE|MI|FA(?!dd)|SOL|LA|SI|Do|Re|Mi|Fa|Sol|La|Si)', ES_QUAL = QUAL;
+        const ES_BASS  = '(?:\\/(?:DO|RE|MI|FA|SOL|LA|SI|Do|Re|Mi|Fa|Sol|La|Si)(?:[#b♯♭])?)?';
+        const LONE_BASS = '(?<=\\s)\\/[A-G][#b♯♭]?(?=\\s|$)'; // "E° /A#"
+
+        // Notes for the player inside a line of chords: they are neither chords nor lyrics
+        const NOTE = '\\(?\\b(?:x\\s?\\d+|\\d+\\s?(?:x|v|veces|vez)|(?:[23]da|[1-4]ra|[1-4]ª)?\\s?(?:vez|veces|vuelta)|bis|solo de [a-z]+|intro?|coro|verso|estrofa|puente|final|outro|solo|instrumental|interludio|brass|punteo|guitarra|piano|bajo)(?![\\wáéíóúñ])\\.?\\)?|\\b[xX\\d]{6}\\b';
+        const NOTE_RE = new RegExp(NOTE, 'gi');
+        const isTab = s => /^[A-Ga-g][#b]?\s?[-|\]:>}/_]/.test(s) && /-{4,}|_{4,}|\d-+\d-/.test(s) || /^[A-G]=\s+\d/.test(s);
 
         // Español PRIMERO: DO/RE/MI etc deben ganar sobre D/E/... inglés
         const CHORD_STRIP_RE = new RegExp(
-            `(?:${ES_ROOT}${ES_QUAL}${ES_BASS}|${EN_ROOT}${EN_QUAL}${EN_BASS})`, 'g'
+            `(?:${ES_ROOT}${ES_QUAL}${ES_BASS}|${EN_ROOT}${EN_QUAL}${EN_BASS}|${LONE_BASS})`, 'g'
         );
 
         // Solo notación inglesa (para líneas "//G C//")
@@ -269,7 +271,7 @@ const RepertorioApp = {
         const LABEL2_RE = /^(?:instrumental|intro|solo|puente|final|outro|interludio|acordes)\b[\s:]*/i;
         const isChordLine = (line) => {
             const trimmed = line.trim();
-            if (!trimmed) return false;
+            if (!trimmed || isTab(trimmed)) return false;
             // Líneas entre barras de repetición ("//G   C//", "//Gm - F - Bb//"): son acordes solo si TODO
             // es notación inglesa (así la letra "//Si//" o "//La//" no se confunde con acordes)
             if (trimmed.startsWith('//')) {
@@ -287,7 +289,12 @@ const RepertorioApp = {
                 .replace(/\(?\bx\s*\d+\)?/gi, '')  // "(x3)", "(x 2)", "x8"
                 .trim();
             if (!noLabel) return false;
-            const leftover = noLabel.replace(CHORD_STRIP_RE, '').replace(/[\s\-–—|./\\()\[\]*,]+/gi, '').replace(/\d+/g, '').trim();
+            const bare = noLabel.replace(NOTE_RE, ' ');
+            if ((noLabel.match(NOTE_RE) || []).some(w => /[a-z]{2}/i.test(w) && !/^[x\d]+$/i.test(w))) { // with words in the line, one loose letter is not enough to call it chords
+                const ms = bare.match(CHORD_STRIP_RE) || [];
+                if (ms.length < 2 && !ms.some(m => m.length > 1)) return false;
+            }
+            const leftover = bare.replace(CHORD_STRIP_RE, '').replace(/[\s\-–—|./\\()\[\]*,:=_%~!>&]+/g, '').replace(/\d+/g, '').trim();
             if (leftover.length !== 0) return false;
             // "A, A, A, A..." es letra, no acordes: con comas se exige algún acorde que no sea una letra suelta
             if (noLabel.includes(',')) {
@@ -308,7 +315,7 @@ const RepertorioApp = {
 
         // Español PRIMERO también en highlight
         const CHORD_RE = new RegExp(
-            `(${ES_ROOT}${ES_QUAL}${ES_BASS}|${EN_ROOT}${EN_QUAL}${EN_BASS})`, 'g'
+            `(${ES_ROOT}${ES_QUAL}${ES_BASS}|${EN_ROOT}${EN_QUAL}${EN_BASS}|${LONE_BASS})`, 'g'
         );
 
         // Separa acordes concatenados sin espacio: "FAFA" → "FA FA", "SIbFASOLm7" → "SIb FA SOLm7"
@@ -345,9 +352,9 @@ const RepertorioApp = {
             let parsedLine = safeLine;
             if (isChordLine(line)) {
                 const n = trimmed.startsWith('//') ? 0 : labelLen(safeLine);
-                parsedLine = safeLine.slice(0, n) + splitConcatChords(safeLine.slice(n)).replace(CHORD_RE, chord =>
-                    `<span class='chord' style='color:var(--accent); font-weight:bold;'>${chord}</span>`
-                );
+                const paint = s => splitConcatChords(s).replace(CHORD_RE, chord => `<span class='chord' style='color:var(--accent); font-weight:bold;'>${chord}</span>`);
+                const rest = safeLine.slice(n), notes = rest.match(NOTE_RE) || [];
+                parsedLine = safeLine.slice(0, n) + rest.split(NOTE_RE).map((s, i) => paint(s) + (notes[i] || '')).join('');
             }
             return parsedLine.replace(/ {2}/g, '&nbsp;&nbsp;');
         });
@@ -370,6 +377,7 @@ const RepertorioApp = {
 
         const transposeRoot = (root) => {
             // Detectar si es solfège y convertir a inglés para transponer
+            root = root.replace('♯', '#').replace('♭', 'b');
             let enRoot = root.replace(/[#b]$/, ''), isSpanish = false;
             for (const [es, en] of Object.entries(ES_TO_EN)) {
                 if (root.toUpperCase().startsWith(es.toUpperCase()) &&
@@ -379,8 +387,8 @@ const RepertorioApp = {
                     break;
                 }
             }
-            let idx = this.notes.indexOf(enRoot + (root.includes('#') ? '#' : ''));
-            if (idx === -1) idx = this.notes.indexOf(enRoot);
+            let idx = this.notes.indexOf(enRoot);
+            if (idx !== -1 && root.includes('#')) idx = (idx + 1) % 12; // also B# and E#
             // bemol (Bb, Eb, Ab, SIb...): un semitono menos que la nota natural
             if (idx !== -1 && root.length > 1 && root.endsWith('b')) idx = (idx + 11) % 12;
             if (idx === -1) return root;
@@ -396,23 +404,23 @@ const RepertorioApp = {
 
         let newContent = this.currentSong.originalContent.replace(/(<span[^>]*class=['"]chord['"][^>]*>)(.*?)(<\/span>)/gi, (match, openTag, chordText, closeTag) => {
             // Transponer raíz y bajo (ej. D/F# → C/E, G/B → F/A) preservando sufijos
-            const ES_ROOT_RE = /^(DO|RE|MI|FA|SOL|LA|SI|Do|Re|Mi|Fa|Sol|La|Si)(#|b)?/i;
-            const EN_ROOT_RE = /^([CDEFGAB])(#|b)?/;
+            const ES_ROOT_RE = /^(DO|RE|MI|FA(?!dd)|SOL|LA|SI|Do|Re|Mi|Fa|Sol|La|Si)(#|b|♯|♭)?/;
+            const EN_ROOT_RE = /^([CDEFGAB])(#|b|♯|♭)?/;
             const esM = chordText.match(ES_ROOT_RE);
             const enM = !esM && chordText.match(EN_ROOT_RE);
             const root = esM ? esM[0] : (enM ? enM[0] : '');
-            if (!root) return openTag + chordText + closeTag;
+            if (!root && chordText[0] !== '/') return openTag + chordText + closeTag;
 
-            const slashIdx = chordText.indexOf('/', root.length);
+            const slashIdx = chordText.lastIndexOf('/'); // the bass is after the last one: C6/9/E
             let transposedChord;
             if (slashIdx !== -1) {
                 const qual = chordText.slice(root.length, slashIdx);
-                const bassPart = chordText.slice(slashIdx + 1);
+                const bassPart = chordText.slice(slashIdx + 1).replace(/^[a-g]/, c => c.toUpperCase());
                 const esB = bassPart.match(ES_ROOT_RE);
                 const enB = !esB && bassPart.match(EN_ROOT_RE);
                 const bRoot = esB ? esB[0] : (enB ? enB[0] : '');
                 const newBass = bRoot ? transposeRoot(bRoot) + bassPart.slice(bRoot.length) : bassPart;
-                transposedChord = transposeRoot(root) + qual + '/' + newBass;
+                transposedChord = (root && transposeRoot(root)) + qual + '/' + newBass;
             } else {
                 transposedChord = transposeRoot(root) + chordText.slice(root.length);
             }
@@ -816,7 +824,7 @@ const RepertoireSync = {
         picker.innerHTML = `<b>Version:</b>` +
             versions.map((v, i) => {
                 const isActive = v.file === activeFile;
-                const ratingStr = (v.lcd != null && v.lcd > 0) ? ` · ${v.lcd}★` : '';
+                const ratingStr = v.rating ? ` · ${v.rating}★ (${v.votes})` : '';
                 const linkHtml = v.source
                     ? ` <a href="${safeUrl(v.source)}" target="_blank" rel="noopener"
                            title="View on lacuerda.net"
@@ -824,7 +832,7 @@ const RepertoireSync = {
                     : '';
                 return `<span>
                     <button type="button" class="btn${isActive ? ' btn-primary' : ''}" onclick="RepertoireSync.openSong('${jsArg(id)}','${jsArg(v.file)}')">
-                        ${v.name ? escHtml(v.name) : site(v.file) + ' v' + (i+1)}${escHtml(ratingStr)}
+                        ${v.name ? escHtml(v.name) : site(v.file) + ' v' + (v.file.match(/_v(\d+)/)?.[1] || i + 1)}${escHtml(ratingStr)}
                     </button>${linkHtml}</span>`;
             }).join('');
     }
@@ -1184,6 +1192,7 @@ const LacuerdaImport = (() => {
         const artist = (document.getElementById('lacuerda-input-artist') || {}).value || '';
         const displayName = (document.getElementById('lacuerda-input-displayname') || {}).value || '';
         const artistId = (document.getElementById('lacuerda-input-artistid') || {}).value || '';
+        const song = ((document.getElementById('lacuerda-input-song') || {}).value || '').trim();
 
         if (!artist.trim()) { alert('Enter the artist slug'); return; }
 
@@ -1202,20 +1211,21 @@ const LacuerdaImport = (() => {
         } catch (_) {}
 
         if (localOk) {
-            await runLocal(artist.trim(), displayName.trim(), artistId.trim());
+            await runLocal(artist.trim(), displayName.trim(), artistId.trim(), song);
         } else {
-            await runRemote(artist.trim(), displayName.trim(), artistId.trim());
+            await runRemote(artist.trim(), displayName.trim(), artistId.trim(), song);
         }
 
         if (btn) btn.disabled = false;
     }
 
-    async function runLocal(artist, displayName, artistId) {
+    async function runLocal(artist, displayName, artistId, song) {
         setStatus('Using local server…', '');
         try {
             const body = { artist };
             if (displayName) body.displayName = displayName;
             if (artistId) body.artistId = artistId;
+            if (song) body.song = song;
             const r = await fetch(LOCAL_URL + '/import', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -1246,7 +1256,7 @@ const LacuerdaImport = (() => {
         }
     }
 
-    async function runRemote(artist, displayName, artistId) {
+    async function runRemote(artist, displayName, artistId, song) {
         const pat = ghPat();
         if (!pat) {
             setStatus('⚠ GitHub token missing. Save it in Settings.', 'li-err');
@@ -1256,6 +1266,7 @@ const LacuerdaImport = (() => {
         const inputs = { artist };
         if (displayName) inputs.display_name = displayName;
         if (artistId) inputs.artist_id = artistId;
+        if (song) inputs.song = song;
         try {
             const r = await fetch(
                 `https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`,
@@ -1266,7 +1277,7 @@ const LacuerdaImport = (() => {
                 }
             );
             if (r.status === 204) {
-                setStatus('✅ Started on GitHub — wait ~2 min and reload Library', 'li-ok');
+                setStatus(`✅ Started on GitHub — ${song ? 'about 2 min' : 'one song takes 15–30 s, a whole artist can take over an hour'}; then reload Library`, 'li-ok');
                 log('Import running in GitHub Actions.');
                 log('When it finishes, reload Library to see the songs.');
             } else {
