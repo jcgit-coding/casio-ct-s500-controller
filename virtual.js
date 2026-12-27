@@ -496,7 +496,7 @@ const Virtual = (() => {
         const s = window.pcSynth; if (!s || !st.power) return [];
         syncPrograms();
         if (isGrand(p)) {
-            const n = Math.max(0, Math.min(127, key + globalTranspose + globalOctave * 12));
+            const n = Math.max(0, Math.min(127, key + globalTranspose + octaveOf(p) * 12));
             grandSustained.delete(n);
             s.grand?.noteOn(n, shapeVel(vel, 'piano'));
             return [[-1, n]];
@@ -504,7 +504,7 @@ const Virtual = (() => {
         if (fileOf(p) && loaded.get(fileOf(p)) !== 'ready') return []; // still loading
         const ownRole = fileOf(p) ? roleOf(currentTone[p]?.id) : undefined;
         return voices(p).map(([prog, , up], i) => {
-            const t = [channels(p)[i], Math.max(0, Math.min(127, key + globalTranspose + (globalOctave + up) * 12))];
+            const t = [channels(p)[i], Math.max(0, Math.min(127, key + globalTranspose + (octaveOf(p) + up) * 12))];
             s.noteOn(...t, shapeVel(vel, velFamily(prog, ownRole)));
             return t;
         });

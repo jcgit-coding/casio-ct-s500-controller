@@ -29,8 +29,12 @@ const PITCH_MAX_SEMITONES = 24;
 
 // The key where Split must be so that it always sounds at F#3, the Casio's own default: one octave up for each octave
 // down. The Casio takes C2 to C7. The app cannot move it on the Casio (no MIDI message known): it shows the key.
+// Trial (v421): L, the Split layer, does not take Octave, so Split stays at F#3. true = L takes it and Split moves.
+const SPLIT_TAKES_OCTAVE = false;
+let samePitch = false; // the layer test compares the three layers at the same pitch
+const octaveOf = part => part === 'L' && !SPLIT_TAKES_OCTAVE && !samePitch ? 0 : globalOctave;
 const SPLIT_DEFAULT_KEY = 54;
-const splitKeyFor = octave => Math.max(36, Math.min(96, SPLIT_DEFAULT_KEY - 12 * octave));
+const splitKeyFor = octave => SPLIT_TAKES_OCTAVE ? Math.max(36, Math.min(96, SPLIT_DEFAULT_KEY - 12 * octave)) : SPLIT_DEFAULT_KEY;
 
 const PITCH_PARTS       = ['U1', 'U2', 'L'];
 const PITCH_DEBOUNCE_MS = 40;   // coalesce button mashing
@@ -57,8 +61,8 @@ const Pitch = (() => {
         return Math.max(min, Math.min(max, n));
     }
 
-    function rpnValue() {
-        return Math.max(64 - PITCH_MAX_SEMITONES, Math.min(64 + PITCH_MAX_SEMITONES, 64 + globalOctave * 12 + globalTranspose));
+    function rpnValue(part) {
+        return Math.max(64 - PITCH_MAX_SEMITONES, Math.min(64 + PITCH_MAX_SEMITONES, 64 + octaveOf(part) * 12 + globalTranspose));
     }
 
     // Keep octave*12 + transpose inside +/-24 by trimming the value that was just changed.
@@ -106,20 +110,20 @@ const Pitch = (() => {
         const when = last ? Math.round((Date.now() - last.at) / 100) / 10 + 's' : '—';
         el.textContent =
             `OCTAVE ${globalOctave} · TRANSPOSE ${globalTranspose >= 0 ? '+' + globalTranspose : globalTranspose}` +
-            ` → RPN ${rpnValue()} (${out})` +
+            ` → RPN ${rpnValue('U1')}, L ${rpnValue('L')} (${out})` +
             (last ? ` · ${last.reason}, ${when} ago` : '');
     }
 
     function flush(reason) {
         const myGen = gen;
-        const value = rpnValue();
+        const value = rpnValue('U1');
         last = { value, reason, at: Date.now() };
         updateUI();
         PITCH_PARTS.forEach((part, i) => {
-            if (i === 0) { sendTo(part, value); return; }
+            if (i === 0) { sendTo(part, rpnValue(part)); return; }
             setTimeout(() => {
                 if (myGen !== gen) return; // superseded by a newer value
-                sendTo(part, value);
+                sendTo(part, rpnValue(part));
             }, i * PITCH_CHANNEL_GAP);
         });
     }
@@ -183,7 +187,8 @@ const Pitch = (() => {
 
     // ── Public API ────────────────────────────────────────────────────
     const api = {
-        get: () => ({ octave: globalOctave, transpose: globalTranspose, value: rpnValue() }),
+        get: () => ({ octave: globalOctave, transpose: globalTranspose, value: rpnValue('U1') }),
+        samePitch(on) { samePitch = on; api.sendNow('layer-test'); },
 
         setOctave(value, reason = 'octave') {
             globalOctave = clampInt(value, -2, 2);
@@ -234,7 +239,7 @@ const Pitch = (() => {
         partPlayed(part) {
             const now = Date.now(), quiet = now - (heard[part] || 0) > PITCH_QUIET_MS;
             heard[part] = now;
-            if (quiet) sendTo(part, rpnValue());
+            if (quiet) sendTo(part, rpnValue(part));
         },
 
         // Audible check: Middle C on U1, U2, L one after another (600 ms each), then the three together.
@@ -255,7 +260,7 @@ const Pitch = (() => {
                 midiOutput.send([0x80 | ch, 60, 0]);
                 await sleep(250);
             }
-            say('U1 + U2 + L together: they must sound as ONE pitch');
+            say('U1 + U2 + L together' + (octaveOf('L') === globalOctave ? ': they must sound as ONE pitch' : ': L does not take Octave, so it sounds in its own'));
             PITCH_PARTS.forEach(p => midiOutput.send([0x90 | CHANNEL[p], 60, 90]));
             await sleep(1500);
             PITCH_PARTS.forEach(p => midiOutput.send([0x80 | CHANNEL[p], 60, 0]));
@@ -268,7 +273,7 @@ const Pitch = (() => {
         status: () => ({
             octave: globalOctave,
             transpose: globalTranspose,
-            value: rpnValue(),
+            value: rpnValue('U1'),
             last,
             pending: timer !== null,
             hasOutput: hasOutput()
@@ -305,7 +310,7 @@ const Pitch = (() => {
                 api.sendNow('selftest');
                 await sleep(PITCH_CHANNEL_GAP * 3 + 20);
                 const chans = readChannels();
-                const ok = [0, 1, 2].every(ch => chans[ch] === expected);
+                const ok = PITCH_PARTS.every(p => chans[CHANNEL[p]] === expected + (octaveOf(p) - globalOctave) * 12);
                 results.push({ name, ok, detail: `expected ${expected} · sent ${JSON.stringify(chans)}` });
             };
 
@@ -325,7 +330,7 @@ const Pitch = (() => {
             api.setOctave(0, 'selftest');
             await sleep(PITCH_DEBOUNCE_MS + PITCH_CHANNEL_GAP * 3 + 40);
             const chans = readChannels();
-            const debounceOk = [0, 1, 2].every(ch => chans[ch] === 66);
+            const debounceOk = [0, 1, 2].every(ch => chans[ch] === 66); // octave 0: the same for all
             results.push({ name: 'debounce (last one only)', ok: debounceOk, detail: `expected 66 · sent ${JSON.stringify(chans)}` });
 
             // Restore the real state and output.

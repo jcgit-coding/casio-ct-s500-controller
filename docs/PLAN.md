@@ -905,4 +905,9 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
     - Teclado de Virtual: el corte se mueve solo con Octave (antes estaba fijo en C4); *Split −/+* lo corre desde ahí, por semitonos, y ese ajuste se conserva al cambiar Octave.
     - Probado en el navegador: octave −2 a +2, ajuste manual y textos en 1280×800, 1024×768 y 375×812. **Falta JC:** poner F#4 en el Casio y decir si L queda bien.
     - **Decisión de JC (26 dic):** el octave es siempre el mismo para todas las capas; nada de octave propio para L. Lo que cambia con el octave es la tecla de Split: −1 octave = Split una octava más arriba.
+  - **26 dic, JC:** "Probemos quitándole octave a split". Entendido así: L no sigue el octave (suena en 0) y U1/U2 sí. **HECHO en v421, a prueba.** Reemplaza por ahora la decisión anterior (un octave para todas las capas).
+    - L suena siempre en octave 0; el transpose sigue en las tres capas. Igual en tonos del Casio (RPN del canal 3) y en Virtual. Split vuelve a F#3, fijo; si en el Casio quedó en F#4, hay que devolverlo a mano.
+    - **Para volver atrás:** `SPLIT_TAKES_OCTAVE = true` en `pitch.js` (L sigue el octave y Split se mueve con él, como en v420).
+    - *Layer test* pone las tres capas a la misma altura mientras mide.
+    - Probado con Casio simulado: octave −2 a +2, transpose +3, L al volver a sonar, selftest de pitch y notas de Virtual; sin CC72. **Falta JC:** oírlo en el Casio y decir si se queda.
 - [ ] 6. Arranger, Harmony y Trainer: revisar si basta con la base común.
