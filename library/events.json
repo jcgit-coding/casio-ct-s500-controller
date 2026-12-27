@@ -276,6 +276,11 @@
         "id": "varios_rompe_los_cielos",
         "versionFile": "chords_v1_lacuerda.txt",
         "transpose": -2
+      },
+      {
+        "id": "miel_san_marcos_grande_y_fuerte",
+        "versionFile": "chords_solo_acordes.txt",
+        "transpose": 0
       }
     ]
   }

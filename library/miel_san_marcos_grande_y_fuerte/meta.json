@@ -6,6 +6,11 @@
   "original_key": "C",
   "versions": [
     {
+      "file": "chords_solo_acordes.txt",
+      "source": "https://acordes.lacuerda.net/miel_san_marcos/grande_y_fuerte-7.shtml#acordes",
+      "label": "Solo acordes (letra en La Cuerda)"
+    },
+    {
       "file": "chords_v1_lacuerda.txt",
       "source": "https://acordes.lacuerda.net/miel_san_marcos/grande_y_fuerte.shtml",
       "lcd": 0
