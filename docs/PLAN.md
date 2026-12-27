@@ -953,7 +953,7 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
   - JC en vivo ("Házlo tú"): el evento abre `chords_solo_acordes.txt` (acordes por sección, sin letra, en E, con enlace a La Cuerda). **Al importar la v3:** poner el evento en `chords_v3_lacuerda.txt` y preguntar a JC si la de solo acordes se queda.
   - v429: enlace que abre el importador con los datos puestos (`?view=library&import=christine_dclario&importSong=rey`); JC solo toca Import.
   - JC: "Usa la mejor versión de grande y fuerte de miel San Marcos". Agregada al evento (5.ª) con `chords_solo_acordes.txt` (acordes de la versión 7 del sitio, Am/C, sin letra). La biblioteca solo tenía la tablatura (v1). **Al importar** (`miel_san_marcos` / `grande_y_fuerte`): poner el evento en `chords_v7_lacuerda.txt`.
-- [ ] 4as. **27 dic, JC: "cuando todo varios capas de tones a la vez, siguen sonando raro, como si tuvieran un conflicto"** (sigue 4j y 4l). Revisado; sin cambios de sonido hasta su OK.
+- [ ] 4as. (hecho en v430, falta oírlo) **27 dic, JC: "cuando todo varios capas de tones a la vez, siguen sonando raro, como si tuvieran un conflicto"** (sigue 4j y 4l). Revisado; sin cambios de sonido hasta su OK.
   - **Causa 1 (medida el 23 dic, 4j):** los tres tonos de arranque (v241, pedidos por JC) llevan piano: STAGE PIANO, ADV PIANO PAD y STRINGS PIANO. Los dos primeros juntos pierden unos 7 dB en el Do grave frente al piano solo. La app los trata a los tres como voz principal: volumen 100 los tres.
   - **Causa 2 (calculada, no oída):** con las tres capas, el reverb sube unos 12 dB (Hall) y 14 dB (Studio) sobre el piano solo; con WARM PAD y STEREO STRINGS, 10 y 11 dB. Las capas de apoyo llevan reverb 40-59 y ataque 70-74 (entran tarde).
   - **Propuesta:** (1) arranque con STAGE PIANO, WARM PAD (490) y STEREO STRINGS (271), que ya son el sonido listo *Piano + pad*; (2) cuando una capa acompaña a otra: menos reverb, sin ataque añadido y sin brillo extra; un piano con pad debajo de otro piano baja de volumen. Lo puesto a mano se respeta.
@@ -965,4 +965,11 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
     - **Bien (simulado):** al tocar no se duplican notas ni sale nada por el pedal; en 4 combinaciones cada capa recibe exactamente el EQ de la pantalla, en su canal.
     - **Dudas que solo el Casio aclara:** (a) tras 4 s sin tocar una capa, la app le reenvía el octave justo cuando empieza el acorde (3 capas = 15 mensajes); (b) el octave se manda 5 veces tras cambiar un tono porque el Casio lo borra al cargar, pero el EQ solo una vez, a los 150 ms: si el Casio también lo borra tarde, U2 y L se quedan sin él.
     - **Orden propuesto:** tonos de arranque; híbridos (volumen de apoyo y sin ataque añadido); reverb y brillo de las capas de apoyo; después las dudas (a) y (b).
+  - **27 dic, JC: "Todo". HECHO en v430; falta que JC lo oiga en el Casio.** Código en `eq.js` (`layerProfile`, `layerPenalty`, `refreshLayerEQ`).
+    - **Arranque:** STAGE PIANO, WARM PAD (490) y STEREO STRINGS (271). Reemplaza los de v241 (1, 8 y 24).
+    - **13 tonos mixtos** al lado de un piano, piano eléctrico, guitarra u órgano: volumen 78. Solos, o con bajo o pad, siguen como voz principal en 100.
+    - **Capa que acompaña** (también pads, cuerdas, coros, brass de sección): ataque y cutoff sin subir de 64 y reverb no mayor que el del tono al que acompaña. Se recalcula al cambiar el tono de otra capa. No aplica con solo un bajo, ni a tonos Virtual, ni en Bypass.
+    - **Se respeta** lo movido a mano y los presets guardados (suenan como se guardaron en su Room).
+    - **Probado (Casio simulado):** `tools/layer-eq-selftest.js` 18/18 dos veces, `mix-volume-selftest` 9/9, 12.208 combinaciones sin valores fuera de rango. Las dudas (a) y (b) siguen abiertas.
+    - **Si el pad queda seco o flojo:** subir el tope de reverb en `layerProfile` o bajar `MIX_PENALTY.pad`. Versión anterior: commit f6e8b213 (v429).
 - [ ] 6. Arranger, Harmony y Trainer: revisar si basta con la base común.

@@ -130,7 +130,7 @@ function saveToneEQForPart(part) {
     // profile froze ~11 CCs per tone+environment and later profile improvements never reached it.
     // BYPASS EQ is a diagnostic mode and never persists.
     if (typeof eqBypass !== 'undefined' && eqBypass) return;
-    const base = getToneEnvPreset(tone, activeCategories[part], currentEnv);
+    const base = layerProfile(part);
     const diff = {};
     for (const [cc, val] of Object.entries(profile)) {
         let ref = base[cc];
@@ -722,8 +722,8 @@ function initToneSearch() {
             Mixer.refresh();
         });
 
-        // Default: select default tone for each part (U1: 1, U2: 8, L: 24)
-        const startupDefaultTones = { U1: 1, U2: 8, L: 24 };
+        // Default: select default tone for each part (U1: 1, U2: 490, L: 271)
+        const startupDefaultTones = { U1: 1, U2: 490, L: 271 };
         selectToneInList(part, d => d.id === startupDefaultTones[part], true);
     });
 }

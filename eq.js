@@ -1052,16 +1052,72 @@ function partMixPenalty(part) {
     }
     return MIX_PENALTY[cls] || 0;
 }
+// ----------------------------------------------------------------------
+//  LAYERS TOGETHER (v430, docs/PLAN.md 4as). A mixed tone (a piano, guitar... with a pad inside) beside another
+//  keyboard is one more piano: on the Casio STAGE PIANO + ADV PIANO PAD lost 7 dB on the low C. There it goes down to
+//  the volume of a pad. And a layer that accompanies takes no late attack, no extra brightness and no more reverb
+//  than the tone it accompanies. What was moved by hand, or came with a preset, is never touched.
+// ----------------------------------------------------------------------
+const MIXED_TONE = /(PIANO|GUITAR|VIBRAPHONE|MARIMBA|SITAR) PAD|^(STRINGS|MODULATED|VOICE|NEW AGE) PIANO$/;
+const KEYBOARD_CLASSES = new Set(['natural', 'ep', 'plucked', 'organ']);
+function layerInfo(part) {
+    const tone = currentTone[part], virtual = Virtual.isVirtual(tone?.id);
+    const name = (tone && (tone.name || tone.text) || '').toUpperCase().trim();
+    const c = ((tone && tone.category) || activeCategories[part] || 'PIANO').toUpperCase().trim();
+    const role = virtual ? (Virtual.roleOf ? Virtual.roleOf(tone.id) : 'generic') : TONE_ROLE[name] || CAT_ROLE[c] || 'generic';
+    const cls = ROLE_CLASS[role], main = !!tone && partMixPenalty(part) === 0, mixed = main && !virtual && MIXED_TONE.test(name);
+    return { part, virtual, main, mixed, bass: cls === 'bass', keyboard: main && !mixed && KEYBOARD_CLASSES.has(cls) && role !== 'ethnic_perc' };
+}
+// The layers this one accompanies: a mixed tone, another keyboard; strings, pads..., any main voice but a bass.
+function layerLeads(part) {
+    const me = layerInfo(part), others = ['U1', 'U2', 'L'].filter(p => p !== part).map(layerInfo);
+    if (me.mixed) return others.filter(o => o.keyboard);
+    return me.main ? [] : others.filter(o => o.main && !o.bass);
+}
+const LAYER_CCS = [74, 73, 91];
+// The profile of the tone on this layer, next to the other two. Virtual tones have their own mix.
+function layerProfile(part, cat = activeCategories[part]) {
+    const own = getToneEnvPreset(currentTone[part], cat, currentEnv);
+    if (eqBypass || Virtual.isVirtual(currentTone[part]?.id)) return own;
+    const leads = layerLeads(part);
+    if (!leads.length) return own;
+    const room = Math.max(...leads.map(o => getToneEnvPreset(currentTone[o.part], activeCategories[o.part], currentEnv)[91]));
+    return { ...own, 74: Math.min(own[74], 64), 73: Math.min(own[73], 64), 91: Math.min(own[91], room) };
+}
+// What the last profile put on those controls: a value that is still the same was not moved on the Casio.
+const _layerAuto = { U1: {}, U2: {}, L: {} };
+function noteLayerAuto(part, profile) { LAYER_CCS.forEach(cc => { _layerAuto[part][cc] = profile[cc]; }); }
+// Another layer changed its tone: this one may accompany it now, or have stopped doing it.
+function refreshLayerEQ(part) {
+    const tone = currentTone[part];
+    if (eqBypass || !tone || Virtual.isVirtual(tone.id)) return;
+    const profile = layerProfile(part), kept = presetEQ[part]?.id === tone.id && presetEQ[part];
+    const hand = { ...toneEQ[tone.id]?.[currentEnv], ...(kept && (kept.env === currentEnv ? kept.all : kept.hand)) };
+    let moved = false;
+    LAYER_CCS.forEach(cc => {
+        if (hand[cc] !== undefined || eqState[part][cc] !== _layerAuto[part][cc] || profile[cc] === eqState[part][cc]) return;
+        eqState[part][cc] = _layerAuto[part][cc] = profile[cc];
+        sendCC(part, cc, profile[cc]);
+        _sentProfile[part][cc] = profile[cc];
+        moved = true;
+    });
+    if (moved && activePart === part) switchEQ(part);
+}
+function layerPenalty(part) {
+    return layerInfo(part).mixed && layerLeads(part).length ? MIX_PENALTY.pad : partMixPenalty(part);
+}
 function mixVolume(part) {
     if (eqBypass) return 100;
-    const pen = ['U1', 'U2', 'L'].map(partMixPenalty);
+    const pen = ['U1', 'U2', 'L'].map(layerPenalty);
     const min = Math.min(...pen);
-    return clampCC(100 - (partMixPenalty(part) - min), 0, 100);
+    return clampCC(100 - (layerPenalty(part) - min), 0, 100);
 }
 // A tone change on one part moves the others' relative level: refresh their CC7 (only if it changed).
 function applyMixHierarchy(except) {
     ['U1', 'U2', 'L'].forEach(p => {
-        if (p === except || volManual[p]) return;
+        if (p === except) return;
+        refreshLayerEQ(p);
+        if (volManual[p]) return;
         const v = mixVolume(p);
         showVolume(p, v); // always repaint: the number on screen must be the real one
         if (eqState[p][7] === v) return;
@@ -1085,11 +1141,12 @@ function keepPresetEQ(part) {
     const tone = currentTone[part];
     presetEQ[part] = null;
     if (!tone || eqBypass) return;
-    const base = getToneEnvPreset(tone, activeCategories[part], currentEnv), all = {}, hand = {};
+    // A preset saved before v430 has the plain profile of its tone: that was not moved by hand either.
+    const base = layerProfile(part), plain = getToneEnvPreset(tone, activeCategories[part], currentEnv), all = {}, hand = {};
     EQ_CONTROLS.forEach(({ cc, def }) => {
         if (cc === 7 || PERFORMANCE_CCS.has(cc)) return;
         all[cc] = eqState[part][cc] ?? def;
-        if (!ROOM_CCS.has(cc) && Number(all[cc]) !== Number(base[cc] ?? def)) hand[cc] = all[cc];
+        if (!ROOM_CCS.has(cc) && Number(all[cc]) !== Number(base[cc] ?? def) && Number(all[cc]) !== Number(plain[cc] ?? def)) hand[cc] = all[cc];
     });
     presetEQ[part] = { id: tone.id, env: currentEnv, all, hand };
 }
@@ -1113,7 +1170,8 @@ function applySmartProfile(part, category, onlyChanged) {
     // Fallback to rich Tone + Environment Preset Engine
     // A user override is a sparse diff on top of the base profile (legacy overrides are full
     // profiles and simply replace every CC, as before).
-    const baseProfile = getToneEnvPreset(tone, cat, currentEnv);
+    const baseProfile = layerProfile(part, cat);
+    noteLayerAuto(part, baseProfile);
     if (presetEQ[part] && presetEQ[part].id !== toneId) presetEQ[part] = null;
     const kept = !eqBypass && presetEQ[part];
     const profile = { ...baseProfile, ...userOverride, ...(kept && (kept.env === currentEnv ? kept.all : kept.hand)) };
@@ -1270,7 +1328,7 @@ function wireFader(fader, ctrl) {
 function toneDefault(part, ctrl) {
     if (ctrl.cc === 7) return mixVolume(part);
     if (PERFORMANCE_CCS.has(ctrl.cc)) return ctrl.def;
-    return Number(getToneEnvPreset(currentTone[part], activeCategories[part], currentEnv)[ctrl.cc] ?? ctrl.def);
+    return Number(layerProfile(part)[ctrl.cc] ?? ctrl.def);
 }
 
 function resetControl(cc) {

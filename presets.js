@@ -439,12 +439,13 @@ function loadAppState() {
         
         // Startup ALWAYS enforces default instruments and search filters (Option A):
         // U1: Preset "Piano" -> Tone 1 "1. Stage Piano"
-        // U2: Preset "Pad" -> Tone 8 "8. ADV Piano PAD"
-        // L:  Preset "Strings" -> Tone 24 "24. Strings Piano"
+        // U2: Preset "Pad" -> Tone 490 "Warm Pad"
+        // L:  Preset "Strings" -> Tone 271 "Stereo Strings"
+        // One piano only (v430): ADV PIANO PAD and STRINGS PIANO bring their own, and two pianos cancel each other.
         const startupDefaults = {
             U1: { filter: 'Piano', id: 1 },
-            U2: { filter: 'Pad', id: 8 },
-            L:  { filter: 'String', id: 24 }
+            U2: { filter: 'Pad', id: 490 },
+            L:  { filter: 'String', id: 271 }
         };
         ['U1', 'U2', 'L'].forEach(part => {
             const def = startupDefaults[part];
