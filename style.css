@@ -664,6 +664,7 @@ header h1 {
 .vk-own { list-style: none; padding: 0; display: grid; gap: 8px; max-width: 560px; }
 .vk-own li { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; overflow-wrap: anywhere; }
 .vk-own button { flex: none; }
+#sf2-cloud-box > :not(summary) { margin-top: 12px; }
 .vk-file input { display: block; margin-top: 6px; max-width: 100%; min-height: 32px; }
 .vk-link { display: inline-flex; align-items: center; font: inherit; font-weight: 600; color: var(--text); background: var(--input-bg); border: 1px solid var(--mx-line); border-radius: 8px; min-height: 44px; padding: 0 12px; text-decoration: none; }
 .vk-link:hover { border-color: var(--text-muted); }

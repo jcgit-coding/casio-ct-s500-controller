@@ -871,4 +871,22 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
   - **Real Rotor Organ (Indiginus):** sí es un Hammond B3 real de 1957 con Leslie lento (688600000), gratis y con versión .sf2. Pero su licencia prohíbe distribuirlo "in any way" (https://badger-terrier-fpjb.squarespace.com/support). **No subirlo nunca a este repositorio, que es público.** JC sí puede descargarlo y agregarlo como archivo propio en Virtual: queda solo en su tableta. Sin probar: no se descargó.
   - **FreePats, Electric Organ:** tres sonidos (Drawbar, Percussive y Rock organ), CC0, 6–12 MB. Son grabaciones del sintetizador setBfree, no de un Hammond real. Se pueden publicar si JC acepta un sonido sintetizado: https://freepats.zenvoid.org/Organ/electric-organ.html
   - **Falta JC:** elegir entre cargar Real Rotor Organ él mismo, agregar el de FreePats a la app, o las dos.
+- [ ] 4ak. **26 dic, JC:** "descarga todos los virtuales posibles de freepats". **HECHO en v418, salvo el botón único (falta una clave de Google, ver abajo).**
+  - **Carpeta pública "Virtual Sounds":** 61 sonidos nuevos, 4,6 GB, con sus licencias en "Licences". Son los 67 .sf2 de FreePats menos 7 versiones reducidas, y el acordeón, convertido de .sfz. Copia de trabajo: `D:\CasioController (Local)\freepats`.
+  - **App (Virtual › Virtual sound):** "Not on this device yet" lista los sonidos de la carpeta que faltan en ese dispositivo. La lista es `sounds/drive.json`; tras agregar archivos a la carpeta: `node tools/drive-sounds.mjs` y commit. Niveles medidos en `tools/drive-levels.json`.
+  - **Límite de Google:** una página web no puede leer Drive sin clave (403 comprobado). Sin clave, cada "Download" baja el archivo con el navegador y se agrega con "Add your own sounds". Con clave, un botón baja y agrega todos los faltantes de hasta 200 MB (1,2 GB) y los más grandes, uno por uno.
+  - **Falta JC:** crear la clave (Google Cloud: proyecto, activar Google Drive API, clave de API limitada a `https://jcgit-coding.github.io/*` y a Drive API) y pegarla en `DRIVE_KEY` de `virtual.js`. Es pública por diseño; por eso va limitada.
+  - **Probado (PC, con la carpeta simulada):** bajar uno, bajar todos, detener y reanudar; los 55 tocan, casi todos al volumen del piano. **Sin probar:** contra Google con clave real, y en la tableta.
+  - **Corregido:** el navegador no guardaba archivos de más de 133 MB (Nord Grand Elegance fallaba).
+  - **Orden de JC (26 dic):** "debes guardarlos en el virtual sounds, la carpeta de drive que es pública, al app que descargue los sonidos virtuales faltantes (puede que haya descargado algunos en el dispostivio que esté usando)".
+- [ ] 4al. **26 dic, JC:** "tambien consulta por otros free sonidos virtuales profesionales". **CONSULTADO** (licencias leídas en su origen salvo donde se dice). JC elige qué se agrega.
+  - **Se pueden incluir en la app, como STUDIO STRINGS** (CC0, o CC BY con crédito):
+    - Pianos: Yamaha C3 Headroom (CC BY 4.0, 134 MB), Steinway B de VCSL (CC0, 1,3 GB de originales), Osiris (CC0, 437 MB), Salamander, Yamaha C5 (CC BY 3.0).
+    - Piano eléctrico: Wurlitzer EP200, Pianet T y Yamaha CP80 (Greg Sullivan, CC BY 3.0, 18 MB los tres).
+    - Solistas: violonchelo Karoryfer/Bigcat (CC0, 126 MB), saxos MTG (CC BY 4.0, 100 MB); vientos y metales de VSCO 2 CE (CC0).
+    - Otros: guitarra eléctrica Emilyguitar (CC0, 99 MB); arpa, vibráfono, campanas tubulares y armónica de VCSL (CC0).
+  - **Solo para la tableta de JC** (gratis, no se pueden repartir): Headphonaut (.sf2 pequeños: pads, coros sintéticos, órgano Gospel Rotary Drawbars) y Real Rotor Organ (4aj).
+  - **Con .sf2 completo:** GeneralUser GS (32 MB, General MIDI; su autor no asegura el origen de todas las muestras). MuseScore General (206 MB, MIT según una guía, sin confirmar en su origen).
+  - **No sirven:** Pianobook (prohíbe convertir a otro formato), Decent Samples (no trae .sf2 y prohíbe repartir), G-Town Church (Sampling Plus 1.0), "Nord Pad Worship 4" y similares de Polyphone (dicen "public domain" sin origen; parecen copias de un Nord).
+  - **No encontrado:** coro real ni pads de alabanza grabados, profesionales y libres.
 - [ ] 6. Arranger, Harmony y Trainer: revisar si basta con la base común.

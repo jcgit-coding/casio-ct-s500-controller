@@ -208,19 +208,22 @@ const Virtual = (() => {
         return names;
     }
     const say = t => { $('sf2-own-status').textContent = t; };
+    const nameOf = file => file.replace(/\.sf[23]$/i, '').replace(/[_\s]+/g, ' ').trim();
+    const idOf = name => 10000 + [...name.toLowerCase()].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9999991, 7) * 128;
     async function addFiles(files) {
         const problems = [];
         for (const file of files) {
-            const name = file.name.replace(/\.sf[23]$/i, '').replace(/[_\s]+/g, ' ').trim();
+            const name = nameOf(file.name);
             say('Adding ' + name + '…');
             try {
-                const buf = await file.arrayBuffer(), id = 10000 + [...name.toLowerCase()].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9999991, 7) * 128;
-                let bank = own.find(f => f.id === id)?.bank || 40;
+                const buf = await file.arrayBuffer(), id = idOf(name), old = own.find(f => f.id === id), level = old?.level || file.level;
+                let bank = old?.bank || 40;
                 while (own.some(f => f.id !== id && f.bank === bank)) bank++;
                 const sounds = readFile(buf, bank);
                 if (!sounds.length) { problems.push(name + ' is damaged or is not an .sf2 file.'); continue; }
-                await store('readwrite', s => s.put({ name, buffer: buf }, 'own:' + id));
-                own = [...own.filter(f => f.id !== id), { id, name, size: buf.byteLength, bank, sounds }];
+                // As a Blob: the browser refuses any other value over 133 MB.
+                await store('readwrite', s => s.put({ name, buffer: new Blob([buf]) }, 'own:' + id));
+                own = [...own.filter(f => f.id !== id), { id, name, size: buf.byteLength, bank, sounds, ...(level && { level }) }];
                 localStorage.setItem('casioOwnSounds', JSON.stringify(own));
                 if (loaded.get(id) === 'ready') window.pcSynth.removeBank('own' + id);
                 loaded.delete(id);
@@ -229,6 +232,7 @@ const Virtual = (() => {
         navigator.storage?.persist?.(); // ask the browser not to clear them
         listOwn(); Mixer.reload(); paintOwn(); engineReady();
         say(problems.join(' '));
+        return !problems.length;
     }
     async function removeFile(id) {
         const f = own.find(x => x.id === id), used = f && PARTS.filter(p => fileOf(p) === id);
@@ -240,7 +244,7 @@ const Virtual = (() => {
         localStorage.setItem('casioOwnSounds', JSON.stringify(own));
         if (loaded.get(id) === 'ready') window.pcSynth.removeBank('own' + id);
         loaded.delete(id); f.sounds.forEach((n, i) => voicesOf.delete(id + i));
-        listOwn(); Mixer.reload(); paintOwn(); say('');
+        listOwn(); Mixer.reload(); paintOwn(); paintCloud(); say('');
     }
     function paintOwn() {
         $('sf2-own').replaceChildren(...own.map(f => {
@@ -249,6 +253,73 @@ const Virtual = (() => {
             b.type = 'button'; b.textContent = 'Remove'; b.setAttribute('aria-label', 'Remove ' + f.name); b.addEventListener('click', () => removeFile(f.id));
             li.append(t, b); return li;
         }));
+    }
+    // The .sf2 files of the public Drive folder "Virtual Sounds" that this device does not have yet.
+    // sounds/drive.json is its list: run tools/drive-sounds.mjs after adding files to the folder.
+    // Google only lets a page read them through its API, with a key (free; limited to this site and to Drive, so it can be public).
+    // Without a key the browser downloads each file and the player adds it with "Add your own sounds".
+    const DRIVE_KEY = '';
+    let cloud = [], getting = null; // getting: the AbortController of the download in progress
+    const mb = n => n < 1e9 ? Math.max(1, Math.round(n / 1e6)) + ' MB' : (n / 1e9).toFixed(1) + ' GB';
+    const missing = () => cloud.filter(c => !own.some(f => f.id === idOf(nameOf(c.name))));
+    const HUGE = 200e6; // a tablet may not open them: only one by one
+    const total = list => list.reduce((a, c) => a + c.size, 0);
+    async function loadCloud() {
+        try { const res = await fetch('sounds/drive.json', { cache: 'no-cache' }); if (res.ok) cloud = await res.json(); } catch (e) {} // no signal: no list
+        paintCloud();
+    }
+    function paintCloud() {
+        const list = missing(), all = list.filter(c => c.size <= HUGE), b = $('sf2-get');
+        $('sf2-cloud-box').hidden = !list.length && !getting;
+        $('sf2-cloud-count').textContent = `${list.length} · ${mb(total(list))}`;
+        b.textContent = getting ? 'Stop downloading' : `Download missing sounds (${all.length} · ${mb(total(all))})`;
+        b.hidden = !DRIVE_KEY || !all.length && !getting;
+        $('sf2-cloud-help').hidden = !!DRIVE_KEY;
+        $('sf2-cloud').replaceChildren(...list.map(c => {
+            const li = document.createElement('li'), t = document.createElement('span'), d = document.createElement(DRIVE_KEY ? 'button' : 'a');
+            t.textContent = `${nameOf(c.name)} · ${mb(c.size)}` + (c.size > HUGE ? ' · for a computer' : '');
+            d.textContent = 'Download'; d.setAttribute('aria-label', 'Download ' + nameOf(c.name));
+            if (DRIVE_KEY) { d.type = 'button'; d.disabled = !!getting; d.addEventListener('click', () => download([c])); }
+            else { d.className = 'vk-link'; d.target = '_blank'; d.rel = 'noopener noreferrer'; d.href = 'https://drive.usercontent.google.com/download?export=download&confirm=t&id=' + c.id; }
+            li.append(t, d); return li;
+        }));
+    }
+    async function fetchCloud(c, signal, step) {
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${c.id}?alt=media&key=${DRIVE_KEY}`, { signal });
+        if (!res.ok) throw new Error('Drive ' + res.status);
+        const out = new Uint8Array(c.size), reader = res.body.getReader(); let at = 0, shown = 0;
+        for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (at + value.length > c.size) throw new Error('size');
+            out.set(value, at); at += value.length;
+            if (at - shown > 1e6) { shown = at; step(at); }
+        }
+        if (at !== c.size) throw new Error('size');
+        return out.buffer;
+    }
+    async function download(list) {
+        if (getting || !list.length) return;
+        const room = await navigator.storage?.estimate?.().catch(() => null), need = total(list);
+        if (room?.quota && room.quota - room.usage < need) return say(`Not enough space on this device: ${mb(need)} needed, ${mb(room.quota - room.usage)} free. Download them one by one.`);
+        if (need > 50e6 && !confirm(`Download ${list.length === 1 ? nameOf(list[0].name) : list.length + ' sounds'} (${mb(need)})? Better with Wi-Fi.`)) return;
+        const job = getting = new AbortController(), failed = []; let ok = 0;
+        paintCloud();
+        for (const [i, c] of list.entries()) {
+            const name = nameOf(c.name), tell = at => say(`Downloading ${list.length > 1 ? `${i + 1} of ${list.length}: ` : ''}${name} · ${Math.floor(at / c.size * 100)}%`);
+            tell(0);
+            try {
+                const buf = await fetchCloud(c, job.signal, tell);
+                if (await addFiles([{ name: c.name, level: c.level, arrayBuffer: async () => buf }])) ok++; else failed.push(name);
+            } catch (e) {
+                if (job.signal.aborted) break;
+                console.error('[Drive sounds]', name, e); failed.push(name);
+                if (!navigator.onLine) break;
+            }
+            paintCloud();
+        }
+        getting = null; paintCloud();
+        say(`${ok} of ${list.length} sounds added to VIRTUAL.` + (failed.length ? ` Could not download: ${failed.join(', ')}. Try again later.` : ''));
     }
     const fileOf = p => voicesOf.get(currentTone[p]?.id)?.[0][4];
     // Level of each .sf2 against the others (the volume of its layer is scaled by it). Set by the Virtual level test.
@@ -301,7 +372,8 @@ const Virtual = (() => {
             if (!inUse(id)) return loaded.delete(id);
             // These files are big: the ones no layer uses leave the memory first.
             [...loaded].forEach(([x, s]) => { if (s === 'ready' && !inUse(x)) { window.pcSynth.removeBank('own' + x); loaded.delete(x); } });
-            const buf = BUILT[id] ? await loadBuilt(BUILT[id]) : (await store('readonly', s => s.get('own:' + id)))?.buffer;
+            let buf = BUILT[id] ? await loadBuilt(BUILT[id]) : (await store('readonly', s => s.get('own:' + id)))?.buffer;
+            if (buf instanceof Blob) buf = await buf.arrayBuffer();
             if (!buf) return loaded.set(id, 'missing');
             if (!BUILT[id]) readFile(buf, own.find(f => f.id === id).bank);
             await window.pcSynth.addBank(buf, 'own' + id);
@@ -714,7 +786,8 @@ const Virtual = (() => {
         $('vkLayers').innerHTML = PARTS.map(p => `<button type="button" class="vk-layer mx-${p}" id="vkLayer-${p}"><b>${p}</b><span><span class="vk-tone"></span><small></small></span></button>`).join('');
         setInterval(() => { if ($('vkMore').open && !document.hidden && $('view-synth').classList.contains('active')) showEngine(); }, 2000);
         $('vkMore').addEventListener('toggle', showEngine);
-        paintOwn(); showSus(); paintPower();
+        paintOwn(); showSus(); paintPower(); loadCloud();
+        $('sf2-get').addEventListener('click', () => getting ? getting.abort() : download(missing().filter(c => c.size <= HUGE)));
         $('btnVirtual').addEventListener('click', () => setPower(!st.power));
         $('sf2-file').addEventListener('change', async e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) await addFiles(files); });
         // The page closes: a layer that was on Virtual would stay silent on the Casio.
