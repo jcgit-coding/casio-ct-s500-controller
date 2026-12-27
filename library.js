@@ -773,8 +773,11 @@ const RepertoireSync = {
             if (metaRes.ok) meta = { ...meta, ...await metaRes.json() };
 
             // Determine which file to load
-            const file = versionFile || (meta.versions?.length ? meta.versions[0].file : 'chords.txt');
-            const res  = await fetch(`library/${id}/${file}?v=` + Date.now());
+            const first = meta.versions?.length ? meta.versions[0].file : 'chords.txt';
+            let file = versionFile || first;
+            let res  = await fetch(`library/${id}/${file}?v=` + Date.now());
+            // An event may ask for a version that is not imported yet: open the first one meanwhile.
+            if (!res.ok && file !== first) res = await fetch(`library/${id}/${file = first}?v=` + Date.now());
             if (!res.ok) throw new Error('File not found: ' + file);
             const text = await res.text();
             if (turn !== this._openTurn) return; // another song was asked for meanwhile

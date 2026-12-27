@@ -266,6 +266,16 @@
         "id": "oasis_ministry_yahweh",
         "versionFile": "chords_v4_lacuerda.txt",
         "transpose": -3
+      },
+      {
+        "id": "christine_dclario_rey",
+        "versionFile": "chords_v3_lacuerda.txt",
+        "transpose": 0
+      },
+      {
+        "id": "varios_rompe_los_cielos",
+        "versionFile": "chords_v1_lacuerda.txt",
+        "transpose": -2
       }
     ]
   }
