@@ -415,6 +415,13 @@ function initApp() {
     // Load saved settings if any, then start auto-save
     // First run (no saved state): apply the category profile of the default tones
     loadToneEQ();
+    // The Room comes first: the EQ of the startup tones depends on it. Legacy Spanish keys go to English.
+    const _envMigrate = { 'Estudio': 'Studio', 'Vivo': 'Live', 'Sala': 'Hall' };
+    let _savedEnv = localStorage.getItem('casioEnv');
+    if (_savedEnv) {
+        if (_envMigrate[_savedEnv]) { _savedEnv = _envMigrate[_savedEnv]; localStorage.setItem('casioEnv', _savedEnv); }
+        currentEnv = _savedEnv;
+    }
     if (!loadAppState()) ['U1','U2','L'].forEach(part => applySmartProfile(part));
     setInterval(saveAppState, 1000);
 
@@ -511,14 +518,7 @@ function initApp() {
     // Theme Toggle Logic
     const envSel = document.getElementById('envSelector');
     if (envSel) {
-        // Load saved env — migrate legacy Spanish keys to English
-        const _envMigrate = { 'Estudio': 'Studio', 'Vivo': 'Live', 'Sala': 'Hall' };
-        let _savedEnv = localStorage.getItem('casioEnv');
-        if (_savedEnv) {
-            if (_envMigrate[_savedEnv]) { _savedEnv = _envMigrate[_savedEnv]; localStorage.setItem('casioEnv', _savedEnv); }
-            currentEnv = _savedEnv;
-            envSel.value = currentEnv;
-        }
+        envSel.value = currentEnv;
         envSel.addEventListener('change', (e) => {
             currentEnv = e.target.value;
             localStorage.setItem('casioEnv', currentEnv);

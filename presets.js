@@ -456,7 +456,9 @@ function loadAppState() {
             selectToneInList(part, d => d.id === def.id, true);
         });
 
-        resetMixHierarchy(); // the saved CC7 belongs to the previous tones, not to the startup ones
+        // The saved EQ and volume belong to the tones of the last session, not to the startup ones (a piano started
+        // with the EQ of strings): each startup tone takes its own profile, with what was moved by hand on it.
+        ['U1', 'U2', 'L'].forEach(part => { volManual[part] = false; applySmartProfile(part); });
         switchEQ(activePart); // updates sliders on screen
 
         // If MIDI is already connected (USB was not unplugged between reloads),
