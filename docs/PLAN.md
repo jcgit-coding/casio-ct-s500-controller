@@ -975,7 +975,14 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
   - **27 dic, JC: "Pero que pasa si después llega a usar esos tones?, vuelve a pasar el mismo problema?" y "Revisa a detalle".** Revisado en v430, por cálculo; sin cambios de sonido.
     - 36 tonos con piano acústico o eléctrico de cola (30 normales y 6 mixtos). Piano normal + mixto: 100/78, bien (180 parejas). **Sin cubrir:** dos normales juntos, 100/100 (435 parejas); dos mixtos sin otro piano, 100/100 y los dos con ataque retrasado (15, por ejemplo ADV PIANO PAD + STRINGS PIANO).
     - Que dos pianos normales se cancelen es hipótesis: solo se ha medido STAGE PIANO + ADV PIANO PAD.
-    - **La app misma ofrece la pareja medida:** el sonido listo *Piano* (Presets) es STAGE PIANO + ADV PIANO PAD + FINGERED BASS 1.
+    - **La app misma ofrece la pareja medida:** el sonido listo *Piano* (Presets) es STAGE PIANO + ADV PIANO PAD + ACOUSTIC BASS 1.
     - Do grave frente al piano solo según el volumen del segundo (cálculo con CC7 al cuadrado): 100 = -7,1 dB; 88 = -5,3; 78 = -4,0; 70 = -3,1; 60 = -2,2. Bajar el volumen reduce el choque, no lo quita.
     - **Propuesta, falta OK de JC:** un solo piano principal (el primero de U1, U2, L; uno normal antes que uno mixto), los demás a 78 y sin ataque añadido, salvo volumen a mano; y en el sonido listo *Piano*, WARM PAD en lugar de ADV PIANO PAD.
+  - **27 dic, JC: "Sigue revisando a detalle".** Con Casio simulado:
+    - **Error de la v430, corregido en v431:** con piano + ADV PIANO PAD + cuerdas, las cuerdas seguían el reverb del ADV PIANO PAD (40) y no el del piano (22). Prueba añadida: 19/19.
+    - **Bien:** tono cambiado desde el propio Casio, siete cambios de tono seguidos, Mute, Solo, piano Virtual + ADV PIANO PAD y sonido listo *Piano*: lo enviado es igual a la pantalla.
+    - **Límite:** la app no sabe si una capa está en Mute o apagada en el Casio; un ADV PIANO PAD en Solo sigue en 78 y se sube a mano.
+    - **Otras familias:** dos órganos, dos pianos eléctricos o dos cuerdas van al mismo volumen. No hay ninguna medición de que choquen; no tocar sin medir.
+    - **Un cambio de tono** manda 109 mensajes, 95 son del octave (19 veces, hasta 2,3 s después); el EQ sale una sola vez, a los 0,16 s. Si el Casio borra el EQ más tarde, no se recupera (duda b). Comprobar en el Casio antes de cambiarlo.
+    - Siguen esperando OK: dos pianos normales, dos mixtos y el sonido listo *Piano*.
 - [ ] 6. Arranger, Harmony y Trainer: revisar si basta con la base común.

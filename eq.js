@@ -1072,7 +1072,9 @@ function layerInfo(part) {
 function layerLeads(part) {
     const me = layerInfo(part), others = ['U1', 'U2', 'L'].filter(p => p !== part).map(layerInfo);
     if (me.mixed) return others.filter(o => o.keyboard);
-    return me.main ? [] : others.filter(o => o.main && !o.bass);
+    // A mixed tone that is itself accompanying a keyboard leads nobody: its reverb is not the one to follow.
+    const lead = others.some(o => o.keyboard) ? others.filter(o => !o.mixed) : others;
+    return me.main ? [] : lead.filter(o => o.main && !o.bass);
 }
 const LAYER_CCS = [74, 73, 91];
 // The profile of the tone on this layer, next to the other two. Virtual tones have their own mix.

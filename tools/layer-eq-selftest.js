@@ -25,6 +25,8 @@ window.layerEqSelfTest = (0, eval)(`(async () => {
         await tones(1, 8, 24);
         check('ADV PIANO PAD beside a piano', get('U2'), [78, 64, 64, P[91]].join('/'));
         check('STRINGS PIANO beside a piano', get('L'), [78, 64, 64, P[91]].join('/'));
+        await tones(1, 8, 271);
+        check('strings follow the piano, not ADV PIANO PAD', get('L'), [88, 64, 64, P[91]].join('/'));
         await tones(490, 8, 215);
         const M = own(8), W = own(490);
         check('ADV PIANO PAD with a pad and a bass is the main voice', get('U2'), [100, M[74], M[73], M[91]].join('/'));
