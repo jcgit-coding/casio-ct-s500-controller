@@ -875,6 +875,7 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
   - **Carpeta pública "Virtual Sounds":** 61 sonidos nuevos, 4,6 GB, con sus licencias en "Licences". Son los 67 .sf2 de FreePats menos 7 versiones reducidas, y el acordeón, convertido de .sfz. Copia de trabajo: `D:\CasioController (Local)\freepats`.
   - **App (Virtual › Virtual sound):** "Not on this device yet" lista los sonidos de la carpeta que faltan en ese dispositivo. La lista es `sounds/drive.json`; tras agregar archivos a la carpeta: `node tools/drive-sounds.mjs` y commit. Niveles medidos en `tools/drive-levels.json`.
   - **Límite de Google:** una página web no puede leer Drive sin clave (403 comprobado). Sin clave, cada "Download" baja el archivo con el navegador y se agrega con "Add your own sounds". Con clave, un botón baja y agrega todos los faltantes de hasta 200 MB (1,2 GB) y los más grandes, uno por uno.
+  - **Drive:** los 64 archivos ya están subidos y en la lista (26 dic). Salamander (1,3 GB) sin probar en la app.
   - **Falta JC:** crear la clave (Google Cloud: proyecto, activar Google Drive API, clave de API limitada a `https://jcgit-coding.github.io/*` y a Drive API) y pegarla en `DRIVE_KEY` de `virtual.js`. Es pública por diseño; por eso va limitada.
   - **Probado (PC, con la carpeta simulada):** bajar uno, bajar todos, detener y reanudar; los 55 tocan, casi todos al volumen del piano. **Sin probar:** contra Google con clave real, y en la tableta.
   - **Corregido:** el navegador no guardaba archivos de más de 133 MB (Nord Grand Elegance fallaba).
