@@ -388,10 +388,10 @@ const Virtual = (() => {
     const owns = p => isVirtual(currentTone[p]?.id);
     const PC_KEYS = ['KeyA', 'KeyW', 'KeyS', 'KeyE', 'KeyD', 'KeyF', 'KeyT', 'KeyG', 'KeyY', 'KeyH', 'KeyU', 'KeyJ', 'KeyK', 'KeyO', 'KeyL', 'KeyP', 'Semicolon'];
 
-    const st = { on: { U1: true, U2: false, L: false }, power: true, split: 60, labels: true, vel: 'touch' };
+    const st = { on: { U1: true, U2: false, L: false }, power: true, splitMove: 0, labels: true, vel: 'touch' };
     try {
         const s = JSON.parse(localStorage.getItem('casioVirtual')) || {};
-        if (WHITES.includes(s.split) && s.split > LOW) st.split = s.split;
+        if (Number.isInteger(s.splitMove)) st.splitMove = s.splitMove;
         if (s.vel === 'touch' || Number(s.vel) > 0) st.vel = s.vel;
         if (typeof s.power === 'boolean') st.power = s.power;
         if (typeof s.labels === 'boolean') st.labels = s.labels;
@@ -399,6 +399,8 @@ const Virtual = (() => {
             if (typeof s.on?.[p] === 'boolean') st.on[p] = s.on[p];
         });
     } catch (e) {}
+    // Split follows Octave, like the key the Mixer shows for the Casio; Split − / + move it from there.
+    const splitKey = () => Math.max(LOW + 1, Math.min(HIGH - 1, splitKeyFor(globalOctave) + st.splitMove));
     const save = () => { try { localStorage.setItem('casioVirtual', JSON.stringify(st)); } catch (e) {} };
 
     let ready = false, sustain = false, pcBase = 60;
@@ -413,7 +415,7 @@ const Virtual = (() => {
     function layersFor(m) {
         const upper = ['U1', 'U2'].filter(p => st.on[p]);
         if (!st.on.L) return upper;
-        return !upper.length || m < st.split ? ['L'] : upper;
+        return !upper.length || m < splitKey() ? ['L'] : upper;
     }
     // Each layer sounds where its tone is: Casio tones on the Casio, Virtual sounds on this device.
     // Without a Casio connected, its tones are imitated here, to practise.
@@ -671,7 +673,7 @@ const Virtual = (() => {
         if (!Mixer.gate(p, 1)) return 'Muted in the Mixer';
         const upper = st.on.U1 || st.on.U2;
         if (!st.on.L || !upper) return 'Whole keyboard';
-        return p === 'L' ? `${name(LOW)} to ${name(st.split - 1)}` : `${name(st.split)} to ${name(HIGH)}`;
+        return p === 'L' ? `${name(LOW)} to ${name(splitKey() - 1)}` : `${name(splitKey())} to ${name(HIGH)}`;
     }
     const press01 = (el, on) => { el.classList.toggle('on', on); el.setAttribute('aria-pressed', on); };
     function paint() {
@@ -682,7 +684,7 @@ const Virtual = (() => {
             card.querySelector('small').textContent = range(p) + (owns(p) ? ' · Virtual' : '');
         });
         press01($('vkLabels'), st.labels);
-        const upper = ['U1', 'U2'].filter(p => st.on[p]), split = !!(st.on.L && upper.length), at = left(st.split);
+        const upper = ['U1', 'U2'].filter(p => st.on[p]), split = !!(st.on.L && upper.length), at = left(splitKey());
         $('vkSplitDown').hidden = $('vkSplitUp').hidden = !split;
         $('vkZones').innerHTML = [...(st.on.L ? [['L', 0, split ? at : 100, 0, 2]] : []), ...upper.map((p, i) => [p, split ? at : 0, split ? 100 - at : 100, upper.length > 1 ? i : 0, upper.length > 1 ? 1 : 2])]
             .map(([p, x, w, row, h]) => `<div class="mx-${p}" style="left:${x}%;width:${w}%;top:${row * 26}px;height:${h * 26 - 2}px">${p}</div>`).join('');
@@ -802,7 +804,7 @@ const Virtual = (() => {
         $('vkGain')?.addEventListener('input', e => setGain(Number(e.target.value)));
         paintGain();
         $('vkVelocity').addEventListener('change', e => { st.vel = e.target.value; save(); });
-        const moveSplit = d => { const i = WHITES.indexOf(st.split) + d; if (i < 1 || i > WHITES.length - 2) return; releaseAll(); st.split = WHITES[i]; save(); refresh(); };
+        const moveSplit = d => { const k = splitKey() + d; if (k <= LOW || k >= HIGH) return; releaseAll(); st.splitMove = k - splitKeyFor(globalOctave); save(); refresh(); };
         $('vkSplitDown').addEventListener('click', () => moveSplit(-1));
         $('vkSplitUp').addEventListener('click', () => moveSplit(1));
         const slide = d => { const b = $('vkScroll'); b.scrollBy({ left: d * b.scrollWidth * 7 / WHITES.length, behavior: 'smooth' }); };

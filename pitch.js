@@ -27,6 +27,11 @@ let globalTranspose = 0;   // -12..+12 semitones
 // Anything outside is invalid for the keyboard, so octave*12 + transpose is capped at +/-24.
 const PITCH_MAX_SEMITONES = 24;
 
+// The key where Split must be so that it always sounds at F#3, the Casio's own default: one octave up for each octave
+// down. The Casio takes C2 to C7. The app cannot move it on the Casio (no MIDI message known): it shows the key.
+const SPLIT_DEFAULT_KEY = 54;
+const splitKeyFor = octave => Math.max(36, Math.min(96, SPLIT_DEFAULT_KEY - 12 * octave));
+
 const PITCH_PARTS       = ['U1', 'U2', 'L'];
 const PITCH_DEBOUNCE_MS = 40;   // coalesce button mashing
 const PITCH_CHANNEL_GAP = 10;   // space the 3 channels (avoid bursts)
@@ -88,6 +93,9 @@ const Pitch = (() => {
         const trnEl = document.getElementById('gTrnVal');
         if (octEl) octEl.innerText = globalOctave > 0 ? '+' + globalOctave : String(globalOctave);
         if (trnEl) trnEl.innerText = globalTranspose > 0 ? '+' + globalTranspose : String(globalTranspose);
+        const splitEl = document.getElementById('gSplitKey'), key = splitKeyFor(globalOctave);
+        if (splitEl) splitEl.innerText = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][key % 12] + (Math.floor(key / 12) - 1);
+        if (typeof Virtual !== 'undefined') Virtual.refresh();
         updateDiag();
     }
 

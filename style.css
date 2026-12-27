@@ -1163,6 +1163,8 @@ select.search-input { font-size: 14px; font-weight: 600; }
 .global-label, .arranger-label, .daw-control-label, .pitch-label, .clock-toggle, .rhythm-cat { font-size: 14px !important; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text-muted); }
 .arranger-label { min-width: 0; }
 .global-bar .btn-reset-small, .global-bar .btn-reset-small:hover { color: var(--text); }
+#pitchBar .global-label:last-child { padding-right: 8px; white-space: nowrap; }
+@media (max-width: 768px) and (min-height: 501px) { #pitchBar .global-bar { flex-wrap: wrap; } }
 .sub-header { gap: 8px 12px !important; padding: 0 !important; }
 .pitch-wrap { gap: 12px; }
 .status-badge { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; font-size: 13px; font-weight: 600; white-space: nowrap; background: var(--card-bg); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
