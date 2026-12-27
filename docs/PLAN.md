@@ -899,9 +899,10 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
   - **26 dic, JC (confirma que L sí recibe el octave):** "L sí está recibiendo el octave, pero como tenemos defaul -1, se escucha muy grave, entonces por eso propongo calcular la tecla split en función del octave". **Revisado; JC elige.**
     - **Cálculo:** tecla de corte = F#3 − 12 × octave: −2 → F#5, −1 → F#4, 0 → F#3, +1 → F#2 (con transpose, restar también sus semitonos).
     - **Límites:** no se encontró un mensaje MIDI que mueva el Split Point del Casio (el PDF oficial ya da 404 y no se pudo releer; la revisión de §1.7 no lo menciona). Habría que ponerlo a mano (mantener SPLIT). Con F#4 la mano derecha queda con 31 teclas, y las teclas graves de L siguen sonando igual de graves.
-    - **Alternativa recomendada:** octave propio para L (por ejemplo L en 0 con U1/U2 en −1), automático por el RPN de su canal, igual en Virtual. Cambia la decisión de §1 (octave global), así que necesita el OK de JC.
+    - **Alternativa DESCARTADA por JC:** octave propio para L (por ejemplo L en 0 con U1/U2 en −1), automático por el RPN de su canal, igual en Virtual. Cambia la decisión de §1 (octave global), así que necesita el OK de JC.
   - **26 dic, JC:** "si el F#3 es la tecla split por default cuando el octave está en cero, entonces cuando el octave está en menos 1 debemos mover la tecla split también 1/8 [una octava] hacia adelante". **HECHO en v420.**
     - Mixer, junto a Octave: "Split: F#4", calculado con `splitKeyFor` (`pitch.js`): F#3 − 12 × octave, entre C2 y C7. En el Casio se pone a mano (mantener SPLIT y girar el dial). El transpose no lo mueve.
     - Teclado de Virtual: el corte se mueve solo con Octave (antes estaba fijo en C4); *Split −/+* lo corre desde ahí, por semitonos, y ese ajuste se conserva al cambiar Octave.
-    - Probado en el navegador: octave −2 a +2, ajuste manual y textos en 1280×800, 1024×768 y 375×812. **Falta JC:** poner F#4 en el Casio y decir si L queda bien; si no, queda la opción del octave propio de L.
+    - Probado en el navegador: octave −2 a +2, ajuste manual y textos en 1280×800, 1024×768 y 375×812. **Falta JC:** poner F#4 en el Casio y decir si L queda bien.
+    - **Decisión de JC (26 dic):** el octave es siempre el mismo para todas las capas; nada de octave propio para L. Lo que cambia con el octave es la tecla de Split: −1 octave = Split una octava más arriba.
 - [ ] 6. Arranger, Harmony y Trainer: revisar si basta con la base común.
