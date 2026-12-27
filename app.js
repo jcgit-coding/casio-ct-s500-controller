@@ -165,6 +165,8 @@ function setActivePart(part) {
 let midiInitAttempted = false;
 let _midiConnectTimer = null;
 let _lastMidiOutputId = null;
+let _midiLostAt = 0; // when the Casio stopped being there (0 = it is there)
+const MIDI_AWAY_MS = 2000; // away for longer than this, it may have been turned off
 let _forceMidiResync = false;
 // Guard: until this timestamp, the EQ fader 'input' events are ignored.
 // Some mobile browsers (Android Chrome) fire 'input' on programmatic .value
@@ -265,7 +267,7 @@ function reconnectMIDI() {
 
     if (midiOutput) {
         midiOutput.open().catch(console.error);
-    }
+    } else if (!_midiLostAt) _midiLostAt = Date.now();
     if (midiInput) {
         midiInput.onmidimessage = onMIDIMessage;
     }
@@ -282,8 +284,10 @@ function reconnectMIDI() {
         if (midiOutput) {
             // Resync only when the output actually changed (or on manual Reconnect):
             // Bluetooth ports flap, and every statechange must not reset the 3 tones.
-            const changed = _lastMidiOutputId !== midiOutput.id;
+            // The port keeps its id when the Casio is turned off and on, but the Casio forgets tones and EQ.
+            const changed = _lastMidiOutputId !== midiOutput.id || (_midiLostAt > 0 && Date.now() - _midiLostAt > MIDI_AWAY_MS);
             _lastMidiOutputId = midiOutput.id;
+            _midiLostAt = 0;
             // The pedal may have gone up while the cable was out: it counts again when the Casio sends it.
             if (changed) ['U1', 'U2', 'L'].forEach(p => { physCC64[p] = 0; releaseAppPedal(p); });
             if (changed || _forceMidiResync) pushAllToKeyboard(false);
