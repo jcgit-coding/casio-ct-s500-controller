@@ -35,6 +35,7 @@ const PITCH_CHANNEL_GAP = 10;   // space the 3 channels (avoid bursts)
 // after the PC can land before the reset: U1 (loaded first) keeps the octave, U2/L lose it. So the
 // pitch is re-asserted at several later moments after every PC (idempotent: same value each time).
 const PITCH_PC_TAPS     = [60, 300, 700, 1300, 2200];
+const PITCH_QUIET_MS    = 4000; // a part not played for this long gets the pitch again with its next note
 const PITCH_RPN_MSB     = 0x00;
 const PITCH_RPN_LSB     = 0x02; // Coarse Tuning
 
@@ -43,6 +44,7 @@ const Pitch = (() => {
     let gen   = 0;
     let tapTimers = [];
     let last  = null;   // { value, reason, at }
+    const heard = {};   // part -> last time it was played on the Casio
 
     function clampInt(value, min, max) {
         const n = Math.round(Number(value));
@@ -217,6 +219,14 @@ const Pitch = (() => {
         afterProgramChange(reason = 'program-change') {
             tapTimers.forEach(clearTimeout);
             tapTimers = PITCH_PC_TAPS.map(d => setTimeout(() => schedule(reason + '+' + d), d));
+        },
+
+        // A key was played on the Casio. SPLIT and LAYER bring a part in without telling the app, so a part that starts
+        // to play (or had been quiet for a while) gets the pitch again, on its own channel only.
+        partPlayed(part) {
+            const now = Date.now(), quiet = now - (heard[part] || 0) > PITCH_QUIET_MS;
+            heard[part] = now;
+            if (quiet) sendTo(part, rpnValue());
         },
 
         // Audible check: Middle C on U1, U2, L one after another (600 ms each), then the three together.

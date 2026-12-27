@@ -890,4 +890,9 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
   - **Con .sf2 completo:** GeneralUser GS (32 MB, General MIDI; su autor no asegura el origen de todas las muestras). MuseScore General (206 MB, MIT según una guía, sin confirmar en su origen).
   - **No sirven:** Pianobook (prohíbe convertir a otro formato), Decent Samples (no trae .sf2 y prohíbe repartir), G-Town Church (Sampling Plus 1.0), "Nord Pad Worship 4" y similares de Polyphone (dicen "public domain" sin origen; parecen copias de un Nord).
   - **No encontrado:** coro real ni pads de alabanza grabados, profesionales y libres.
+- [ ] 4am. **26 dic, JC:** "split (lower) no está teniendo en cuenta el octave". **CORREGIDO en v419 (causa probable); falta que JC lo confirme en el Casio.**
+  - **Causa probable:** la app mandaba el octave a las tres capas solo al cambiar octave, transpose o tonos. Al pulsar SPLIT o LAYER el Casio no avisa a la app; si ahí L vuelve a su afinación normal, nadie se la devolvía. No comprobado en el teclado (no estaba conectado).
+  - **Ahora:** `Pitch.partPlayed` (`pitch.js`): cuando una capa empieza a sonar, o llevaba 4 s callada, recibe otra vez octave y transpose, solo en su canal. Son 5 mensajes; tocando seguido no se repiten. Necesita que el Casio mande las notas a la app (canales de fábrica: L = 3).
+  - **Probado con un Casio simulado** que pierde la afinación de L al activar Split: se recupera con la primera nota (octave −1 y +1); las otras capas no reciben nada; no manda CC72; selftest de pitch bien.
+  - **Si sigue pasando:** ver si el octave que mueve es el del Casio. Su cambio de octava "UPPER" (guía ES-87) no incluye LOWER, por diseño; para L hay que usar el de la parte (ES-88) o el Octave de la app. También cada tono trae su propia octava recomendada.
 - [ ] 6. Arranger, Harmony y Trainer: revisar si basta con la base común.

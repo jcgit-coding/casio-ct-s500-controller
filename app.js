@@ -296,6 +296,11 @@ function onMIDIMessage(e) {
     if (window.SusTest) SusTest.incoming(e.data);
     if (status >= 0x80 && status <= 0x9F) Virtual.external(status & 0x0F, d1, status >= 0x90 && d2 > 0);
 
+    if ((status & 0xF0) === 0x90 && d2 > 0) {
+        const played = Object.keys(CHANNEL).find(k => CHANNEL[k] === (status & 0x0F));
+        if (played) Pitch.partPlayed(played);
+    }
+
     Virtual.fromCasio(e.data);
 
     if (status >= 0xB0 && status <= 0xBF) {
