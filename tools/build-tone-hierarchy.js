@@ -1,7 +1,7 @@
 // Regenerates docs/JERARQUIA_TONOS.md from eq.js (partMixPenalty). Usage: node tools/build-tone-hierarchy.js
 const fs=require('fs'),vm=require('vm');
 const root=require('path').join(__dirname,'..');
-const ctx={console,localStorage:{getItem:()=>null,setItem(){}},document:{getElementById:()=>null,querySelectorAll:()=>[],addEventListener(){} ,querySelector:()=>null},window:{},navigator:{},setTimeout,Pitch:{},activePart:'U1'};
+const ctx={console,localStorage:{getItem:()=>null,setItem(){}},document:{getElementById:()=>null,querySelectorAll:()=>[],addEventListener(){} ,querySelector:()=>null},window:{},navigator:{},setTimeout,Pitch:{},Virtual:{isVirtual:()=>false},activePart:'U1'};
 ctx.window=ctx; vm.createContext(ctx);
 const src='var currentTone={U1:null,U2:null,L:null};\n'+fs.readFileSync(root+'/raw_tones.js','utf8')+'\n'+fs.readFileSync(root+'/eq.js','utf8')+'\n;globalThis.__x={db,partMixPenalty,currentTone,TONE_ROLE,ROLE_CLASS};';
 try{vm.runInContext(src,ctx);}catch(e){console.log('ERR',e.message);process.exit(1);}

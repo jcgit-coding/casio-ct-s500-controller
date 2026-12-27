@@ -241,6 +241,7 @@ function loadPreset(data) {
         Pitch.setBoth(data.globalOctave, data.globalTranspose, 'preset');
     }
 
+    ['U1','U2','L'].forEach(part => { if (data.eqState?.[part]) keepPresetEQ(part); else presetEQ[part] = null; });
     resetMixHierarchy(); // presets do not store CC7: it depends on the three tones just selected
     switchEQ(activePart);
     pushAllToKeyboard();

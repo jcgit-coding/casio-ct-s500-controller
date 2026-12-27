@@ -87,6 +87,7 @@ const ROLES = {
     strings_ens:    { 74:72, 71:64, 73:78, 76:70, 77:68, 78:72, 91:40, 93:16, 94:12 },
     synth_strings:  { 74:78, 71:68, 73:78, 76:70, 77:70, 78:68, 91:36, 93:22, 94:14 },
     pad_strings:    { 74:78, 71:68, 73:76, 76:70, 77:72, 78:70, 91:40, 93:24, 94:16 },
+    pad_strings_fast:{ 74:78, 71:68, 73:64, 76:70, 77:72, 78:70, 91:40, 93:24, 94:16 }, // keeps its quick attack
     pad_saw:        { 74:80, 71:66, 73:74, 76:64, 77:70, 78:80, 91:46, 93:30, 94:18 },
     pad_glass:      { 74:82, 71:64, 73:66, 76:70, 77:72, 78:76, 91:52, 93:30, 94:22 },
     harp:           { 74:80, 71:64, 73:58, 76:64, 77:64, 78:64, 91:30, 93:6,  94:0 },
@@ -154,14 +155,14 @@ const TONE_ROLE = {
     "MONO PIANO": "piano",
     "HONKY-TONK 1": "piano",
     "HONKY-TONK 2": "piano",
-    "OCTAVE PIANO 1": "piano_pad",
-    "OCTAVE PIANO 2": "piano_pad",
+    "OCTAVE PIANO 1": "piano",
+    "OCTAVE PIANO 2": "piano",
     "BASS/PIANO": "piano",
     "STRINGS PIANO": "piano_pad",
     "PIANO PAD": "piano_pad",
     "MODULATED PIANO": "piano_pad",
-    "VOICE PIANO": "voice",
-    "NEW AGE PIANO": "synth_pad",
+    "VOICE PIANO": "piano_pad",
+    "NEW AGE PIANO": "piano_pad",
     "ELEC.GRAND PIANO": "piano",
     "AMP E.GRAND": "ep",
     "MODERN E.G.PIANO": "ep",
@@ -218,7 +219,7 @@ const TONE_ROLE = {
     "CELESTA": "bell",
     "GLOCKENSPIEL": "bell",
     "MUSIC BOX": "bell",
-    "ORGEL": "organ_pipe",
+    "ORGEL": "bell",
     "TUBULAR BELL": "bell",
     "CHURCH BELLS": "bell",
     "JS ORGAN": "organ",
@@ -401,7 +402,7 @@ const TONE_ROLE = {
     "VIOLA": "strings_solo",
     "CELLO": "strings_solo",
     "SLOW CELLO": "strings_solo",
-    "CONTRABASS": "bass",
+    "CONTRABASS": "strings_solo",
     "HARP 1": "harp",
     "HARP 2": "harp",
     "STEREO STRINGS": "strings_ens",
@@ -424,7 +425,7 @@ const TONE_ROLE = {
     "BRASS & STRINGS": "strings_ens",
     "VIOLIN SECTION": "strings_ens",
     "STRING QUARTET": "strings_ens",
-    "HARP & STRINGS": "harp",
+    "HARP & STRINGS": "strings_ens",
     "SOLO TRUMPET": "brass_solo",
     "TRUMPET 1": "brass_solo",
     "TRUMPET 2": "brass_solo",
@@ -529,9 +530,9 @@ const TONE_ROLE = {
     "POPULAR PLUCK 2": "pluck",
     "VOCAL CHOP SYNTH 1": "synth_lead",
     "VOCAL CHOP SYNTH 2": "synth_lead",
-    "DSP MODULATED SYNTH 1": "piano_pad",
-    "DSP MODULATED SYNTH 2": "piano_pad",
-    "DSP MODULATED SYNTH 3": "piano_pad",
+    "DSP MODULATED SYNTH 1": "synth_lead",
+    "DSP MODULATED SYNTH 2": "synth_lead",
+    "DSP MODULATED SYNTH 3": "synth_lead",
     "X SYNTH LEAD 1": "synth_lead",
     "X SYNTH LEAD 2": "synth_lead",
     "X SYNTH LEAD 3": "synth_lead",
@@ -570,9 +571,9 @@ const TONE_ROLE = {
     "8BIT WAVE": "arp",
     "SAW ARPEGGIO 1": "arp",
     "SAW ARPEGGIO 2": "arp",
-    "DSP MODULATED LEAD 1": "piano_pad",
-    "DSP MODULATED LEAD 2": "piano_pad",
-    "DSP MODULATED LEAD 3": "piano_pad",
+    "DSP MODULATED LEAD 1": "synth_lead",
+    "DSP MODULATED LEAD 2": "synth_lead",
+    "DSP MODULATED LEAD 3": "synth_lead",
     "VENT LEAD": "synth_lead",
     "CHURCH LEAD": "voice",
     "DOUBLE VOICE LEAD": "voice",
@@ -618,7 +619,7 @@ const TONE_ROLE = {
     "80'S SYNTH-STR.2": "pad_strings",
     "DIGITAL SYNTH-STR.1": "pad_strings",
     "DIGITAL SYNTH-STR.2": "pad_strings",
-    "FAST SYNTH-STRINGS": "pad_strings",
+    "FAST SYNTH-STRINGS": "pad_strings_fast",
     "SLOW SYNTH-STRINGS": "pad_strings",
     "OCTAVE SYNTH-STRINGS": "pad_strings",
     "FANTASY": "synth_pad",
@@ -647,9 +648,9 @@ const TONE_ROLE = {
     "EDM PAD": "edm",
     "VOCODER": "vocoder",
     "SYNTH CHOIR": "voice",
-    "DSP MODULATED VOICE 1": "piano_pad",
-    "DSP MODULATED VOICE 2": "piano_pad",
-    "DSP MODULATED VOICE 3": "piano_pad",
+    "DSP MODULATED VOICE 1": "voice",
+    "DSP MODULATED VOICE 2": "voice",
+    "DSP MODULATED VOICE 3": "voice",
     "CHOIR AAHS": "voice",
     "STRINGS VOICE": "strings_ens",
     "SLOW CHOIR": "voice",
@@ -705,8 +706,8 @@ const TONE_ROLE = {
     "SANTUR 2": "dulcimer",
     "SAROD 1": "ethnic_string",
     "SAROD 2": "ethnic_string",
-    "SARANGI 1": "ethnic_string",
-    "SARANGI 2": "ethnic_string",
+    "SARANGI 1": "strings_solo",
+    "SARANGI 2": "strings_solo",
     "VEENA 1": "ethnic_string",
     "VEENA 2": "ethnic_string",
     "SHANAI": "ethnic_reed",
@@ -730,16 +731,16 @@ const TONE_ROLE = {
     "KANUN 2": "ethnic_string",
     "BOUZOUKI": "ethnic_pluck",
     "RABAB": "ethnic_string",
-    "KEMENCHE": "ethnic_string",
+    "KEMENCHE": "strings_solo",
     "NEY 1": "ethnic_flute",
     "NEY 2": "ethnic_flute",
     "ZURNA": "ethnic_reed",
     "ARABIC ORGAN": "organ",
     "ARABIC STRINGS": "strings_ens",
-    "ER HU 1": "ethnic_string",
-    "ER HU 2": "ethnic_string",
-    "ER HU 3": "ethnic_string",
-    "ER HU 4": "ethnic_string",
+    "ER HU 1": "strings_solo",
+    "ER HU 2": "strings_solo",
+    "ER HU 3": "strings_solo",
+    "ER HU 4": "strings_solo",
     "YANG QIN 1": "dulcimer",
     "YANG QIN 2": "dulcimer",
     "YANG QIN 3": "dulcimer",
@@ -925,7 +926,7 @@ const ROLE_CLASS = {};
   ['bass',      'bass bass_slap bass_synth seq_bass'],
   ['sustained', 'strings_solo strings_ens brass_solo brass_ens brass_hard synth_brass sax reed flute organ_pipe accordion harmonica harmonium bagpipe voice ethnic_flute ethnic_reed'],
   ['organ',     'organ'],
-  ['pad',       'piano_pad synth_strings pad_strings pad_saw pad_glass synth_pad guitar_pad'],
+  ['pad',       'piano_pad synth_strings pad_strings pad_strings_fast pad_saw pad_glass synth_pad guitar_pad'],
   ['synth',     'guitar_clean guitar_drive guitar_dist guitar_synth guitar_talk edm hit sfx generic vocoder'],
   ['lead',      'synth_lead lead_soft pluck arp']
 ].forEach(([cls, names]) => names.split(' ').forEach(n => { ROLE_CLASS[n] = cls; }));
@@ -1076,6 +1077,23 @@ function resetMixHierarchy() {
     applyMixHierarchy();
 }
 
+// The EQ a preset was loaded with, so that changing the Room does not lose it. In its own Room every value comes back; in
+// another one, what was moved by hand stays and only reverb and chorus follow the Room. It ends with another tone.
+const ROOM_CCS = new Set([91, 93]);
+const presetEQ = { U1: null, U2: null, L: null };
+function keepPresetEQ(part) {
+    const tone = currentTone[part];
+    presetEQ[part] = null;
+    if (!tone || eqBypass) return;
+    const base = getToneEnvPreset(tone, activeCategories[part], currentEnv), all = {}, hand = {};
+    EQ_CONTROLS.forEach(({ cc, def }) => {
+        if (cc === 7 || PERFORMANCE_CCS.has(cc)) return;
+        all[cc] = eqState[part][cc] ?? def;
+        if (!ROOM_CCS.has(cc) && Number(all[cc]) !== Number(base[cc] ?? def)) hand[cc] = all[cc];
+    });
+    presetEQ[part] = { id: tone.id, env: currentEnv, all, hand };
+}
+
 function applySmartProfile(part, category, onlyChanged) {
     if (category) activeCategories[part] = category;
     const cat = activeCategories[part];
@@ -1096,7 +1114,9 @@ function applySmartProfile(part, category, onlyChanged) {
     // A user override is a sparse diff on top of the base profile (legacy overrides are full
     // profiles and simply replace every CC, as before).
     const baseProfile = getToneEnvPreset(tone, cat, currentEnv);
-    const profile = userOverride ? { ...baseProfile, ...userOverride } : baseProfile;
+    if (presetEQ[part] && presetEQ[part].id !== toneId) presetEQ[part] = null;
+    const kept = !eqBypass && presetEQ[part];
+    const profile = { ...baseProfile, ...userOverride, ...(kept && (kept.env === currentEnv ? kept.all : kept.hand)) };
 
     if (profile) {
         for (const [cc, val] of Object.entries(profile)) {
@@ -1315,6 +1335,7 @@ function switchEQ(part) {
 function resetEQ() {
     const part = activePart;
     volManual[part] = false;
+    presetEQ[part] = null;
     resetToneEQForPart(part); // Clear user override in localStorage for this tone+env
     applySmartProfile(part);  // Re-apply authentic tone+env preset 
     if (physCC64[part] > 0 && typeof scheduleSustainResync === 'function') {

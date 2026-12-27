@@ -31,6 +31,17 @@ const CHANNEL = { U1: 0, U2: 1, L: 2 };
 // Last CC64 value received from the Casio per part (physical sustain button/pedal).
 // Tracked so bursts that reset CT-S500 controllers can re-assert it.
 const physCC64 = { U1: 0, U2: 0, L: 0 };
+const appPedal = { U1: false, U2: false, L: false }; // the app pressed CC64 again on that part: it also has to release it
+function releaseAppPedal(part, always) {
+    _pendingSustain[part].forEach(clearTimeout); _pendingSustain[part] = [];
+    if (appPedal[part] || always) sendCC(part, 64, 0);
+    appPedal[part] = false;
+}
+function repeatPedal(part) {
+    if (physCC64[part] <= 0) return;
+    sendCC(part, 64, physCC64[part]);
+    appPedal[part] = true;
+}
 
 
 
@@ -103,6 +114,7 @@ function migrateLegacyToneEQ() {
 function saveToneEQForPart(part) {
     const tone = currentTone[part];
     if (!tone) return;
+    if (presetEQ[part]?.id === tone.id) keepPresetEQ(part);
     const id = tone.id;
     if (!toneEQ[id]) toneEQ[id] = {};
     const profile = Object.assign({}, eqState[part]);
@@ -272,6 +284,8 @@ function reconnectMIDI() {
             // Bluetooth ports flap, and every statechange must not reset the 3 tones.
             const changed = _lastMidiOutputId !== midiOutput.id;
             _lastMidiOutputId = midiOutput.id;
+            // The pedal may have gone up while the cable was out: it counts again when the Casio sends it.
+            if (changed) ['U1', 'U2', 'L'].forEach(p => { physCC64[p] = 0; releaseAppPedal(p); });
             if (changed || _forceMidiResync) pushAllToKeyboard(false);
             _forceMidiResync = false;
         }
@@ -320,7 +334,8 @@ function onMIDIMessage(e) {
         if (d1 === 7) Virtual.cc(part, 7, d2);
         if (d1 === 0) { pendingBank[part] = d2; }
         if (d1 === 32) { pendingLSB[part] = d2; }
-        if (d1 === 64) { ['U1','U2','L'].forEach(p => { physCC64[p] = d2; }); }
+        // Only on the part it came from: a part can have the pedal off on the Casio (User's Guide ES-47).
+        if (d1 === 64) { physCC64[part] = d2; if (d2 < 64 && appPedal[part]) releaseAppPedal(part); }
         if (d1 !== 64 && d1 !== 72 && d1 !== 0 && d1 !== 32 && d1 !== 11) eqState[part][d1] = d2;
         if (d1 === 7) markVolumeManual(part, d2); // volume moved on the keyboard
         if (part === activePart) {
@@ -437,6 +452,7 @@ function initApp() {
     const silenceAll = () => {
         ['U1', 'U2', 'L'].forEach(part => {
             const ch = CHANNEL[part];
+            physCC64[part] = 0; releaseAppPedal(part);
             if (midiOutput) {
                 midiOutput.send([0xB0 | ch, 120, 0]); // All Sound Off
                 midiOutput.send([0xB0 | ch, 123, 0]); // All Notes Off
@@ -580,7 +596,7 @@ function scheduleSustainResync(part, delays) {
         const id = setTimeout(() => {
             _pendingSustain[part] = _pendingSustain[part].filter(t => t !== id);
             // Re-assert physical CC64 so a CT-S500 controller reset doesn't clear it
-            if (physCC64[part] > 0) sendCC(part, 64, physCC64[part]);
+            repeatPedal(part);
         }, d);
         _pendingSustain[part].push(id);
     });
@@ -1127,7 +1143,7 @@ function pushAllToKeyboard(skipTones = false) {
                 sendCC(part, ctrl.cc, eqState[part][ctrl.cc] !== undefined ? eqState[part][ctrl.cc] : ctrl.def);
             });
             sendCC(part, 10, 64); // PAN is not an app control: always centred on connect
-            if (physCC64[part] > 0) sendCC(part, 64, physCC64[part]);
+            repeatPedal(part);
         });
         // OCTAVE/TRANSPOSE after the burst so they are not lost in the queue.
         Pitch.reassert('connect');

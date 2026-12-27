@@ -117,23 +117,43 @@ const Virtual = (() => {
         'ethnic_perc','ethnic_perc','sfx','sfx','sfx','sfx','sfx','sfx'
     ];
     const SPECIAL_ROLES = { 2001: 'synth_pad', 2002: 'strings_ens', 2003: 'voice', 2004: 'pad_glass', 2005: 'piano', 2006: 'strings_ens', 2007: 'ep', 2008: 'organ_pipe' };
-    function inferRoleFromName(n) {
-        const s = (n || '').toUpperCase();
-        if (/WORSHIP.*PAD|SHIMMER|AMBIENT.*PAD|\bPAD\b/.test(s)) return 'synth_pad';
-        if (/RHODES|WURLI|\bE[. -]*PIANO|ELECTRIC PIANO|\bEP\b|DX7/.test(s)) return 'ep';
-        if (/PIANO|GRAND|STEINWAY|YAMAHA|CFX|BOSENDORFER/.test(s)) return 'piano';
-        if (/PIPE|CHURCH|CHAPEL/.test(s)) return 'organ_pipe';
-        if (/ORGAN|HAMMOND|B3|LESLIE/.test(s)) return 'organ';
-        if (/STRING|VIOLIN|CELLO|ORCH/.test(s)) return 'strings_ens';
-        if (/CHOIR|VOX|VOICE|AAH|OOH/.test(s)) return 'voice';
-        if (/BRASS|TRUMPET|HORN|TROMBONE/.test(s)) return 'brass_ens';
-        if (/SAX/.test(s)) return 'sax';
-        if (/FLUTE|\bPAN\b/.test(s)) return 'flute';
-        if (/GUITAR|NYLON|STEEL|ACOUSTIC/.test(s)) return 'guitar_acoustic';
-        if (/BASS/.test(s)) return 'bass';
-        if (/LEAD|SYNTH|SAW|SQUARE/.test(s)) return 'synth_lead';
-        return 'generic';
-    }
+    // The first rule that fits the name wins: "Steel String Guitar" is a guitar, "Bagpipe" is not a pipe organ.
+    const NAME_ROLES = [
+        [/WORSHIP.*PAD|SHIMMER|AMBIENT.*PAD|\bPAD\b|SOUNDTRACK|GOBLIN/, 'synth_pad'],
+        [/STEEL ?(DRUM|PAN)|KALIMBA|XYLO|MARIMBA|VIBRAPHONE|\bHANG\b|HANDPAN/, 'mallet'],
+        [/PERCUSSION|DRUM|TIMPANI|CAJON|CONGA/, 'ethnic_perc'],
+        [/GUITAR.*(DIST|OVERDRIVE)|(DIST|OVERDRIVE).*GUITAR/, 'guitar_dist'],
+        [/JAZZ.*GUITAR|GUITAR.*JAZZ/, 'guitar_jazz'],
+        [/(ELECTRIC|CLEAN).*GUITAR|GUITAR.*CLEAN/, 'guitar_clean'],
+        [/GUITAR|NYLON|UKULELE/, 'guitar_acoustic'],
+        [/BAGPIPE/, 'bagpipe'],
+        [/RHODES|WURLI|PIANET|\bE[. -]*PIANO|\bFM[. -]*PIANO|ELECTRIC PIANO|\bEP\b|DX7/, 'ep'],
+        [/PIANO|GRAND|STEINWAY|YAMAHA|CFX|BOSENDORFER/, 'piano'],
+        [/PIPE|CHURCH|CHAPEL/, 'organ_pipe'],
+        [/ORGAN|HAMMOND|B3|LESLIE/, 'organ'],
+        [/ACCORDION|BANDONEON/, 'accordion'],
+        [/HARMONICA/, 'harmonica'],
+        [/HARPSI/, 'harpsi'],
+        [/JAW HARP|BANJO|SITAR|KOTO/, 'folk_pluck'],
+        [/SYNTH.*STRING/, 'synth_strings'],
+        [/STRING|VIOLIN|CELLO|ORCH/, 'strings_ens'],
+        [/\bHARP\b/, 'harp'],
+        [/CHOIR|VOX|VOICE|AAH|OOH/, 'voice'],
+        [/SYNTH.*BRASS/, 'synth_brass'],
+        [/CLARINET|OBOE|BASSOON|ENGLISH HORN/, 'reed'],
+        [/BRASS|TRUMPET|HORN|TROMBONE|TUBA/, 'brass_ens'],
+        [/SAX/, 'sax'],
+        [/FLUTE|\bPAN\b|RECORDER|OCARINA|WHISTLE|PICCOLO/, 'flute'],
+        [/CRYSTAL/, 'pad_glass'],
+        [/BELL|GLASS|GLOCKEN|CELESTA|MUSIC BOX/, 'bell'],
+        [/(SYNTH|LATELY).*BASS|BASS.*(SYNTH|LEAD)/, 'bass_synth'],
+        [/BASS/, 'bass'],
+        [/SCI-?FI/, 'sfx'],
+        [/CALLIOPE/, 'lead_soft'],
+        [/STEEL|ACOUSTIC/, 'guitar_acoustic'],
+        [/LEAD|SYNTH|SAW|SQUARE/, 'synth_lead'],
+    ];
+    const inferRoleFromName = n => NAME_ROLES.find(([re]) => re.test((n || '').toUpperCase()))?.[1] || 'generic';
     const inferMixFamily = n => /\bPAD\b|SHIMMER/i.test(n || '') ? 'pad' : (/STRING|CHOIR|VOX/i.test(n || '') && !/PIANO|GUITAR/i.test(n || '') ? 'sustained' : '');
     // Volume of each General MIDI sound that makes them all as loud as the grand piano (measured with a chord, v405).
     const LEVEL = [
@@ -530,7 +550,7 @@ const Virtual = (() => {
         Object.keys(programs).forEach(c => delete programs[c]);
         syncPrograms();
         window.pcSynth.setGain(gain);
-        PARTS.forEach(p => { if (ring[p] !== null) cc(p, 72, ring[p]); cc(p, 64, physCC64[p]); });
+        PARTS.forEach(p => { if (ring[p] !== null) cc(p, 72, ring[p]); cc(p, 64, Math.max(...PARTS.map(x => physCC64[x]))); });
         PARTS.forEach(p => EQ_CONTROLS.forEach(ctrl => { const val = eqState[p][ctrl.cc] ?? ctrl.def; cc(p, ctrl.cc, ctrl.cc === 7 ? Mixer.gate(p, val) : val); }));
     }
     // A layer took a new tone. On Virtual the Casio goes silent on that layer; a Casio tone gets its volume back with its profile.
