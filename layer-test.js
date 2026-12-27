@@ -404,7 +404,6 @@ const LayerTest = (() => {
         if (kind === 'layer' && PARTS.some(Virtual.owns)) return say('Load Casio tones on U1, U2 and L first: a Virtual sound does not come out of the Casio.');
         if (PARTS.some(p => Mixer.gate(p, 1) === 0)) return say('Turn off Mute and Solo in the Mixer first.');
         running = kind; stop = false; report = null;
-        if (kind === 'layer') Pitch.samePitch(true);
         paint();
         const hide = () => { if (document.hidden) stop = true; }; // timers slow down in the background
         let lock = null;
@@ -420,7 +419,6 @@ const LayerTest = (() => {
         lock?.release().catch(() => {});
         await mic?.close();
         mic = null; running = '';
-        if (kind === 'layer') Pitch.samePitch(false);
         paint();
         if (report) await share();
     }

@@ -910,4 +910,5 @@ Verificado en navegador con salida MIDI simulada: notas y canales por capa, divi
     - **Para volver atrás:** `SPLIT_TAKES_OCTAVE = true` en `pitch.js` (L sigue el octave y Split se mueve con él, como en v420).
     - *Layer test* pone las tres capas a la misma altura mientras mide.
     - Probado con Casio simulado: octave −2 a +2, transpose +3, L al volver a sonar, selftest de pitch y notas de Virtual; sin CC72. **Falta JC:** oírlo en el Casio y decir si se queda.
+  - **26 dic, JC, tras la prueba de v421: "No, volver a v420".** **HECHO en v422** (código igual al de v420). **Decisión vigente:** el octave es el mismo para U1, U2 y L, y la tecla de Split se calcula con él (−1 = F#4). La constante `SPLIT_TAKES_OCTAVE` ya no existe; la prueba queda en el commit de v421 (`debe0f97`).
 - [ ] 6. Arranger, Harmony y Trainer: revisar si basta con la base común.
